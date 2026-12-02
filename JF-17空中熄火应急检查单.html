@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JF-17 空中熄火应急检查单 · 可打印速查表</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --card:#1c2128; --card2:#22272e;
+  --tx:#e6edf3; --tx2:#adbac7; --tx3:#8b949e;
+  --bd:#30363d; --bd2:#444c56;
+  --ac:#58a6ff; --ac-rgb:88,166,255; --ac-bg:rgba(88,166,255,.12);
+  --warn:#f0883e; --warn-rgb:240,136,62; --warn-bg:rgba(240,136,62,.12);
+  --danger:#f85149; --danger-rgb:248,81,73; --danger-bg:rgba(248,81,73,.12);
+  --ok:#3fb950; --ok-rgb:63,185,80; --ok-bg:rgba(63,185,80,.12);
+  --shadow:0 8px 24px rgba(0,0,0,.4); --shadow-sm:0 2px 8px rgba(0,0,0,.3);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.65;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+header.top{border-bottom:1px solid var(--bd);padding-bottom:20px;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:.3px}
+h1 .en{font-family:var(--mono);font-size:14px;color:var(--tx3);font-weight:400;display:block;margin-top:4px}
+.sub{color:var(--tx2);font-size:14px;margin:8px 0 0}
+.lead{color:var(--tx2);font-size:14px;margin:14px 0 0;padding:12px 15px;background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 6px 6px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 6px;position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--bd)}
+.btn{background:var(--card2);color:var(--tx);border:1px solid var(--bd2);border-radius:6px;padding:7px 13px;cursor:pointer;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.primary{background:rgba(var(--ac-rgb),.16);border-color:var(--ac);color:var(--ac)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--card);border:1px solid var(--bd);color:var(--tx2);cursor:pointer;text-decoration:none;transition:.15s}
+.chip:hover{color:var(--ac);border-color:var(--ac)}
+section.sec{margin:30px 0 0;scroll-margin-top:64px}
+h2{font-size:19px;margin:0 0 4px;padding-bottom:9px;border-bottom:1px solid var(--bd);display:flex;align-items:baseline;gap:9px}
+h2 .num{font-family:var(--mono);color:var(--ac);font-size:14px;background:var(--ac-bg);padding:2px 8px;border-radius:4px}
+h2 .zh{font-size:12px;color:var(--tx3);font-weight:400}
+.sec-note{color:var(--tx3);font-size:13px;margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+.card h3{font-size:15px;margin:0 0 10px;color:var(--tx);display:flex;align-items:center;gap:8px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:none}
+.card.crit h3 .dot{background:var(--danger)}
+.card.warn h3 .dot{background:var(--warn)}
+.card.ok h3 .dot{background:var(--ok)}
+ul,ol{margin:0;padding-left:20px}
+li{margin:7px 0}
+li:last-child{margin-bottom:0}
+.step{display:flex;gap:12px;margin:11px 0;align-items:flex-start}
+.step .n{flex:none;width:25px;height:25px;border-radius:6px;background:var(--ac-bg);color:var(--ac);border:1px solid rgba(var(--ac-rgb),.35);font-family:var(--mono);font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step .body{flex:1;min-width:0}
+.step .body b{color:var(--tx)}
+code,.k{font-family:var(--mono);font-size:.9em;background:var(--bg2);border:1px solid var(--bd);border-radius:4px;padding:1px 5px;color:var(--ac);white-space:nowrap}
+.loc{display:inline-block;font-size:11px;color:var(--tx3);border:1px dashed var(--bd2);border-radius:4px;padding:1px 6px;margin-left:5px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fixed;min-width:0}
+th,td{border:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word}
+th{background:var(--bg2);color:var(--tx2);font-weight:600;font-size:12.5px}
+td code{white-space:normal}
+.r{color:var(--danger);font-weight:600}
+.g{color:var(--ok);font-weight:600}
+.y{color:var(--warn);font-weight:600}
+details{border:1px solid var(--bd);border-radius:7px;background:var(--card);margin:10px 0;overflow:hidden}
+summary{cursor:pointer;padding:11px 15px;color:var(--tx2);font-size:13.5px;user-select:none;list-style:none;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▶";font-size:10px;color:var(--ac);transition:transform .18s;flex:none}
+details[open] summary::before{transform:rotate(90deg)}
+summary:hover{color:var(--ac);background:var(--bg2)}
+.dbody{padding:2px 16px 14px;border-top:1px solid var(--bd);color:var(--tx2);font-size:13.5px}
+.dbody dt{color:var(--tx);font-weight:600;margin-top:9px}
+.dbody dd{margin:2px 0 0 0}
+.term{border-bottom:1px dotted var(--ac);color:var(--ac);cursor:pointer}
+#pop{position:fixed;z-index:100;max-width:340px;background:var(--card2);border:1px solid var(--bd2);border-radius:8px;box-shadow:var(--shadow);padding:11px 13px;font-size:13px;color:var(--tx);line-height:1.6;visibility:hidden;opacity:0;transition:opacity .12s}
+#pop.on{visibility:visible;opacity:1}
+#pop .pt{font-family:var(--mono);color:var(--ac);font-weight:700;font-size:12px;display:block;margin-bottom:4px}
+.verdict{padding:13px 16px;border-radius:8px;background:var(--danger-bg);border:1px solid rgba(var(--danger-rgb),.4);color:var(--tx);font-size:14px;margin:12px 0}
+.verdict b{color:var(--danger)}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--bd);color:var(--tx3);font-size:12.5px}
+.print-only{display:none}
+@media(max-width:760px){
+  .wrap{padding:18px 14px 60px}
+  .toolbar{position:static}
+  .chips{margin-left:0;width:100%}
+  h1{font-size:22px}
+}
+@media print{
+  :root{
+    --bg:#fff; --bg2:#f4f5f7; --card:#fff; --card2:#fff;
+    --tx:#111; --tx2:#333; --tx3:#555;
+    --bd:#bbb; --bd2:#888;
+    --ac:#0b5cab; --ac-bg:#eef4fb;
+    --warn:#a35b00; --warn-bg:#fff5e8;
+    --danger:#b3201a; --danger-bg:#fff0ef;
+    --ok:#1a7a2e; --ok-bg:#eefaf0;
+    --shadow:none; --shadow-sm:none;
+  }
+  html{scroll-behavior:auto}
+  body{background:#fff!important;color:#111!important;font-size:10.5pt;line-height:1.42}
+  .wrap{max-width:none;padding:0}
+  header.top{padding-bottom:8px;margin-bottom:12px}
+  h1{font-size:17pt}
+  h1 .en,.sub{font-size:9pt}
+  .lead{font-size:9.5pt;padding:6px 9px;margin:8px 0}
+  .toolbar,.chip,#pop{display:none!important}
+  section.sec{margin:14px 0 0;break-inside:avoid;page-break-inside:avoid}
+  h2{font-size:12pt;margin-bottom:6px;padding-bottom:4px}
+  .sec-note{font-size:9pt;margin:4px 0 8px}
+  .grid{grid-template-columns:1fr 1fr;gap:8px}
+  .card{padding:9px 11px;border:1px solid #ccc;break-inside:avoid}
+  .card h3{font-size:10.5pt;margin-bottom:6px}
+  ul,ol{padding-left:16px}
+  li{margin:3px 0}
+  code,.k{background:#f2f2f2;border-color:#ccc;color:#0b5cab}
+  table{font-size:9pt}
+  th,td{padding:4px 6px;border-color:#bbb}
+  .step{margin:6px 0;gap:8px}
+  .step .n{width:19px;height:19px;font-size:9pt}
+  details{border:1px solid #ccc;margin:8px 0;break-inside:avoid}
+  summary{padding:6px 9px;font-size:9.5pt;background:#f6f6f6}
+  .dbody{padding:4px 10px 8px;font-size:9.5pt}
+  .verdict{font-size:10pt;padding:8px 10px;margin:8px 0}
+  .foot{font-size:8.5pt;margin-top:14px}
+  a{color:inherit;text-decoration:none}
+  @page{margin:13mm 11mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>JF-17 空中熄火应急检查单<span class="en">JF-17 / RD-93 · In-Flight Flameout &amp; Air Restart · Quick Reference</span></h1>
+  <p class="sub">单发 · 无 APU / EPU · 屏幕深色显示，打印自动转为白底黑字</p>
+  <p class="lead"><b>空中熄火的头号杀手不是发动机，而是时间和液压。</b> JF-17 没有辅助动力单元，电池只撑约 10 分钟；高空熄火时第一动作是<b>尽快下降</b>，不是先折腾点火。</p>
+</header>
+
+<div class="toolbar">
+  <button class="btn primary" id="printBtn">打印 / 存 PDF</button>
+  <button class="btn" id="expandBtn">展开全部说明</button>
+  <nav class="chips">
+    <a class="chip" href="#s1">① 立即动作</a>
+    <a class="chip" href="#s2">② 空中重启</a>
+    <a class="chip" href="#s3">③ 点火包线</a>
+    <a class="chip" href="#s4">④ 开关位置</a>
+    <a class="chip" href="#s5">⑤ 关键数值</a>
+    <a class="chip" href="#s6">⑥ 边界与判据</a>
+    <a class="chip" href="#s7">⑦ 不可救场景</a>
+  </nav>
+</div>
+
+<!-- ① 立即动作 -->
+<section class="sec" id="s1">
+  <h2><span class="num">01</span>立即动作 <span class="zh">0–30 秒 · 背下来，不看表也要做</span></h2>
+  <p class="sec-note">这五条是<b>同时/并行</b>做的，不是严格的先后顺序。顺序错了会浪费宝贵的电池时间。</p>
+  <div class="grid">
+    <div class="card crit">
+      <h3><span class="dot"></span>先保人：下降</h3>
+      <ul>
+        <li>高空熄火<b>第一动作就是尽快下降</b>。</li>
+        <li>原因：<span class="term" data-t="ram">RAM 冲压空气</span>在高空低温下不足以供暖/供氧，有失温和窒息风险。</li>
+        <li>边降边建立速度，为风车重启铺路。</li>
+      </ul>
+    </div>
+    <div class="card crit">
+      <h3><span class="dot"></span>油门回 IDLE</h3>
+      <ul>
+        <li>油门杆拉回 <code>IDLE</code> 怠速位，<b>不要</b>再前后乱动。</li>
+        <li>随后俯冲增速，让气流吹动压气机叶片产生<b>风车转速</b>。</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3><span class="dot"></span>确认应急液压</h3>
+      <ul>
+        <li><code>EMG HYD</code> 应急液压泵开关确认在<b>开位（前）</b>。<span class="loc">左控制台 · 混合控制盒</span></li>
+        <li>转速一掉，应急泵自动激活，<span class="term" data-t="accu">蓄压器</span>供压给飞控面。</li>
+        <li><b>此开关若没开，飞控会失去液压</b>——这是最致命的疏漏。</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3><span class="dot"></span>ECS 切 RAM</h3>
+      <ul>
+        <li><code>ECS</code> 模式旋钮从 <code>NORM</code> 切到 <code>RAM</code>。<span class="loc">右控制台</span></li>
+        <li>NORM 靠发动机引气；熄火后引气压力不足，空调失效。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ② 空中重启 -->
+<section class="sec" id="s2">
+  <h2><span class="num">02</span>空中重启检查单 <span class="zh">7 步 · 按顺序执行</span></h2>
+  <p class="sec-note">成功前提：<b>发动机本体没坏</b>、<b>有油</b>、<b>EMG HYD 正常</b>。任一条不满足，直接跳到 <a href="#s7" style="color:var(--ac)">⑦ 不可救场景</a>。</p>
+  <div class="card">
+    <div class="step"><div class="n">1</div><div class="body"><b>油门 → IDLE</b>，立即俯冲增速。<span class="loc">油门操纵台</span> 靠风车转动压气机建立 N2。</div></div>
+    <div class="step"><div class="n">2</div><div class="body"><b>进入点火包线</b>：对照 <a href="#s3" style="color:var(--ac)">③ 点火包线</a>，把高度和空速配到门槛以上。</div></div>
+    <div class="step"><div class="n">3</div><div class="body"><b>确认 N2 &gt; 12%</b>（风车转速到位）。<span class="term" data-t="n2">N2</span> 在 EPI1 页 / DATA–ENG 子页读取。</div></div>
+    <div class="step"><div class="n">4</div><div class="body"><b>燃油泵 → <code>START PUMP</code>（前）</b><span class="loc">左控制台 · 燃油控制盒</span>；<b><code>ENG CTRL</code> → 接通（前）</b><span class="loc">左控制台 · 发动机电气控制盒</span>。</div></div>
+    <div class="step"><div class="n">5</div><div class="body"><b>发动机空气起动盖 → 开</b>，再把 <b><code>AIR</code> 空中起动开关 → 开（前）</b><span class="loc">左控制台 · 发动机电气控制盒</span>。<code>START</code> 灯亮表示起动机工作中。</div></div>
+    <div class="step"><div class="n">6</div><div class="body"><b>确认 N2 持续上升</b>（起动机已带动），<b>等待 <span class="term" data-t="t4">T4</span> 上升</b>（点火成功的判据）。</div></div>
+    <div class="step"><div class="n">7</div><div class="body"><b>起动成功后，<code>AIR</code> 空中起动开关 → 断开（后）</b>。恢复正常工作，检查发电机、液压是否回压。</div></div>
+  </div>
+  <details>
+    <summary>为什么第 3 步要等 N2 &gt; 12%？风车启动的原理</summary>
+    <div class="dbody">
+      <dl>
+        <dt>风车（Windmilling）</dt>
+        <dd>熄火后飞机仍在前进，气流吹过发动机，像风车一样带动压气机叶片旋转。速度越大，转速越高。</dd>
+        <dt>12% 是门槛</dt>
+        <dd>N2 低于 12% 时，压气机提供的空气流量和压力不足以支撑可靠点火；强行开起动机可能点火失败并进一步耗尽电池。</dd>
+        <dt>起动机 vs 风车</dt>
+        <dd>空气起动机只是<b>辅助</b>把 N2 带上去，真正建立稳定燃烧仍靠风车气流 + 燃油 + 点火。所以第 1、2 步的俯冲增速不能省。</dd>
+      </dl>
+    </div>
+  </details>
+</section>
+
+<!-- ③ 点火包线 -->
+<section class="sec" id="s3">
+  <h2><span class="num">03</span>空中点火包线 <span class="zh">高度 × 最低空速</span></h2>
+  <p class="sec-note">空速是<b>下限</b>，只高不低；高度超过上限就不要尝试空中重启。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:38%">高度</th><th style="width:32%">最低空速</th><th>处置</th></tr></thead>
+      <tbody>
+        <tr><td>低于 <code>26,200 ft</code></td><td class="g">保持 &gt; <code>215 kts</code></td><td>可空中重启，优先低速低空完成</td></tr>
+        <tr><td><code>26,200 – 39,370 ft</code></td><td class="y">保持 &gt; <code>240 kts</code></td><td>可重启，窗口更窄，动作要快</td></tr>
+        <tr><td>高于 <code>39,370 ft</code></td><td class="r">—（上限）</td><td class="r">超出空中重启包线，先下降到包线内</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>为什么高空要求更高的空速？</summary>
+    <div class="dbody">
+      <dl>
+        <dt>空气密度低</dt>
+        <dd>同样表速下，高空空气稀薄，压气机实际吸入的质量流量更小。要拿到相同的 N2，就得飞得更快。</dd>
+        <dt>风车效率下降</dt>
+        <dd>低密度下气流对叶片的驱动力减弱，所以包线把门槛从 215 kts 提到 240 kts。</dd>
+        <dt>39,370 ft 上限</dt>
+        <dd>这是该型机空中重启验证的最高高度；再往上，起动机 + 风车都难以把 N2 带到可靠点火区间。</dd>
+      </dl>
+    </div>
+  </details>
+</section>
+
+<!-- ④ 开关位置 -->
+<section class="sec" id="s4">
+  <h2><span class="num">04</span>开关位置速查 <span class="zh">按控制台分组 · 熄火时的目标位</span></h2>
+  <p class="sec-note"><b>左控制台</b>集中了发动机与燃油；<b>右控制台</b>集中了电源、ECS 与起落架应急。</p>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:31%">开关 / 手柄</th><th style="width:31%">位置</th><th>熄火时目标位</th></tr></thead>
+      <tbody>
+        <tr><td>油门</td><td>油门操纵台</td><td class="g"><code>IDLE</code> 怠速</td></tr>
+        <tr><td>燃油泵 <code>START PUMP</code></td><td>左控制台 · 燃油控制盒</td><td class="g">前 / <code>START PUMP</code></td></tr>
+        <tr><td><code>ENG CTRL</code> 发动机控制</td><td>左控制台 · 发动机电气控制盒</td><td class="g">前 / 接通</td></tr>
+        <tr><td><code>AIR</code> 空中起动</td><td>左控制台 · 发动机电气控制盒</td><td class="y">开（N2&gt;12% 后）→ 成功后关</td></tr>
+        <tr><td><code>EMG HYD</code> 应急液压泵</td><td>左控制台 · 混合控制盒</td><td class="r">开（前）· 生命线</td></tr>
+        <tr><td><code>A/SURGE</code> 防喘切断</td><td>左控制台 · 发动机电气控制盒</td><td class="g">常开（上位），勿关</td></tr>
+        <tr><td><code>SEC</code> 辅助发动机控制</td><td>左控制台 · 发动机电气控制盒</td><td class="y">DEEC 故障时置 ON</td></tr>
+        <tr><td><code>ECS</code> 模式旋钮</td><td>右控制台</td><td class="y"><code>RAM</code>（冲压空气）</td></tr>
+        <tr><td>应急起落架手柄</td><td>右控制台 · <b class="y">黄色</b> <code>EMG LANDING GEAR</code></td><td class="y">需放轮时拉下，<b>&lt; 300 kts</b></td></tr>
+        <tr><td>电池 / 发电机</td><td>右控制台</td><td class="r">熄火后仅剩电池（约 10 min）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>应急起落架：气动放下，但有速度陷阱</summary>
+    <div class="dbody">
+      <dl>
+        <dt>系统原理</dt>
+        <dd>右控制台黄色 <code>EMG LANDING GEAR</code> 手柄走<b>气动</b>路径放下起落架，不依赖主液压。</dd>
+        <dt>关键陷阱</dt>
+        <dd>它与主起落架<b>共用同一个作动筒</b>。如果高速放轮已经把作动筒搞坏，气动也救不回来。</dd>
+        <dt>操作要求</dt>
+        <dd>先把速度降到 <b>300 kts 以下</b>再拉应急手柄；速度过高时先减速，别硬放。</dd>
+      </dl>
+    </div>
+  </details>
+</section>
+
+<!-- ⑤ 关键数值 -->
+<section class="sec" id="s5">
+  <h2><span class="num">05</span>关键数值 <span class="zh">记住这几个数，就赢了一半</span></h2>
+  <div class="grid">
+    <div class="card crit"><h3><span class="dot"></span>~10 分钟</h3><ul><li>电池耗尽前可用时间。</li><li>无 APU / EPU，<b>没有第二电源</b>。所有动作都要跟时间赛跑。</li></ul></div>
+    <div class="card"><h3><span class="dot"></span>N2 &gt; 12%</h3><ul><li>空中点火的最低风车转速门槛。</li><li>到不了就继续俯冲增速，别急着开起动机。</li></ul></div>
+    <div class="card warn"><h3><span class="dot"></span>26,200 / 39,370 ft</h3><ul><li>点火包线分界 / 重启高度上限。</li><li>高于 39,370 ft <b>不可</b>空中重启。</li></ul></div>
+    <div class="card warn"><h3><span class="dot"></span>215 / 240 kts</h3><ul><li>低空 / 高空的最低空速门槛。</li><li>空速是下限，宁高勿低。</li></ul></div>
+    <div class="card"><h3><span class="dot"></span>&lt; 300 kts</h3><ul><li>应急放起落架的速度上限。</li><li>超速放轮会损毁作动筒，气动备份也失效。</li></ul></div>
+    <div class="card ok"><h3><span class="dot"></span>5 s / 12 s</h3><ul><li>负 G 加力 &gt; 5 秒 / 零 G &gt; 12 秒会导致熄火。</li><li>这是最常见的人为熄火原因，避免长时间负 G 加力。</li></ul></div>
+  </div>
+</section>
+
+<!-- ⑥ 边界与判据 -->
+<section class="sec" id="s6">
+  <h2><span class="num">06</span>边界、判据与易错点 <span class="zh">什么时候该放弃重启</span></h2>
+  <div class="grid">
+    <div class="card crit">
+      <h3><span class="dot"></span>直接弹射的判据</h3>
+      <ul>
+        <li><code>EMG HYD</code> 应急液压<b>失效或蓄压器耗尽</b> → 飞控面无液压，飞机不可控。</li>
+        <li>发动机本体损坏（N1/N2 压气机、涡轮、燃烧室故障）→ <b>无法</b>空中重启。</li>
+        <li>燃油耗尽 / 供油系统失效 → 点火无意义。</li>
+        <li>高度、速度已无法进入点火包线且持续恶化。</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3><span class="dot"></span>容易做错的三件事</h3>
+      <ul>
+        <li><b>先折腾点火、忘了下降</b> → 高空失温/缺氧，比发动机更先要命。</li>
+        <li><b>EMG HYD 开关没开</b> → 熄火后飞控没液压，直接失控。</li>
+        <li><b>超速放应急起落架</b> → 作动筒损坏，气动备份也救不回来。</li>
+      </ul>
+    </div>
+  </div>
+  <details>
+    <summary>DEEC 故障怎么办？SEC 备份发动机控制</summary>
+    <div class="dbody">
+      <dl>
+        <dt>DEEC 是什么</dt>
+        <dd>数字式发动机电子控制器，负责燃油流量计划等核心控制。它失效时主控制模式不可用。</dd>
+        <dt>SEC 模式</dt>
+        <dd>把 <code>SEC</code> 辅助发动机控制开关置 ON，绕开失效的 DEEC。</dd>
+        <dt>代价</dt>
+        <dd>SEC 模式会<b>禁止其他所有模式（含加力）</b>，并把 N2 限制在 <b>97% RPM</b>。推力受限但可控，适合把飞机飞回去。</dd>
+      </dl>
+    </div>
+  </details>
+  <details>
+    <summary>喘振（Surge）不是熄火：先分辨再处置</summary>
+    <div class="dbody">
+      <dl>
+        <dt>现象</dt>
+        <dd>巨响、尾喷口黄色火焰、N2 波动、推力骤降——气流在压气机里中断/倒流。</dd>
+        <dt>处置</dt>
+        <dd><code>A/SURGE</code> 防喘开关保持常开（系统会自动降功率）；<b>降低油门</b>减小压气机背压，再<b>小心地</b>推回油门。</dd>
+        <dt>与熄火的区别</dt>
+        <dd>喘振时发动机可能还在转、只是失去稳定燃烧；不要一有异响就按熄火流程弹射。<b>若发动机本体已损坏，则不可恢复。</b></dd>
+      </dl>
+    </div>
+  </details>
+</section>
+
+<!-- ⑦ 不可救场景 -->
+<section class="sec" id="s7">
+  <h2><span class="num">07</span>不可救场景 <span class="zh">对照这次的故障组合</span></h2>
+  <p class="sec-note">你那次 `.trk` 里同时注入的 13 项故障，正好命中了<b>所有</b>让飞机无法挽回的条件。</p>
+  <div class="verdict">
+    <b>发动机失效 + 应急液压失效 + 蓄压器失效 + 全电源失效 + 起落架失效 = 无液压、无可控飞控面、无可靠电源 → 弹射。</b>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:28%">系统</th><th style="width:36%">正常备份</th><th>本次状态</th></tr></thead>
+      <tbody>
+        <tr><td>主液压</td><td>发动机驱动泵</td><td class="r">发动机失效 → 无压力</td></tr>
+        <tr><td>应急液压</td><td><code>EMG HYD</code> + 蓄压器</td><td class="r">两项故障全部打掉</td></tr>
+        <tr><td>电源</td><td>电池约 10 分钟</td><td class="r">发电机全失效，仅剩电池</td></tr>
+        <tr><td>起落架</td><td>应急气动 / 重力放下</td><td class="r">LG 通道 2 故障</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>为什么"应急液压失效"比"发动机熄火"更致命</summary>
+    <div class="dbody">
+      <dl>
+        <dt>单发机的设计逻辑</dt>
+        <dd>发动机熄火后，主液压泵停转；设计上靠 <code>EMG HYD</code> 应急泵 + 蓄压器接管，给飞控面供压，让飞行员还能操纵飞机滑翔/迫降。</dd>
+        <dt>两道保险同时没了</dt>
+        <dd>本次把应急泵和蓄压器一起打掉，等于切断了<b>唯一的应急液压路径</b>。飞控面失去液压，飞机不可控——此时发动机能不能点着已经不重要了。</dd>
+        <dt>结论</dt>
+        <dd>单独熄火有救；熄火 + 应急液压失效 = 不可恢复。这也是为什么"先确认 EMG HYD 在开位"被列为立即动作。</dd>
+      </dl>
+    </div>
+  </details>
+</section>
+
+<div class="foot">
+  来源：DCS JF-17 中文指南（8.1 发动机管理 / 8.2 发动机熄火注意事项 / 5.1 启动前）、JF-17 Thunder Flight Manual、Quick Guide、社群实测。本表为飞行模拟用途，与真实军机程序无关。<br>
+  打印说明：点击「打印 / 存 PDF」会自动展开全部说明并转为白底黑字；直接用浏览器打印（Ctrl+P）同样会展开折叠内容。
+</div>
+
+</div>
+
+<div id="pop" role="tooltip"></div>
+
+<script>
+(function(){
+  var GLOSS = {
+    n2:  {t:'N2 · 高压转子转速', d:'发动机核心机的转速百分比，是判断风车转速、点火条件和发动机状态的核心参数。空中点火要求 N2 > 12%。'},
+    t4:  {t:'T4 · 涡轮前温度', d:'涡轮入口温度。点火成功后 T4 会明显上升，是判断"点着了没有"的可靠判据；过高则提示燃烧异常。'},
+    ram: {t:'RAM · 冲压空气', d:'利用飞行时的迎面气流直接通风/降温，不依赖发动机引气。熄火后把 ECS 切到 RAM，但高空低温下不足以避免失温。'},
+    accu:{t:'蓄压器 · Accumulator', d:'储存液压压力的容器。发动机熄火后由应急液压泵从蓄压器取压，供给飞控操纵面。蓄压器失效 = 应急液压只剩空壳。'}
+  };
+
+  var pop = document.getElementById('pop');
+  var anchor = null;
+
+  function visible(r){ return r.width > 0 || r.height > 0; }
+
+  function place(){
+    if(!anchor) return;
+    var r = anchor.getBoundingClientRect();
+    if(!visible(r)){ close(); return; }
+    var pad = 10, vw = innerWidth, vh = innerHeight;
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    var left = Math.max(pad, Math.min(r.left, vw - w - pad));
+    var spaceBelow = vh - r.bottom - 8;
+    var maxH = Math.min(74*vh/100, 560, Math.max(120, spaceBelow));
+    pop.style.maxHeight = maxH + 'px';
+    var top = r.bottom + 8;
+    if(top + pop.offsetHeight > vh - pad) top = Math.max(pad, r.top - pop.offsetHeight - 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function open(el, key){
+    var g = GLOSS[key];
+    if(!g) return;
+    anchor = el;
+    pop.innerHTML = '<span class="pt">' + g.t + '</span>' + g.d;
+    pop.style.visibility = 'hidden';
+    pop.classList.add('on');
+    place();
+    pop.style.visibility = 'visible';
+    document.querySelectorAll('.term').forEach(function(x){ x.style.background = ''; });
+    el.style.background = 'rgba(var(--ac-rgb),.18)';
+  }
+
+  function close(){
+    pop.classList.remove('on');
+    anchor = null;
+    document.querySelectorAll('.term').forEach(function(x){ x.style.background = ''; });
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('.term');
+    if(t){
+      e.preventDefault();
+      if(anchor === t){ close(); return; }
+      open(t, t.getAttribute('data-t'));
+      return;
+    }
+    if(anchor && !pop.contains(e.target)) close();
+  });
+
+  var raf = 0;
+  function onScroll(){
+    if(!anchor) return;
+    if(raf) return;
+    raf = requestAnimationFrame(function(){
+      raf = 0;
+      if(!anchor) return;
+      var r = anchor.getBoundingClientRect();
+      if(!visible(r) || r.bottom < 0 || r.top > innerHeight){ close(); return; }
+      place();
+    });
+  }
+  addEventListener('scroll', onScroll, true);
+  addEventListener('resize', onScroll);
+  addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+
+  document.getElementById('printBtn').addEventListener('click', function(){
+    document.querySelectorAll('details').forEach(function(d){ d.open = true; });
+    setTimeout(function(){ window.print(); }, 60);
+  });
+  document.getElementById('expandBtn').addEventListener('click', function(){
+    var ds = document.querySelectorAll('details');
+    var allOpen = Array.from(ds).every(function(d){ return d.open; });
+    ds.forEach(function(d){ d.open = !allOpen; });
+    document.getElementById('expandBtn').textContent = allOpen ? '展开全部说明' : '收起全部说明';
+  });
+  addEventListener('beforeprint', function(){
+    document.querySelectorAll('details').forEach(function(d){ d.open = true; });
+    close();
+  });
+})();
+</script>
+</body>
+</html>
