@@ -372,6 +372,14 @@ with sync_playwright() as p:
                      {"alpha": 0, "beta": beta, "gamma": gamma})
             time.sleep(0.22)
 
+        def dot_dy():
+            """绿点相对盘面中心的 y 偏移（正 = 点向下）。"""
+            return pg.evaluate("""() => {
+              const k = document.querySelector('#dotk').getBoundingClientRect();
+              const p = document.querySelector('#pad').getBoundingClientRect();
+              return (k.top + k.height / 2) - (p.top + p.height / 2);
+            }""")
+
         orient(0, 0)                       # 基准
         # 杆量读数已从盘面撤掉（只留绿点指示器），体感是否活着看顶栏 chip
         check("体感开启后不复位", pg.inner_text("#tiltBtn").strip() == "体感 开",
@@ -419,6 +427,31 @@ with sync_playwright() as p:
         orient(-12, 15)
         s = snap()
         check("前倾 12° ≈ y -0.36", abs(s["axes"]["y"] + 0.357) < 0.08, f"y={s['axes']['y']:.3f}")
+
+        # 绿点 = 物理杆位，永不反转（2026-12-02 翻车回归）：
+        # 上仰 → 绿点向下，开/关 Y 反转都必须一样；反转只改发送值。
+        orient(15, 0)                      # 上仰 15°（beta 正 = 拉杆）
+        s = snap()
+        y_plain = s["axes"]["y"]
+        dy_plain = dot_dy()
+        check("上仰时绿点向下（反转关）", dy_plain > 20, f"dy={dy_plain:.0f}px")
+        check("上仰发送值 y 正（反转关）", y_plain > 0.4, f"y={y_plain:.3f}")
+
+        pg.click("#setBtn"); time.sleep(0.12)
+        pg.click("#invY"); time.sleep(0.12)
+        pg.click("#setClose"); time.sleep(0.12)
+        s = snap()
+        y_inv = s["axes"]["y"]
+        dy_inv = dot_dy()
+        check("上仰时绿点仍向下（反转开）", dy_inv > 20, f"dy={dy_inv:.0f}px")
+        check("反转前后绿点位置不变", abs(dy_inv - dy_plain) < 4,
+              f"关={dy_plain:.0f} 开={dy_inv:.0f}")
+        check("反转只改发送值（y 变负）", y_inv < -0.4, f"y={y_inv:.3f}")
+
+        pg.click("#setBtn"); time.sleep(0.12)
+        pg.click("#invY"); time.sleep(0.12)   # 恢复默认，别污染后面的用例
+        pg.click("#setClose"); time.sleep(0.12)
+
         # 死区内必须严格为 0：手持微抖不该让杆一直轻颤
         orient(0, 1.5)
         s = snap()

@@ -744,14 +744,16 @@ body{ touch-action:none; }
   var pad = $("#pad"), dotk = $("#dotk");
 
   // 体感每个传感器帧都会走一遍（applyTilt），绿点跟着重画。
-  // y 轴沿用旧盘面约定：y 正（拉杆）= 点向上，和原来「上推 = 拉杆」的读法一致。
+  // 绿点 = **物理杆位**显示器：未反转的 tilt.physX/physY，屏幕 y 向下为正 ——
+  // 上仰（拉杆）绿点永远向下、右倾绿点永远向右，**与 X/Y 反转开关无关**。
+  // 反转只改发往 DCS 的 tilt.x/tilt.y（和油门那条一个原则：反转不碰显示层）。
   function drawDot(){
     if (!tilt.on){ dotk.classList.remove("on"); return; }
     var r = pad.getBoundingClientRect();
     if (!r.width) return;
     var R = Math.min(r.width, r.height) * 0.335;    // .lim 圈半径 = 满杆
-    dotk.style.left = (r.width / 2 + tilt.x * R) + "px";
-    dotk.style.top = (r.height / 2 - tilt.y * R) + "px";
+    dotk.style.left = (r.width / 2 + tilt.physX * R) + "px";
+    dotk.style.top = (r.height / 2 + tilt.physY * R) + "px";
     dotk.classList.add("on");
   }
 
@@ -1032,7 +1034,8 @@ body{ touch-action:none; }
   // ---------------------------------------------------------------- 体感
   // iOS 只在安全上下文（https / localhost）里发传感器数据，http 下永远收不到 ——
   // 所以这里先把 isSecureContext 检查一遍，直接告诉用户原因，别让人对着没反应的按钮猜。
-  var tilt = { on:false, x:0, y:0, baseP:null, baseR:null, rawP:null, rawR:null };
+  var tilt = { on:false, x:0, y:0, physX:0, physY:0,
+               baseP:null, baseR:null, rawP:null, rawR:null };
   var tiltBtn = $("#tiltBtn"), zeroBtn = $("#zeroBtn"), tipEl = $("#tip");
   var tilSt = $("#tilSt"), tilNow = $("#tilNow");
   var tipTimer = null;
@@ -1062,8 +1065,13 @@ body{ touch-action:none; }
     if (tilt.baseP === null){ tilt.baseP = tilt.rawP; tilt.baseR = tilt.rawR; }
     var degX = tilt.rawR - tilt.baseR;
     var degY = tilt.rawP - tilt.baseP;
-    tilt.x = curve(degX, tune.dead, tune.range, tune.expo) * (inv.x ? -1 : 1);
-    tilt.y = curve(degY, tune.dead, tune.range, tune.expo) * (inv.y ? -1 : 1);
+    // 绿点画的是**物理杆位**（未反转）：倾斜方向 ↔ 点的方向恒定，
+    // 不受校准页 X/Y 反转开关影响。反转只作用于发往 DCS 的 tilt.x/tilt.y。
+    // 屏幕 y 向下为正：上仰（degY 正，拉杆）→ 绿点向下；前倾 → 绿点向上。
+    tilt.physX = curve(degX, tune.dead, tune.range, tune.expo);
+    tilt.physY = curve(degY, tune.dead, tune.range, tune.expo);
+    tilt.x = tilt.physX * (inv.x ? -1 : 1);
+    tilt.y = tilt.physY * (inv.y ? -1 : 1);
 
     // 姿态异常兜底：只有「相对校零点翻过 180°」这种物理上不可能的姿态才算异常。
     // 正常拉过载时 tilt 到 90°+ 是合法的满杆输入，不能当成掉手机（Pixel 那边
