@@ -4,6 +4,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.4.6** | 2026-12-05 | 力配平左右两档：姿态保持 / 高度保持（**双端**，含新 APK） |
 | **v1.4.5** | 2026-12-05 | AH-64D HOTAS 七键（**双端**，含新 APK） |
 | **v1.4.4** | 2026-12-05 | 校准页机型选择：JF-17 / AH-64D 手感预设（**双端**，含新 APK） |
 | **v1.4.3** | 2026-12-05 | 箔条 / 热诱拆成两键（**双端**，含新 APK） |
@@ -392,3 +393,38 @@ vJoy 按钮 16；`check-yoke.py` 未断言干扰弹位，不受影响。
 **AH-64D 地面准备**：DCS 里选 AH-64D Pilot → 把 7 个键各绑一条（搜 `Trim` /
 `Weapon Action Switch` / `Trigger Guard` / `Gun Trigger`）→ 进任务先开保险盖 →
 WAS 选武器 → 杆到位 → 扣一档扳机。JF-17 的绑定完全不受影响。
+
+
+---
+
+## v1.4.6 —— 力配平左右两档：姿态保持 / 高度保持（2026-12-05）
+
+> **触发**：用户从上一轮的候选里选了「Force Trim 左/右（姿态/高度保持）」。
+> 手册 p.89「Trimmen/Halten-Schalter」四向确认：R/前 = 释放并置新中位（已有 FTR）、
+> AT/左 = 姿态保持开关、AL/右 = 高度保持开关、D/后 = 取消保持。补齐 AT/AL 两档。
+
+| 项 | 值 |
+|---|---|
+| Git tag | `v1.4.6` |
+| Android | **有新 APK**：`1.4.5→1.4.6` / `versionCode 14→15` |
+| APK | [`release/v1.4.6/DCS-Peripheral-v1.4.6.apk`](release/v1.4.6/DCS-Peripheral-v1.4.6.apk)（8.4 MB） |
+| SHA-256 | `65a1ec0f9e3cdb19e3568871f84b966c99b881d8c014915b9bec3b4da94e824b` |
+| iPad | `tools/yoke.html` AH-64D 组力配平三键并排，刷新页面即可 |
+
+**这一版包含**：
+
+1. **新增 2 个按钮位：BTN24 / BTN25**（`ATTITUDE_HOLD = 23` / `ALTITUDE_HOLD = 24`），
+   脉冲切换姿态保持 AT / 高度保持 AL。vJoy 按钮数要 **≥ 25**（默认 30，不用改）。
+   D/取消保持没做：低频动作 + 动杆自动退出保持，不值得再占一个键位。
+2. **Android 战斗页**：AH-64D 组第一行改为力配平三键（FTR / AT← / AL→），
+   保险盖挪到扳机行（保险盖 / 一档 / 二档），仍是三行、脚舵位置不变。
+3. **iPad 战斗页**：力配平/保险盖两行合并成一行三颗圆，再把保险盖放回扳机区，
+   AH-64D 组仍是 5 行（JF-17 是 6 行封顶），不会压到右下角脚舵。
+4. `check-yoke.py` 新增 2 项真触摸断言（bit23 / bit24）；
+   验收 **https 88 项 / http 76 项全过**。
+5. 文档：`BINDING.md` 补两行命令表 + 力配平四向说明，`README` / `YOKE` /
+   `YOKE-IPAD` / `HANDOFF` 同步。
+
+**用法**：地面在 DCS 的 AH-64D Pilot 里把 BTN24 / BTN25 分别绑到
+`Attitude Hold` / `Altitude Hold`（搜 `Hold`）；空中按一下开、再按一下关，
+或动杆自动退出保持。配合 `Instant Trim (FFB Friendly)` 的配平模式最顺手。

@@ -273,6 +273,18 @@ with sync_playwright() as p:
     check("AH-64D 力配平 = bit16", bool(snap()["buttons"] & (1 << 16)),
           f"b={snap()['buttons']}")
     touch("end", 0, 0, tid=6)
+    time.sleep(0.25)
+    # 姿态保持 AT（bit23）+ 高度保持 AL（bit24）：同样真触摸验证
+    for bit, name in [(23, "姿态保持"), (24, "高度保持")]:
+        pt = pg.eval_on_selector(f'[data-bit="{bit}"]',
+                                 "el=>{const r=el.getBoundingClientRect();"
+                                 "return {x:r.x+r.width/2,y:r.y+r.height/2}}")
+        touch("start", pt["x"], pt["y"], tid=7)
+        time.sleep(0.14)
+        check(f"AH-64D {name} = bit{bit}", bool(snap()["buttons"] & (1 << bit)),
+              f"b={snap()['buttons']}")
+        touch("end", 0, 0, tid=7)
+        time.sleep(0.25)
     pg.click('#tabs .tb[data-page="calib"]')
     time.sleep(0.25)
     # 保持解锁状态：后面油门用例需要 /input 真的发 t
