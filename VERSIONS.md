@@ -4,6 +4,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.4.3** | 2026-12-05 | 箔条 / 热诱拆成两键（**双端**，含新 APK） |
 | **v1.4.2** | 2026-11-20 | 无线为主：captive 改显式开启 + 网络恢复工具（**无新 APK**） |
 | **v1.4.1** | 2026-11-20 | 油门反转修正 · 杆盘纯体感 · 网线直连（**无新 APK**） |
 | **v1.4.0** | 2026-11-19 | iPad 当杆：玻璃 HUD 四页 + 一键启动（**无新 APK**） |
@@ -272,3 +273,44 @@ v1.4.1 把网线直连全套做了出来，但它的默认行为（每次启动�
 
 `tools/check-yoke.py` 同步全部新语义：油门 1/4 处发送值 ≈ 0.25、盘面触摸必须无输出、
 绿点跟随杆位、配平走体感链路（倾 15° 记配平 → 回正保持 → 清零回中）。
+
+---
+
+## v1.4.3 —— 箔条 / 热诱拆成两键，双端同步（2026-12-05）
+
+> **触发**：用户要求「Android 和 iPad 都要把箔条和热诱区分开」。
+> 先查清了 JF-17 的硬限制（Deka 官方论坛 + Chuck's Guide 第 13 章）：
+> **JF-17 只有一条对抗措施投放命令**（`T2_Backward: Countermeasures Dispense`），
+> 投箔条还是热诱由左 MFCD「CMBT」页选的程序决定（CH / FL / CH+FL），
+> DCS 键位层面分不开 —— 这不是桥接端能绕过的。用户选定方案：
+> **双键双绑定**（两个键都绑 T2_Backward，类型靠 CMBT 页程序）。
+
+| 项 | 值 |
+|---|---|
+| Git tag | `v1.4.3` |
+| Android | **有新 APK**：`1.3.7→1.4.3` / `versionCode 11→12` |
+| APK | [`release/v1.4.3/DCS-Peripheral-v1.4.3.apk`](release/v1.4.3/DCS-Peripheral-v1.4.3.apk)（8.4 MB） |
+| SHA-256 | `04f31fb3b85bae022531309343f423f58dfd2f3a25fff032be9984a4abbb7b4d` |
+| iPad | `tools/yoke.html` 战斗页同步拆分，刷新页面即可 |
+| 说明 | [`docs/BINDING.md`](docs/BINDING.md)「箔条和热诱是两个键，但 DCS 里绑的是同一条命令」 |
+
+**这一版包含**：
+
+1. **Android 战斗页发射组改两行四键**（`CombatScreen.kt`）——
+   上行 **箔条 | 热诱**（琥珀，对抗措施），下行 **机炮 | 武器**（红）。
+   原单个「干扰弹」键（`COUNTERMEASURE = 10` / `JOY_BTN11`）语义收窄为箔条，
+   **现有 BTN11 → T2_Backward 绑定不用迁移**；热诱新增
+   `FLARE = 15` / `JOY_BTN16`。每键 122dp 宽，比三键版更宽更好按。
+2. **iPad 战斗页拆分**（`tools/yoke.html`）——
+   「干扰弹」圆拆成 **箔条 · 热诱** 一行两颗琥珀圆（bit10 / bit15）。
+   **不能拆两行**：colCombat 6 行封顶，再加一行圆底部会压到右下角脚舵
+   （列底 ≈640px，脚舵顶 ≈702px）。
+3. **DCS 绑定说明**（`docs/BINDING.md`）——
+   `JOY_BTN16` 需在 DCS 里绑到 `T2_Backward: Countermeasures Dispense`
+   （BTN11 多半已绑好）；vJoy 按钮数要 ≥ 16（默认 30，不用改）。
+   实战流程：地面在 CMBT 页把程序配好（如 PRG01=CH-only、PRG02=FL-only），
+   空中切程序档位后按对应键；嫌麻烦就把程序设成 `CH+FL` 混合包随便按。
+4. 文档同步：`BINDING.md` / `YOKE.md` / `YOKE-IPAD.md` / `LAYOUT.md`。
+
+**桥接端（beacon / vjoy_out）零改动**：`b` 本来就是透传位图，bit15 自动落到
+vJoy 按钮 16；`check-yoke.py` 未断言干扰弹位，不受影响。

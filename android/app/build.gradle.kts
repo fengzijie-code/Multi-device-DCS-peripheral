@@ -15,7 +15,7 @@ android {
         applicationId = "com.fengzijie.dcsperipheral"
         minSdk = 26
         targetSdk = 37
-        versionCode = 11
+        versionCode = 12
         // v1.2.0：移除手机端视角轴（用户买了头瞄，视角交给头瞄）。
         // v1.3.0：起降页新增减速板开/收、机轮刹车（按住=刹车）三个按钮。
         // v1.3.1：把减速板/机轮刹车从杆位区移到右侧「校零」与「解锁」之间。
@@ -29,8 +29,14 @@ android {
         // v1.3.7：修复战斗页下箭头（TDC 下）被脚舵挡住——缩短脚舵的**水平长度**
         //          （RudderBar 由 fillMaxWidth 改为固定 300dp、靠左），右端不再压在右下角
         //          TDC 下箭头底下。高度保持 34dp 不变。详见 CombatScreen.kt。
+        // v1.4.3：箔条和热诱区分开（用户要求）——战斗页右上发射组由「三键一行」改成
+        //          「两行四键」：上行 箔条 | 热诱（琥珀），下行 机炮 | 武器（红）。
+        //          热诱新增 FLARE = 15 / JOY_BTN16；箔条沿用 COUNTERMEASURE = 10，
+        //          现有 BTN11 绑定不用迁移。JF-17 只有一条 T2 投放命令，两键在 DCS
+        //          里都绑 T2_Backward，类型由 CMBT 页程序决定。iPad 端（yoke.html）
+        //          同步拆成箔条/热诱两颗圆并排。详见 docs/BINDING.md。
         // v1.00 是最后一个保留视角的版本，详见 docs/HANDOFF.md。
-        versionName = "1.3.7"
+        versionName = "1.4.3"
     }
 
     buildTypes {
