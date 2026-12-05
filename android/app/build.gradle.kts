@@ -15,7 +15,7 @@ android {
         applicationId = "com.fengzijie.dcsperipheral"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
+        versionCode = 13
         // v1.2.0：移除手机端视角轴（用户买了头瞄，视角交给头瞄）。
         // v1.3.0：起降页新增减速板开/收、机轮刹车（按住=刹车）三个按钮。
         // v1.3.1：把减速板/机轮刹车从杆位区移到右侧「校零」与「解锁」之间。
@@ -35,8 +35,10 @@ android {
         //          现有 BTN11 绑定不用迁移。JF-17 只有一条 T2 投放命令，两键在 DCS
         //          里都绑 T2_Backward，类型由 CMBT 页程序决定。iPad 端（yoke.html）
         //          同步拆成箔条/热诱两颗圆并排。详见 docs/BINDING.md。
+        // v1.4.4：校准页加机型选择（JF-17 / AH-64D）——选机型只套用手感预设
+        //          （配平、总距/油门反转、曲线/行程），DCS 键位仍按机型在 DCS 里绑。
         // v1.00 是最后一个保留视角的版本，详见 docs/HANDOFF.md。
-        versionName = "1.4.3"
+        versionName = "1.4.4"
     }
 
     buildTypes {

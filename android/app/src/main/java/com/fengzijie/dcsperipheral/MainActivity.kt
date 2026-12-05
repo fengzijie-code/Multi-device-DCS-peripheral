@@ -52,6 +52,7 @@ import androidx.compose.foundation.border
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.fengzijie.dcsperipheral.data.Frame
+import com.fengzijie.dcsperipheral.input.Aircraft
 import com.fengzijie.dcsperipheral.input.TiltSelfTest
 import com.fengzijie.dcsperipheral.input.YokeController
 import com.fengzijie.dcsperipheral.input.YokeSettings
@@ -433,6 +434,9 @@ private fun loadYokeSettings(p: android.content.SharedPreferences): YokeSettings
         throttleInvert = p.getBoolean("yk_thr_inv", true),
         // 默认关：飞固定翼是主场景，配平按钮在那里没用还占地方
         trimOn = p.getBoolean("yk_trim_on", false),
+        // 机型只做持久化，不在加载时套预设 —— 老用户已经调好的手感不能被覆盖。
+        // 只有在校准页主动点机型按钮时才套用对应预设。
+        aircraft = p.getString("yk_aircraft", Aircraft.JF17) ?: Aircraft.JF17,
     )
 }
 
@@ -451,6 +455,7 @@ private fun saveYokeSettings(p: android.content.SharedPreferences, s: YokeSettin
         .putBoolean("yk_rudder_inv", s.invertRudder)
         .putBoolean("yk_thr_inv", s.throttleInvert)
         .putBoolean("yk_trim_on", s.trimOn)
+        .putString("yk_aircraft", s.aircraft)
         .apply()
 }
 
@@ -481,7 +486,7 @@ private fun Header(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "DCS 外设 · v1.3.7",
+                text = "DCS 外设 · v1.4.4",
                 color = Ink.Fg,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
