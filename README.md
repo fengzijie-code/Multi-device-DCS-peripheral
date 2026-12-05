@@ -129,6 +129,19 @@ tools\start-ipad.bat mock     :: 60 Hz 假遥测，不要和真 DCS 同时开
 </tr>
 </table>
 
+**Pixel 手机端**（Pixel 6a 横屏真机截图，2400×1080）：
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/pixel-takeoff.webp" alt="Pixel 起降页"><br><sub><b>起降</b> · 油门 / 杆位盘 / 襟翼 / 起落架 / 配平 · 脚舵在右下角</sub></td>
+<td width="50%"><img src="docs/images/pixel-combat.webp" alt="Pixel 战斗页"><br><sub><b>战斗</b> · 发射四键 / 雷达锁定 + TDC / <b>脚舵右下角</b>（与起降一致）</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/pixel-pfd.webp" alt="Pixel 仪表页"><br><sub><b>仪表</b> · 姿态球 + 速度/高度带（断链时显示"尚未收到数据"）</sub></td>
+<td width="50%"><img src="docs/images/pixel-calib.webp" alt="Pixel 校准页"><br><sub><b>校准</b> · 机型选择（JF-17 / AH-64D）+ 手感参数 + 校零</sub></td>
+</tr>
+</table>
+
 版位是按**手位**排的，不是按好看排的：
 
 | 位置 | 控件 | 为什么在这儿 |

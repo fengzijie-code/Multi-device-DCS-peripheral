@@ -47,8 +47,8 @@ import com.fengzijie.dcsperipheral.input.YokeState
  * 编号不重排：BTN7 (`FIRE = 6`) 留给武器投放，机炮新增 BTN12 (`GUN_FIRE = 11`)。
  * TDC 四向占 4/7/8/9 号（原预留位，详见 YokeScreen.kt 的 YokeBtn）。
  *
- * 脚舵放最底下并跨整宽：它只在落地修正和狗斗压偏航时用，屏幕最下沿
- * 是拇指自然落点，而且横条越长分辨率越高。
+ * 脚舵在右下角（右列最底部）：和起降页脚舵同一位置，拇指不用跨屏去找。
+ * 2026-12-05 从「最底下跨全宽」改过来；右列同步加宽到 340dp 与起降页一致。
  *
  * 右列下半的空位放**只读状态条**：这一页此前完全不显示链路 / vJoy 状态，
  * 交战中断链却看不出来比留白更糟；只读文字不抢触摸区。
@@ -162,8 +162,10 @@ fun CombatScreen(
 
             // ---- 右上操作组：发射三键 + 雷达簇，全部在右手拇指下 ----
             // 视角已移除：用户买了头瞄，看视角交给头瞄（见 docs/HANDOFF.md）。
+            // 340dp：和起降页右列同宽。2026-12-05 用户要求战斗页脚舵也放
+            // 右下角（与起降一致），脚舵占满这一列宽度，所以列宽跟着对齐。
             Column(
-                modifier = Modifier.width(250.dp).fillMaxHeight(),
+                modifier = Modifier.width(340.dp).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 if (apache) {
@@ -173,7 +175,7 @@ fun CombatScreen(
                     // 全是脉冲/瞬时按钮：WAS 按一下选武器，FTR 按一下锁定当前杆位，
                     // AT/AL 按一下切换姿态/高度保持，扳机按住持续开火。红色 = 不可逆动作。
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -196,7 +198,7 @@ fun CombatScreen(
                         )
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -219,7 +221,7 @@ fun CombatScreen(
                         )
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -250,7 +252,7 @@ fun CombatScreen(
                 // JF-17 只有一条 T2 投放命令，投什么由 CMBT 页程序决定，详见 BINDING.md。
                 // 全部瞬时触发（guardMs=0）；机炮/武器是不可逆动作用红色警示，对抗措施用琥珀。
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     GuardButton(
@@ -277,7 +279,7 @@ fun CombatScreen(
                     )
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     GuardButton(
@@ -310,7 +312,7 @@ fun CombatScreen(
                 // 用户要求：雷达锁定放在四个移动键左侧；四向做成菱形方便拇指推。
                 // TDC 四向 = JF-17 的 T5/TDC 帽，四个按钮按住即持续移动雷达光标。
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(200.dp),
+                    modifier = Modifier.fillMaxWidth().height(130.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -344,8 +346,8 @@ fun CombatScreen(
                                     text = "↑", sub = null, enabled = st.armed, guardMs = 0,
                                     onDown = { onButtonDown(YokeBtn.TDC_UP) },
                                     onUp = { onButtonUp(YokeBtn.TDC_UP) },
-                                    textSp = 24f,
-                                    modifier = Modifier.size(58.dp),
+                                    textSp = 18f,
+                                    modifier = Modifier.size(40.dp),
                                 )
                             }
                             Row(
@@ -356,15 +358,15 @@ fun CombatScreen(
                                     text = "←", sub = null, enabled = st.armed, guardMs = 0,
                                     onDown = { onButtonDown(YokeBtn.TDC_LEFT) },
                                     onUp = { onButtonUp(YokeBtn.TDC_LEFT) },
-                                    textSp = 24f,
-                                    modifier = Modifier.size(58.dp),
+                                    textSp = 18f,
+                                    modifier = Modifier.size(40.dp),
                                 )
                                 GuardButton(
                                     text = "→", sub = null, enabled = st.armed, guardMs = 0,
                                     onDown = { onButtonDown(YokeBtn.TDC_RIGHT) },
                                     onUp = { onButtonUp(YokeBtn.TDC_RIGHT) },
-                                    textSp = 24f,
-                                    modifier = Modifier.size(58.dp),
+                                    textSp = 18f,
+                                    modifier = Modifier.size(40.dp),
                                 )
                             }
                             Row(
@@ -375,8 +377,8 @@ fun CombatScreen(
                                     text = "↓", sub = null, enabled = st.armed, guardMs = 0,
                                     onDown = { onButtonDown(YokeBtn.TDC_DOWN) },
                                     onUp = { onButtonUp(YokeBtn.TDC_DOWN) },
-                                    textSp = 24f,
-                                    modifier = Modifier.size(58.dp),
+                                    textSp = 18f,
+                                    modifier = Modifier.size(40.dp),
                                 )
                             }
                         }
@@ -384,38 +386,34 @@ fun CombatScreen(
                 }
                 } // if/else（AH-64D HOTAS / JF-17 发射键 + 雷达簇）到此为止
 
-                // 底部留白：和脚舵隔开，免得拇指顺着发射键滑到脚舵。
+                // 底部留白：把脚舵推到右列最底，和起降页脚舵同一位置。
                 Spacer(Modifier.weight(1f).fillMaxWidth())
-            }
-        }
 
-        // ---------------- 最底下：脚舵，靠左、长度缩短 ----------------
-        // 和起降页同一条实心滑块，能一直压住。按住时以它为准，
-        // 松开交还给「拧手机」，两者不叠加。
-        // 用户的改法：缩短脚舵的**水平长度**（不是高度）——原本 fillMaxWidth 横跨整屏，
-        // 右端正好压在右下角 TDC 四向的「下箭头」底下把它挡住。现在固定 540dp、靠左放
-        // （约 6 成屏宽，仍是条像样的滑块而非残根），右端不延伸到右下角下箭头底下。
-        // 另外把发射行从 94→58dp、TDC 箭头 56→58dp（字号 22→24sp）、雷达簇内边距 12→10dp，
-        // 给右下角下箭头腾出纵向空间，确保整颗「↓」完整露出（之前右列整体过高被挤到屏底裁掉）。
-        Row(
-            modifier = Modifier.fillMaxWidth().height(34.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "脚舵",
-                color = if (st.armed) Ink.Amber else Ink.Dim,
-                fontSize = 10.sp,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.width(30.dp),
-            )
-            RudderBar(
-                value = st.rudder,
-                enabled = st.armed,
-                onSet = onRudder,
-                onRelease = onRudderRelease,
-                modifier = Modifier.width(540.dp).fillMaxHeight(),
-            )
+                // ---- 脚舵（2026-12-05 移到右下角，与起降页右列底部一致）----
+                // 之前在最底下跨全宽、滑块固定 540dp 靠左；现在整条进右列、
+                // 滑块占满列宽（340dp），拇指不用横跨屏幕去找脚舵。
+                // 按住时以它为准，松开交还给「拧手机」，两者不叠加。
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(90.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "脚舵",
+                        color = if (st.armed) Ink.Amber else Ink.Dim,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.width(30.dp),
+                    )
+                    RudderBar(
+                        value = st.rudder,
+                        enabled = st.armed,
+                        onSet = onRudder,
+                        onRelease = onRudderRelease,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
         }
     }
 }
