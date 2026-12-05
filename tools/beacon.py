@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import ipaddress
 import json
 import math
 import socket
@@ -140,6 +141,36 @@ def tls_log(line: str) -> None:
             f.write(f"{time.strftime('%m-%d %H:%M:%S')} {line}\n")
     except OSError:
         pass
+
+
+# ------------------------------------------------ 外网扫描流量 · 日志降噪
+#
+# 桥接监听 0.0.0.0，暴露在校园网/公网上就是一台普通 Web 服务器 ——
+# 互联网扫描器会不停来敲。它们的请求路径千奇百怪（/、/robots.txt、
+# /admin、随机字符串），全都不在 /ping /input /vjoy 的静音名单里，
+# 于是 log_message 一条一条往控制台写，实测能到每秒十几行，
+# 把真正有用的 [input] / 防火墙 提示整个淹掉。
+#
+# 处理：外网 IP 的请求**照常应答**（404 拒掉，不影响任何本机/局域网功能），
+# 但不再逐条打印 —— 每个 IP 只在第一次出现时提示一行，之后只累计计数。
+_noisy: dict[str, int] = {}
+
+
+def _peer_is_local(ip: str) -> bool:
+    """本机 / 局域网 / 回环 / 链路本地 都算「自己的网」；解析失败按本地处理。"""
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return True
+    return a.is_private or a.is_loopback or a.is_link_local or a.is_unspecified
+
+
+def note_public_request(ip: str) -> None:
+    """外网请求进来的统一入口：第一次提示一行，之后只计数。"""
+    _noisy[ip] = _noisy.get(ip, 0) + 1
+    if _noisy[ip] == 1:
+        print(f"  [i] 有外网 IP {ip} 在扫这个端口 —— 请求会照常拒绝，"
+              f"这类日志不再逐条打印", flush=True)
 
 
 def _safe_close(sock) -> None:
@@ -852,12 +883,18 @@ class Handler(BaseHTTPRequestHandler):
     disable_nagle_algorithm = True
 
     def log_message(self, fmt, *args):
-        # /ping 每 250ms 一次，全打出来会把控制台刷爆；只记录页面级请求
+        # /ping 每 250ms 一次，全打出来会把控制台刷爆；只记录页面级请求。
+        # 外网扫描器（路径千奇百怪，正好绕开这个静音名单）另走
+        # note_public_request() 降噪 —— 每秒十几行的「[外网IP] GET …」
+        # 会把 [input] / 防火墙 这些真正要看的行整个淹掉。
         try:
             msg = fmt % args
         except Exception:
             msg = str(fmt)
         if "/ping" in msg or "/input" in msg or "/vjoy" in msg:
+            return
+        if not _peer_is_local(self.client_address[0]):
+            note_public_request(self.client_address[0])
             return
         sys.stderr.write(f"  [{self.client_address[0]}] {msg}\n")
 
@@ -1079,12 +1116,20 @@ class V4Server(socketserver.ThreadingTCPServer):
     # 新建连接的速度就会超过 accept 的速度，表现为「连接被拒绝」。
     request_queue_size = 64
 
+    def handle_error(self, request, client_address):
+        # 默认实现打一整段 traceback 到 stderr。外网扫描器半路断开、
+        # 发垃圾字节掐掉连接，都会走到这里 —— 每秒十几段 traceback
+        # 能把窗口彻底淹掉。断连是常态，静默即可（TLS 版同理见上）。
+        pass
+
 
 class V6Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
     address_family = socket.AF_INET6
     request_queue_size = 64
+
+    handle_error = V4Server.handle_error
 
 
 class TLS4Server(V4Server):
