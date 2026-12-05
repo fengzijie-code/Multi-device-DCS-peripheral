@@ -15,7 +15,7 @@ android {
         applicationId = "com.fengzijie.dcsperipheral"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
+        versionCode = 18
         // v1.2.0：移除手机端视角轴（用户买了头瞄，视角交给头瞄）。
         // v1.3.0：起降页新增减速板开/收、机轮刹车（按住=刹车）三个按钮。
         // v1.3.1：把减速板/机轮刹车从杆位区移到右侧「校零」与「解锁」之间。
@@ -48,7 +48,7 @@ android {
         //          TDC 箭头 58→48dp，给脚舵腾出纵向空间（否则会被挤出屏幕）。
         //          同时补 Pixel 6a 四张真机截图到 README。
         // v1.00 是最后一个保留视角的版本，详见 docs/HANDOFF.md。
-        versionName = "1.4.8"
+        versionName = "1.4.9"
     }
 
     buildTypes {
