@@ -494,8 +494,8 @@ tools\start-ipad.bat --captive
 :: 另起一个隔离端口，别和 iPad 正在用的 8080 抢 /input 和 5010
 python tools\start.py --port 18080 --udp-in 15010 --tls-port 18443 --vjoy-port 15011 --no-vjoy mock
 
-python tools\check-yoke.py https://127.0.0.1:18443/yoke   :: 88 项，含体感/上锁/配平/仪表/机型选择/AH-64D HOTAS（含姿态/高度保持）
-python tools\check-yoke.py http://<本机IP>:18080/yoke      :: 76 项，验引导页/机型选择/AH-64D HOTAS
+python tools\check-yoke.py https://127.0.0.1:18443/yoke   :: 91 项，含体感/上锁/配平/仪表/机型选择/AH-64D HOTAS（含姿态/高度保持）
+python tools\check-yoke.py http://<本机IP>:18080/yoke      :: 79 项，验引导页/机型选择/AH-64D HOTAS
 ```
 
 `--udp-in` 必须跟着改：`mock_export.py` 的 `--target` 默认写死 `127.0.0.1:5010`，
@@ -527,10 +527,11 @@ http 那条**必须用局域网 IP**，不能写 `127.0.0.1`：浏览器把 `127
 - 按钮快速点按不丢（120ms 脉冲）、脉冲到点自动松开
 - 校准页：能进能退、滑块生效、恢复默认；满行程调大后同样倾角的输出确实变小
 - 机型选择：两颗按钮都在、点 AH-64D 后配平开 + 总距不反转 + 按钮高亮、点 JF-17 后配平关 + 油门反转（测试收尾恢复老前置状态，不影响后续用例）
+- **机型参数隔离**：JF-17 手调「油门反转关 + 配平开」→ 切 AH-64D → 切回 JF-17，两值原样保持；AH-64D 预设不被污染（2026-12-05 事故回归）
 - http 下点体感弹出整屏引导页，地址等于 `https://<host>:<真实端口>/yoke`，描述文件两个别名都能下载
 - 无 console 报错、无元素溢出视口
 
-当前计数：**https 分支 88 项、http 分支 76 项**（2026-12-05 AH-64D 力配平三档加入后重测），全过才算验收通过。
+当前计数：**https 分支 91 项、http 分支 79 项**（2026-12-05 机型参数隔离回归后重测），全过才算验收通过。
 （beacon 要用 `--udp-in 5099` 起，否则读数条那几项会一直等不到帧。）
 
 截图落在 `.tmp/yoke-ipad.png`（横，起降页）、`.tmp/yoke-pfd.png`（仪表页）、`.tmp/yoke-tilt.png`（体感）、`.tmp/yoke-tls.png`（引导页）。

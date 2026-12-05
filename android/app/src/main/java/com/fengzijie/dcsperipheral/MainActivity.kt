@@ -98,13 +98,22 @@ private fun fmt(v: Double, decimals: Int = 0, signed: Boolean = false): String {
 @Composable
 private fun Root() {
     val ctx = LocalContext.current
-    val prefs = remember { ctx.getSharedPreferences("dcs_peripheral", Context.MODE_PRIVATE) }
+    val prefs = remember {
+        ctx.getSharedPreferences("dcs_peripheral", Context.MODE_PRIVATE).also {
+            // 老用户只有一套 yk_* 键，先迁到 JF-17 分键；只做一次
+            migrateToPerAircraft(it)
+        }
+    }
 
     var server by remember { mutableStateOf(prefs.getString("server", "") ?: "") }
     var showSetup by remember { mutableStateOf(server.isBlank()) }
     // 记住上次停在哪一页：切到摇杆页后被系统回收，回来不该又跳回仪表
     var mode by remember { mutableStateOf(prefs.getString("mode", "pfd") ?: "pfd") }
-    var yset by remember { mutableStateOf(loadYokeSettings(prefs)) }
+    // 当前机型单独存（不属于任何机型的参数）；参数本身按机型各存一套
+    var currentAircraft by remember {
+        mutableStateOf(prefs.getString("yk_aircraft", Aircraft.JF17) ?: Aircraft.JF17)
+    }
+    var yset by remember { mutableStateOf(loadYokeSettings(prefs, currentAircraft)) }
 
     var frame by remember { mutableStateOf(Frame()) }
     var hasData by remember { mutableStateOf(false) }
@@ -252,9 +261,25 @@ private fun Root() {
                     st = yokeSt,
                     set = yset,
                     onSettings = { ns ->
-                        yset = ns
-                        saveYokeSettings(prefs, ns)
-                        ctl?.updateSettings(ns)
+                        if (ns.aircraft == yset.aircraft) {
+                            // 同机型内调参：正常存
+                            yset = ns
+                            saveYokeSettings(prefs, ns)
+                        } else {
+                            // 换机型：先把旧机型当前值存好（含手调的配平/油门反转），
+                            // 再读新机型自己的值；首次进入该机型才用按钮传来的预设。
+                            saveYokeSettings(prefs, yset)
+                            val fresh = if (hasSavedSettings(prefs, ns.aircraft)) {
+                                loadYokeSettings(prefs, ns.aircraft)
+                            } else {
+                                ns
+                            }
+                            currentAircraft = ns.aircraft
+                            prefs.edit().putString("yk_aircraft", ns.aircraft).apply()
+                            yset = fresh
+                            saveYokeSettings(prefs, fresh)
+                        }
+                        ctl?.updateSettings(yset)
                     },
                     onCalibrate = { ctl?.captureNeutral() },
                     modifier = Modifier
@@ -393,70 +418,98 @@ private fun EmptyHint(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * 参数存储版本。
- *
- * 为什么需要它：`loadYokeSettings` 读的是 SharedPreferences，只要某个键已经
- * 存在，改代码里的默认值就**不会生效**。实测发现俯仰和油门方向相反，光把
- * 默认值改成 true 对已经装过的机器没用，必须显式迁移一次。
+ * 参数存储版本（老的单套 yk_* 键，仅用于迁移）。
  */
 private const val SETTINGS_VER = 3
 
-private fun loadYokeSettings(p: android.content.SharedPreferences): YokeSettings {
+/**
+ * 按机型分键存储的版本。v1 = 每个机型一套 `yk_<机型>_*` 键。
+ *
+ * 2026-12-05 事故：原来所有手感参数只有一套 yk_* 键，切机型时 Aircraft.apply
+ * 直接覆盖当前值 —— 用户在 JF-17 手调的配平/油门反转，切到 AH-64D 再切回来就没了。
+ * 现在每机型独立存，切换时先存旧机型、再读新机型，只有首次进入新机型才套预设。
+ */
+private const val STORE_VER = 1
+
+private fun prefKey(aircraft: String, suffix: String) = "yk_${aircraft}_$suffix"
+
+private val FLOAT_SETTINGS = listOf("deadband", "range", "expo", "rudder_db", "rudder_range")
+private val BOOL_SETTINGS = listOf(
+    "invx", "invy", "swap", "tilt_on", "rudder_on", "rudder_inv", "thr_inv", "trim_on",
+)
+
+/**
+ * 一次性迁移：老的单套 `yk_*` 键全部属于 JF-17，复制成 `yk_JF17_*`。
+ * 以 `yk_JF17_ver` 是否存在为标志，只做一次。老用户的手调值原样保留。
+ */
+private fun migrateToPerAircraft(p: android.content.SharedPreferences) {
+    if (p.contains(prefKey(Aircraft.JF17, "ver"))) return
+
+    // 先跑老版本的 v2/v3 修正（俯仰/油门方向、移除视角残留键）
+    val e = p.edit()
     if (p.getInt("yk_ver", 1) < 2) {
-        // v2：俯仰与油门在 DCS 里方向相反，默认翻过来。
-        // 只覆盖这两项，其他偏好原样保留。
-        p.edit()
-            .putBoolean("yk_invy", true)
-            .putBoolean("yk_thr_inv", true)
-            .putInt("yk_ver", SETTINGS_VER)
-            .apply()
+        e.putBoolean("yk_invy", true).putBoolean("yk_thr_inv", true)
     }
     if (p.getInt("yk_ver", 1) < 3) {
-        // v3：视角轴整体移除（用户买了头瞄）。清掉旧的视角偏好，避免残留。
-        p.edit()
-            .remove("yk_view_swap")
-            .remove("yk_view_invx")
-            .remove("yk_view_invy")
-            .putInt("yk_ver", SETTINGS_VER)
-            .apply()
+        e.remove("yk_view_swap").remove("yk_view_invx").remove("yk_view_invy")
     }
-    return YokeSettings(
-        deadbandDeg = p.getFloat("yk_deadband", 2.5f),
-        rangeDeg = p.getFloat("yk_range", 22f),
-        expo = p.getFloat("yk_expo", 0.35f),
-        invertX = p.getBoolean("yk_invx", false),
-        invertY = p.getBoolean("yk_invy", true),
-        swapAxes = p.getBoolean("yk_swap", true),
-        tiltOn = p.getBoolean("yk_tilt_on", true),
-        rudderOn = p.getBoolean("yk_rudder_on", true),
-        rudderDeadbandDeg = p.getFloat("yk_rudder_db", 4f),
-        rudderRangeDeg = p.getFloat("yk_rudder_range", 28f),
-        invertRudder = p.getBoolean("yk_rudder_inv", false),
-        throttleInvert = p.getBoolean("yk_thr_inv", true),
-        // 默认关：飞固定翼是主场景，配平按钮在那里没用还占地方
-        trimOn = p.getBoolean("yk_trim_on", false),
-        // 机型只做持久化，不在加载时套预设 —— 老用户已经调好的手感不能被覆盖。
-        // 只有在校准页主动点机型按钮时才套用对应预设。
-        aircraft = p.getString("yk_aircraft", Aircraft.JF17) ?: Aircraft.JF17,
-    )
+    e.putInt("yk_ver", SETTINGS_VER)
+    e.apply()
+
+    // 再把存在老键的值复制进 JF-17 分键（新用户没有老键，直接用分键默认值）
+    val e2 = p.edit()
+    for (n in FLOAT_SETTINGS) {
+        val old = "yk_$n"
+        if (p.contains(old)) e2.putFloat(prefKey(Aircraft.JF17, n), p.getFloat(old, 0f))
+    }
+    for (n in BOOL_SETTINGS) {
+        val old = "yk_$n"
+        if (p.contains(old)) e2.putBoolean(prefKey(Aircraft.JF17, n), p.getBoolean(old, false))
+    }
+    e2.putInt(prefKey(Aircraft.JF17, "ver"), STORE_VER).apply()
 }
 
+/** 该机型是否存过自己的手感参数（没存过才套预设）。 */
+private fun hasSavedSettings(p: android.content.SharedPreferences, aircraft: String): Boolean =
+    p.getInt(prefKey(aircraft, "ver"), 0) >= STORE_VER
+
+private fun loadYokeSettings(
+    p: android.content.SharedPreferences,
+    aircraft: String,
+): YokeSettings = YokeSettings(
+    deadbandDeg = p.getFloat(prefKey(aircraft, "deadband"), 2.5f),
+    rangeDeg = p.getFloat(prefKey(aircraft, "range"), 22f),
+    expo = p.getFloat(prefKey(aircraft, "expo"), 0.35f),
+    invertX = p.getBoolean(prefKey(aircraft, "invx"), false),
+    invertY = p.getBoolean(prefKey(aircraft, "invy"), true),
+    swapAxes = p.getBoolean(prefKey(aircraft, "swap"), true),
+    tiltOn = p.getBoolean(prefKey(aircraft, "tilt_on"), true),
+    rudderOn = p.getBoolean(prefKey(aircraft, "rudder_on"), true),
+    rudderDeadbandDeg = p.getFloat(prefKey(aircraft, "rudder_db"), 4f),
+    rudderRangeDeg = p.getFloat(prefKey(aircraft, "rudder_range"), 28f),
+    invertRudder = p.getBoolean(prefKey(aircraft, "rudder_inv"), false),
+    throttleInvert = p.getBoolean(prefKey(aircraft, "thr_inv"), true),
+    trimOn = p.getBoolean(prefKey(aircraft, "trim_on"), false),
+    aircraft = aircraft,
+)
+
 private fun saveYokeSettings(p: android.content.SharedPreferences, s: YokeSettings) {
+    val a = s.aircraft
     p.edit()
-        .putFloat("yk_deadband", s.deadbandDeg)
-        .putFloat("yk_range", s.rangeDeg)
-        .putFloat("yk_expo", s.expo)
-        .putBoolean("yk_invx", s.invertX)
-        .putBoolean("yk_invy", s.invertY)
-        .putBoolean("yk_swap", s.swapAxes)
-        .putBoolean("yk_tilt_on", s.tiltOn)
-        .putBoolean("yk_rudder_on", s.rudderOn)
-        .putFloat("yk_rudder_db", s.rudderDeadbandDeg)
-        .putFloat("yk_rudder_range", s.rudderRangeDeg)
-        .putBoolean("yk_rudder_inv", s.invertRudder)
-        .putBoolean("yk_thr_inv", s.throttleInvert)
-        .putBoolean("yk_trim_on", s.trimOn)
-        .putString("yk_aircraft", s.aircraft)
+        .putFloat(prefKey(a, "deadband"), s.deadbandDeg)
+        .putFloat(prefKey(a, "range"), s.rangeDeg)
+        .putFloat(prefKey(a, "expo"), s.expo)
+        .putBoolean(prefKey(a, "invx"), s.invertX)
+        .putBoolean(prefKey(a, "invy"), s.invertY)
+        .putBoolean(prefKey(a, "swap"), s.swapAxes)
+        .putBoolean(prefKey(a, "tilt_on"), s.tiltOn)
+        .putBoolean(prefKey(a, "rudder_on"), s.rudderOn)
+        .putFloat(prefKey(a, "rudder_db"), s.rudderDeadbandDeg)
+        .putFloat(prefKey(a, "rudder_range"), s.rudderRangeDeg)
+        .putBoolean(prefKey(a, "rudder_inv"), s.invertRudder)
+        .putBoolean(prefKey(a, "thr_inv"), s.throttleInvert)
+        .putBoolean(prefKey(a, "trim_on"), s.trimOn)
+        .putInt(prefKey(a, "ver"), STORE_VER)
         .apply()
 }
 
@@ -487,7 +540,7 @@ private fun Header(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "DCS 外设 · v1.4.9",
+                text = "DCS 外设 · v1.5.0",
                 color = Ink.Fg,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,

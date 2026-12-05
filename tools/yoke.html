@@ -683,13 +683,41 @@ body{ touch-action:none; }
     set: function(k,v){ try{ localStorage.setItem("yoke."+k, JSON.stringify(v)); }catch(e){} }
   };
 
+  // ---------------------------------------------------------------- 按机型分键存储
+  // 2026-12-05 事故：原来 tune/inv/trimOn 只有一套 yoke.* 键，换机型时
+  // applyAircraft 直接覆盖 —— 用户在 JF-17 手调的配平/油门反转，切到 AH-64D
+  // 再切回来就没了。现在每个机型各存一套，切机型先存旧再读新。
+  var aircraft = store.get("aircraft", "JF17");
+  if (aircraft !== "JF17" && aircraft !== "AH64D") aircraft = "JF17";
+  // 兼容老用户：老的无前缀键（yoke.tune 等）属于 JF-17，首次迁到 yoke.JF17.*。
+  // 注意 store.get/set 自己会加 "yoke." 前缀，所以这里直接读 localStorage。
+  ["tune", "invX", "invY", "invT", "trimOn", "trimX", "trimY"].forEach(function(k){
+    var target = "yoke.JF17." + k;
+    var legacy = null;
+    try {
+      if (localStorage.getItem(target) !== null) return;  // 已迁过
+      legacy = localStorage.getItem("yoke." + k);
+    } catch(e){ return; }
+    if (legacy !== null) { try { localStorage.setItem(target, legacy); } catch(e){} }
+  });
+  // 带机型的键：store.get("JF17.tune") 等
+  function tuneKey(){ return aircraft + ".tune"; }
+  function invKey(k){ return aircraft + ".inv" + k.toUpperCase(); }
+  function trimOnKey(){ return aircraft + ".trimOn"; }
+  function hasSavedAircraft(id){ return store.get(id + ".saved", false) === true; }
+  function markSaved(id){ store.set(id + ".saved", true); }
+
   // ---------------------------------------------------------------- 状态
   // t = null 表示「还没接管油门」。必须是真的不发这个字段 ——
   // beacon 把缺失的 t 解释成「这次别动油门」，发 0 会把飞机拽到慢车。
   var st = { r:0, t:null, b:0 };
   // 油门默认反转：DCS 那边的油门轴是反着的，iPad 这头负责补回来。
   // 显示层永远不参与反转（见 setThr），所以用户看到的始终是「上推 = 加油门」。
-  var inv = { x: store.get("invX", false), y: store.get("invY", false), t: store.get("invT", true) };
+  var inv = {
+    x: store.get(invKey("x"), false),
+    y: store.get(invKey("y"), false),
+    t: store.get(invKey("t"), true)
+  };
 
   // ---------------------------------------------------------------- 上锁 / 配平 / 曲线
   // 这一块是从 Pixel 端（android/…/input/YokeController.kt）照搬的，那边每个决定的
@@ -711,13 +739,14 @@ body{ touch-action:none; }
   // 手感参数。默认值 = Pixel 端 YokeSettings 实飞调出来的那一组：
   // 死区 2.5°、行程 22°、expo 0.35。可在「手感」面板改，存在本机。
   var DEFAULT_TUNE = { dead: 2.5, range: 22, expo: 0.35 };
-  var savedTune = store.get("tune", null) || {};
+  var savedTune = store.get(tuneKey(), null) || {};
   var tune = {
     dead:  typeof savedTune.dead  === "number" ? savedTune.dead  : DEFAULT_TUNE.dead,
     range: typeof savedTune.range === "number" ? savedTune.range : DEFAULT_TUNE.range,
     expo:  typeof savedTune.expo  === "number" ? savedTune.expo  : DEFAULT_TUNE.expo
   };
-  var trimOn = store.get("trimOn", true);   // 配平按钮默认显示，飞固定翼可以关掉
+  // 配平按钮默认显示；这个值按机型各存一套（JF17 预设关、AH64D 预设开）
+  var trimOn = store.get(trimOnKey(), aircraft === "AH64D");
 
   // ---------------------------------------------------------------- 机型预设
   // 2026-12-05：用户要飞 AH-64D。选机型只套「机型相关」的手感项；DCS 键位
@@ -736,10 +765,14 @@ body{ touch-action:none; }
       invX: false, invY: false, invT: false, trimOn: true
     }
   };
-  var aircraft = store.get("aircraft", "JF17");
-  if (!AIRCRAFT[aircraft]) aircraft = "JF17";
+  // aircraft 已在上面按机型分键那段初始化（这里不再重复声明）
   // 首屏只记住机型，**不套预设** —— 老用户已经调好的手感不能被加载覆盖。
-  store.set("aircraft", aircraft);
+  function saveCurrentAircraft(){
+    store.set("aircraft", aircraft);
+    // 首次进入某机型时把它标记为「已存过」，下次切回来就读它自己的值而非套预设
+    markSaved(aircraft);
+  }
+  saveCurrentAircraft();
 
   var armBtn = $("#armBtn"), armTxt = $("#armTxt"), armSub = $("#armSub");
   var appEl = $("#app");
@@ -973,7 +1006,8 @@ body{ touch-action:none; }
     on();
     el.addEventListener("click", function(){
       inv[key] = !inv[key];
-      store.set("inv" + key.toUpperCase(), inv[key]);
+      store.set(invKey(key), inv[key]);   // 按机型存，换机型不串
+      markSaved(aircraft);
       on();
       if (key === "t" && st.t !== null) st.t = 1 - st.t;
       // 体感轴立刻翻转当前输出（下一帧传感器数据会按新方向重算），中间不跳变
@@ -1032,23 +1066,47 @@ body{ touch-action:none; }
     appEl.setAttribute("data-aircraft", aircraft);
   }
 
-  /** 套用机型预设：曲线/行程/死区 + 三根轴方向 + 配平开关，并持久化。 */
+  /** 把当前内存里的手感参数写进「当前机型」的键。 */
+  function saveCurrentTune(){
+    store.set(tuneKey(), tune);
+    store.set(invKey("x"), inv.x); store.set(invKey("y"), inv.y); store.set(invKey("t"), inv.t);
+    store.set(trimOnKey(), trimOn);
+    markSaved(aircraft);
+  }
+
+  /**
+   * 切换机型：先存旧机型的当前值（含手调的配平/油门反转），
+   * 再读新机型自己的值；只有首次进入新机型才套预设。
+   */
   function applyAircraft(id, msg){
-    if (!AIRCRAFT[id]) return;
+    if (!AIRCRAFT[id] || id === aircraft) return;
     var p = AIRCRAFT[id], oldInvT = inv.t;
-    aircraft = id;
-    tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
-    inv.x = p.invX; inv.y = p.invY; inv.t = p.invT;
-    trimOn = p.trimOn;
+    saveCurrentTune();                       // ① 存旧机型
+    aircraft = id;                           // ② 切到新机型（key 函数跟着变）
+    var firstVisit = !hasSavedAircraft(id);
+    if (firstVisit){
+      // 首次：套该机型预设
+      tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
+      inv.x = p.invX; inv.y = p.invY; inv.t = p.invT;
+      trimOn = p.trimOn;
+    } else {
+      // 回来：读该机型上次存的值
+      var t = store.get(tuneKey(), null) || {};
+      tune.dead = typeof t.dead === "number" ? t.dead : DEFAULT_TUNE.dead;
+      tune.range = typeof t.range === "number" ? t.range : DEFAULT_TUNE.range;
+      tune.expo = typeof t.expo === "number" ? t.expo : DEFAULT_TUNE.expo;
+      inv.x = store.get(invKey("x"), p.invX);
+      inv.y = store.get(invKey("y"), p.invY);
+      inv.t = store.get(invKey("t"), p.invT);
+      trimOn = store.get(trimOnKey(), p.trimOn);
+    }
     // 关配平 = 藏按钮 + 清零，和手动关开关同一套语义（Pixel 端踩过的坑）
     if (!trimOn){ trim.x = 0; trim.y = 0; store.set("trimX", 0); store.set("trimY", 0); }
     // 反转开关在 bindToggle 里会立刻翻 st.t；这里也得跟着翻，否则屏幕上
     // 显示反转了、实际还在发旧方向的一帧（下一次碰油门才纠正）。
-    if (p.invT !== oldInvT && st.t !== null) st.t = 1 - st.t;
+    if (inv.t !== oldInvT && st.t !== null) st.t = 1 - st.t;
     store.set("aircraft", id);
-    store.set("tune", tune);
-    store.set("invX", inv.x); store.set("invY", inv.y); store.set("invT", inv.t);
-    store.set("trimOn", trimOn);
+    saveCurrentTune();                       // ③ 存新机型（首次也标记）
     // 三个反转开关的显示文字/高亮要跟着更新（bindToggle 的 on() 是闭包，拿不到）
     var sw = [["#invX", "x"], ["#invY", "y"], ["#invT", "t"]];
     for (var i = 0; i < sw.length; i++){
@@ -1057,7 +1115,7 @@ body{ touch-action:none; }
       el.classList.toggle("on", on);
     }
     paintAircraft(); paintTune(); trimUi();
-    tip(msg || "已切到 " + p.label + " · 手感预设已套用");
+    tip(msg || "已切到 " + p.label + (firstVisit ? " · 已套预设" : " · 恢复上次设置"));
   }
 
   $("#acJf17").addEventListener("click", function(){ applyAircraft("JF17"); });
@@ -1069,7 +1127,8 @@ body{ touch-action:none; }
       var v = parseFloat(el.value);
       if (!isFinite(v)) return;
       tune[key] = v;
-      store.set("tune", tune);
+      store.set(tuneKey(), tune);
+      markSaved(aircraft);
       paintTune();
     });
   }
@@ -1078,13 +1137,27 @@ body{ touch-action:none; }
   bindRange(rExpo, "expo");
 
   $("#setReset").addEventListener("click", function(){
-    // 「恢复默认」按当前机型恢复 —— AH-64D 的默认不是 JF-17 那一组
-    // （配平开、总距不反转），不能写死成 DEFAULT_TUNE。
-    applyAircraft(aircraft, "已恢复 " + AIRCRAFT[aircraft].label + " 默认手感");
+    // 「恢复默认」把当前机型的手感重置为该机型预设（不动机型本身）
+    var p = AIRCRAFT[aircraft], oldInvT = inv.t;
+    tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
+    inv.x = p.invX; inv.y = p.invY; inv.t = p.invT;
+    trimOn = p.trimOn;
+    if (!trimOn){ trim.x = 0; trim.y = 0; store.set("trimX", 0); store.set("trimY", 0); }
+    if (p.invT !== oldInvT && st.t !== null) st.t = 1 - st.t;
+    saveCurrentTune();
+    var sw = [["#invX", "x"], ["#invY", "y"], ["#invT", "t"]];
+    for (var i = 0; i < sw.length; i++){
+      var el = $(sw[i][0]), on = !!inv[sw[i][1]];
+      el.textContent = on ? "开" : "关";
+      el.classList.toggle("on", on);
+    }
+    paintTune(); trimUi();
+    tip("已恢复 " + p.label + " 默认手感");
   });
   $("#swTrim").addEventListener("click", function(){
     trimOn = !trimOn;
-    store.set("trimOn", trimOn);
+    store.set(trimOnKey(), trimOn);   // 按机型存
+    markSaved(aircraft);
     // 关掉不只是藏按钮，还要把偏移清零 —— 否则切回固定翼时那个偏移还在，
     // 而屏幕上已经没有任何东西显示它了（Pixel 端踩过这个坑）。
     if (!trimOn){

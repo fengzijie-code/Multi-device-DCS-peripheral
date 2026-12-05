@@ -299,12 +299,36 @@ with sync_playwright() as p:
           pg.inner_text("#swTrim"))
     check("JF-17 预设 = 油门反转", pg.inner_text("#invT").strip() == "开",
           pg.inner_text("#invT"))
-    # 收尾恢复老用例的前置状态：
-    # ① 战斗页机炮/雷达那几项测试用的是 JF-17 组的按钮，必须切回 JF17；
-    # ② 后面的配平测试要求 trimOn=true（iPad 老默认），JF-17 预设是关的，
-    #    这里手动点开；invT 在 JF-17 预设里正好是 true（反转），不用再点。
+
+    # ---- 机型参数隔离（2026-12-05 事故回归）----
+    # 在 JF17 手调「油门反转=关、配平=开」，切到 AH64D 再切回来，
+    # 两个值必须原样保留（以前只有一套键，切回来被预设覆盖）。
+    pg.click("#invT")              # JF17: 开→关
+    pg.click("#swTrim")            # JF17: 关→开
+    time.sleep(0.12)
+    pg.click("#acApache")          # 切到 AH64D
+    time.sleep(0.12)
+    pg.click("#acJf17")            # 切回 JF17
+    time.sleep(0.12)
+    check("JF17 手调油门反转 跨机型往返保持",
+          pg.inner_text("#invT").strip() == "关", pg.inner_text("#invT"))
+    check("JF17 手调配平 跨机型往返保持",
+          pg.inner_text("#swTrim").strip() == "开", pg.inner_text("#swTrim"))
+    # AH64D 那边的预设不能被 JF17 的手调污染
+    pg.click("#acApache")
+    time.sleep(0.12)
+    check("AH64D 预设不被 JF17 手调污染",
+          pg.inner_text("#invT").strip() == "关" and pg.inner_text("#swTrim").strip() == "开",
+          f"invT={pg.inner_text('#invT')} trim={pg.inner_text('#swTrim')}")
+    # 回到 JF17，并恢复成后续用例需要的前置（配平开、invT开）
     pg.click("#acJf17")
-    pg.click("#swTrim")
+    time.sleep(0.12)
+    if pg.inner_text("#invT").strip() == "关":
+        pg.click("#invT")
+    time.sleep(0.12)
+    # 收尾确认前置状态：机型已是 JF17（机炮/雷达用例用这组按钮），
+    # invT 上面已恢复为开（反转）；配平现在也是开（手调保持），
+    # 正好符合后面配平用例要求的 trimOn=true，不用再点。
     time.sleep(0.12)
     pg.click("#setClose")
     time.sleep(0.3)
