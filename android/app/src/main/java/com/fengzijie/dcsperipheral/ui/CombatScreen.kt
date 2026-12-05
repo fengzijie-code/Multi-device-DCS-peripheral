@@ -167,10 +167,11 @@ fun CombatScreen(
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 if (apache) {
-                    // ---- AH-64D HOTAS 组（v1.4.5）----
-                    // 力配平 + WAS 三选（机炮/火箭/导弹）+ 扳机保险盖 + 两级扳机。
+                    // ---- AH-64D HOTAS 组（v1.4.5，v1.4.6 加力配平左右两档）----
+                    // 力配平三键（置配平 / 姿态保持 / 高度保持）+ WAS 三选（机炮/火箭/导弹）
+                    // + 扳机保险盖 + 两级扳机。
                     // 全是脉冲/瞬时按钮：WAS 按一下选武器，FTR 按一下锁定当前杆位，
-                    // 扳机按住持续开火（一档发射、二档 Override）。红色 = 不可逆动作。
+                    // AT/AL 按一下切换姿态/高度保持，扳机按住持续开火。红色 = 不可逆动作。
                     Row(
                         modifier = Modifier.fillMaxWidth().height(58.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -182,9 +183,15 @@ fun CombatScreen(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                         GuardButton(
-                            text = "保险盖", sub = "扳机", enabled = st.armed, guardMs = 0,
-                            onDown = { onButtonDown(YokeBtn.TRIGGER_GUARD) },
-                            onUp = { onButtonUp(YokeBtn.TRIGGER_GUARD) },
+                            text = "姿态保持", sub = "AT←", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.ATTITUDE_HOLD) },
+                            onUp = { onButtonUp(YokeBtn.ATTITUDE_HOLD) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        GuardButton(
+                            text = "高度保持", sub = "AL→", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.ALTITUDE_HOLD) },
+                            onUp = { onButtonUp(YokeBtn.ALTITUDE_HOLD) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -215,6 +222,12 @@ fun CombatScreen(
                         modifier = Modifier.fillMaxWidth().height(58.dp),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
+                        GuardButton(
+                            text = "保险盖", sub = "扳机", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.TRIGGER_GUARD) },
+                            onUp = { onButtonUp(YokeBtn.TRIGGER_GUARD) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                         GuardButton(
                             text = "扳机", sub = "一档", enabled = st.armed, guardMs = 0,
                             danger = true,

@@ -93,6 +93,13 @@ object YokeBtn {
     const val TRIGGER_GUARD = 20       // 扳机保险盖：Trigger Guard Open/Close（脉冲切换）
     const val APACHE_TRIGGER_1 = 21    // 扳机一档：Gun Trigger 1st Detent（按住=开火/发射）
     const val APACHE_TRIGGER_2 = 22    // 扳机二档：Gun Trigger 2nd Detent（Override）
+
+    // v1.4.6：力配平开关的左/右两档（手册 p.89「Trimmen/Halten-Schalter」）
+    // AT 左 = 姿态保持开关，AL 右 = 高度保持开关，二者都是脉冲切换。
+    // 和已有的 FTR（R/前 释放并置新中位）合起来，力配平开关四个方向就齐了
+    // （D/后 取消保持暂时不做：一次键位预算换一个用得少的动作，不划算）。
+    const val ATTITUDE_HOLD = 23       // 姿态保持 AT/左：Force Trim/Hold - Attitude Hold（脉冲切换）
+    const val ALTITUDE_HOLD = 24       // 高度保持 AL/右：Force Trim/Hold - Altitude Hold（脉冲切换）
 }
 
 /**

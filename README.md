@@ -45,7 +45,7 @@
 
 | 链路 | 与机型的关系 | 换机型要做什么 |
 |---|---|---|
-| **操纵上行**（4 轴 + 23 按钮 → vJoy） | 无关 | 在 DCS 里按[绑键表](docs/BINDING.md)对自己的机型绑一遍 |
+| **操纵上行**（4 轴 + 25 按钮 → vJoy） | 无关 | 在 DCS 里按[绑键表](docs/BINDING.md)对自己的机型绑一遍 |
 | **遥测下行**（IAS / ALT / G / AOA …） | 无关，走 DCS 通用 `LoGet` 接口 | 什么都不用改。个别字段可能为空或量纲不同（油量已按量级自适应，不写死机型） |
 | **座舱开关**（`/cmd`，68 个） | **绑死 JF-17** | 要自己从该机型的 `clickabledata.lua` 解析 `device:command`，方法见 [JF-17 控件清单](docs/JF17-CONTROLS.md) |
 | **MFD 文本** | 只在 JF-17 上实测过（设备号 8 / 9 / 10） | 其他机型要重新探设备号，且不保证有 indication 文本 |
@@ -63,7 +63,7 @@
 | **安全兜底** | 默认上锁、按钮最短脉冲 120 ms、断线自动上锁、姿态异常兜底 —— 详见 [`docs/YOKE-IPAD.md`](docs/YOKE-IPAD.md) §4 |
 | **手感可调** | 死区 / 行程 / expo 三参数 + 配平（force trim）+ 体感（陀螺仪）校零 |
 | **机型预设** | 校准页一键切 JF-17 / AH-64D（配平、总距/油门方向、曲线）；DCS 键位仍按机型各自绑 |
-| **AH-64D HOTAS** | 选阿帕奇后战斗页换成力配平 + WAS 武器三选 + 扳机保险盖 + 两级扳机（7 键） |
+| **AH-64D HOTAS** | 选阿帕奇后战斗页换成力配平三档 + WAS 武器三选 + 扳机保险盖 + 两级扳机（9 键） |
 | **一键启动** | 起服务前先查证书、端口、防火墙，起来后印**真实在听**的地址 |
 | **两个端互不干扰** | `/input` 是同一个入口，手机和 iPad 可以混着用 |
 
@@ -76,7 +76,7 @@
 | 必需 | 说明 |
 |---|---|
 | Windows PC | vJoy 只有 Windows 版，DCS 也在这台机器上 |
-| [vJoy](https://sourceforge.net/projects/vjoystick/) 驱动 | 根目录 `vJoySetup.exe`，装一次。**Configure vJoy 里把按钮数设到 ≥ 23**（飞 AH-64D 用 HOTAS 时），重启 DCS 生效 |
+| [vJoy](https://sourceforge.net/projects/vjoystick/) 驱动 | 根目录 `vJoySetup.exe`，装一次。**Configure vJoy 里把按钮数设到 ≥ 25**（飞 AH-64D 用 HOTAS 时），重启 DCS 生效 |
 | DCS World + **任意机型** | 固定翼、直升机都行。操纵与遥测天生通用，只有座舱开关是 JF-17 专属；绑键见[绑键表](docs/BINDING.md) |
 | iPad **或** Android 手机 | iPad 走 Wi-Fi（要装一次根证书）；手机走 USB 数据线 |
 
@@ -187,7 +187,7 @@ python tools\check-yoke.py https://127.0.0.1:18443/yoke   :: 83 项
 python tools\check-yoke.py http://<本机IP>:18080/yoke      :: 71 项（必须用局域网 IP）
 ```
 
-当前 **86 / 74 项全过**（2026-12-05 AH-64D HOTAS 加入后重测）。
+当前 **88 / 76 项全过**（2026-12-05 AH-64D 力配平三档加入后重测）。
 
 ---
 

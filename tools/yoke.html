@@ -451,20 +451,24 @@ body{ touch-action:none; }
           <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
         </div></div>
 
-      <!-- ===== AH-64D HOTAS 组（按机型选择显示，v1.4.5）=====
-           三行：力配平+保险盖 / WAS 三选（枪·火箭·导弹）/ 两级扳机。
-           不按 JF-17 那套 6 行封顶：阿帕奇组也是 6 行，仍是 colCombat 的
-           固定宽度 + 固定行数，切页时杆盘不会挪位。 -->
-      <div class="row apache-only"><div class="lb"><b>力配平</b><i>FTR · BTN17</i></div>
-        <div class="k amber" data-bit="16"></div></div>
-      <div class="row apache-only"><div class="lb"><b>扳机保险盖</b><i>BTN21</i></div>
-        <div class="k amber" data-bit="20"></div></div>
+      <!-- ===== AH-64D HOTAS 组（按机型选择显示，v1.4.5，v1.4.6 加力配平左右）=====
+           六行：力配平+姿态/高度保持 / WAS 三选（枪·火箭·导弹）/ 保险盖 / 两级扳机。
+           和 JF-17 一样 6 行封顶：加行会压到右下角脚舵，所以力配平四档并成
+           一行三颗圆（FTR / AT / AL），保险盖挪到扳机那两行之间。 -->
+      <div class="row apache-only"><div class="lb"><b>力配平 · 保持</b><i>FTR/AT/AL · BTN17/24/25</i></div>
+        <div class="kpair">
+          <div class="k amber" data-bit="16"></div>
+          <div class="k amber" data-bit="23"></div>
+          <div class="k amber" data-bit="24"></div>
+        </div></div>
       <div class="row apache-only"><div class="lb"><b>WAS 武器选择</b><i>BTN18/19/20</i></div>
         <div class="kpair">
           <div class="k" data-bit="17"></div>
           <div class="k" data-bit="18"></div>
           <div class="k" data-bit="19"></div>
         </div></div>
+      <div class="row apache-only"><div class="lb"><b>扳机保险盖</b><i>BTN21</i></div>
+        <div class="k amber" data-bit="20"></div></div>
       <div class="row apache-only"><div class="lb"><b>扳机</b><i>一档 · BTN22</i></div>
         <div class="k red hold" data-bit="21"></div></div>
       <div class="row apache-only"><div class="lb"><b>扳机</b><i>二档 · BTN23</i></div>

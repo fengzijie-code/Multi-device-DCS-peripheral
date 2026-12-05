@@ -15,7 +15,7 @@ android {
         applicationId = "com.fengzijie.dcsperipheral"
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
+        versionCode = 15
         // v1.2.0：移除手机端视角轴（用户买了头瞄，视角交给头瞄）。
         // v1.3.0：起降页新增减速板开/收、机轮刹车（按住=刹车）三个按钮。
         // v1.3.1：把减速板/机轮刹车从杆位区移到右侧「校零」与「解锁」之间。
@@ -40,8 +40,11 @@ android {
         // v1.4.5：AH-64D HOTAS 按键（用户要求）——战斗页按机型切换：阿帕奇显示
         //          力配平(FTR) + WAS 机炮/火箭/导弹 + 扳机保险盖 + 两级扳机，
         //          占 bit16..22 / BTN17..23；JF-17 布局原样。vJoy 按钮数要 ≥ 23。
+        // v1.4.6：力配平开关左/右两档 —— 姿态保持 AT（bit23 / BTN24）+ 高度保持
+        //          AL（bit24 / BTN25），手册 p.89 确认；两端战斗页 AH-64D 组
+        //          重排为「力配平三键 / WAS 三选 / 保险盖 / 两级扳机」，vJoy ≥ 25。
         // v1.00 是最后一个保留视角的版本，详见 docs/HANDOFF.md。
-        versionName = "1.4.5"
+        versionName = "1.4.6"
     }
 
     buildTypes {
