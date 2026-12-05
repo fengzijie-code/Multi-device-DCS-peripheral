@@ -212,6 +212,7 @@ private fun Root() {
                 CombatScreen(
                     st = yokeSt,
                     rangeDeg = yset.rangeDeg,
+                    apache = yset.aircraft == Aircraft.AH64D,
                     onThrottle = { ctl?.nudgeThrottle(it) },
                     onRudder = { ctl?.setRudder(it) },
                     onRudderRelease = { ctl?.releaseRudder() },
@@ -486,7 +487,7 @@ private fun Header(
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "DCS 外设 · v1.4.4",
+                text = "DCS 外设 · v1.4.5",
                 color = Ink.Fg,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,

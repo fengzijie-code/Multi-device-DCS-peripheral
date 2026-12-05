@@ -231,6 +231,10 @@ body{ touch-action:none; }
 .row{ display:flex; align-items:center; gap:16px; }
 /* 对抗措施一行两颗圆：两颗圆并排，间距用 gap，视觉上仍是一组 */
 .kpair{ display:flex; gap:10px; }
+/* AH-64D HOTAS：按机型显示，JF-17 的一组在换机型后藏起来（不占空间、不接收触摸） */
+.apache-only{ display:none !important; }
+#app[data-aircraft="AH64D"] .jf17-only{ display:none !important; }
+#app[data-aircraft="AH64D"] .apache-only{ display:flex !important; }
 .lb{ text-align:right; line-height:1.3; }
 .lb b{ display:block; font-weight:400; font-size:13px; color:var(--ink); letter-spacing:.05em; }
 .lb i{ display:block; font-style:normal; font-size:9.5px; color:var(--ink3); letter-spacing:.1em; }
@@ -421,30 +425,50 @@ body{ touch-action:none; }
     </div>
 
     <div id="colCombat">
-      <div class="row"><div class="lb"><b>机炮</b><i>BTN12</i></div>
+      <!-- ===== JF-17 组（默认） ===== -->
+      <div class="row jf17-only"><div class="lb"><b>机炮</b><i>BTN12</i></div>
         <div class="k red hold" data-bit="11"></div></div>
-      <div class="row"><div class="lb"><b>投放</b><i>BTN7</i></div>
+      <div class="row jf17-only"><div class="lb"><b>投放</b><i>BTN7</i></div>
         <div class="k red hold" data-bit="6"></div></div>
-      <div class="row"><div class="lb"><b>武器切换</b><i>BTN4</i></div>
+      <div class="row jf17-only"><div class="lb"><b>武器切换</b><i>BTN4</i></div>
         <div class="k" data-bit="3"></div></div>
       <!-- 对抗措施一行两颗圆（2026-12-05 拆分箔条/热诱）：JF-17 的 T2 只有一条
            投放命令，投什么由左 MFCD CMBT 页程序决定，两个键在 DCS 里都绑
            T2_Backward，bit 分开只为 UI 独立 + 将来可各自改绑（见 BINDING.md）。
            不能拆成两行：colCombat 是 6 行封顶，再加一行圆会压到右下角脚舵。 -->
-      <div class="row"><div class="lb"><b>箔条 · 热诱</b><i>BTN11 · BTN16</i></div>
+      <div class="row jf17-only"><div class="lb"><b>箔条 · 热诱</b><i>BTN11 · BTN16</i></div>
         <div class="kpair">
           <div class="k amber" data-bit="10"></div>
           <div class="k amber" data-bit="15"></div>
         </div></div>
-      <div class="row"><div class="lb"><b>雷达锁定</b><i>按住 · BTN6</i></div>
+      <div class="row jf17-only"><div class="lb"><b>雷达锁定</b><i>按住 · BTN6</i></div>
         <div class="k hold" data-bit="5"></div></div>
-      <div class="row"><div class="lb"><b>TDC</b><i>BTN8/9/10/5</i></div>
+      <div class="row jf17-only"><div class="lb"><b>TDC</b><i>BTN8/9/10/5</i></div>
         <div id="tdc">
           <div class="mid"></div><div class="k sm" data-bit="7"><i>▲</i></div><div class="mid"></div>
           <div class="k sm" data-bit="9"><i>◀</i></div><div class="mid"></div>
           <div class="k sm" data-bit="4"><i>▶</i></div>
           <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
         </div></div>
+
+      <!-- ===== AH-64D HOTAS 组（按机型选择显示，v1.4.5）=====
+           三行：力配平+保险盖 / WAS 三选（枪·火箭·导弹）/ 两级扳机。
+           不按 JF-17 那套 6 行封顶：阿帕奇组也是 6 行，仍是 colCombat 的
+           固定宽度 + 固定行数，切页时杆盘不会挪位。 -->
+      <div class="row apache-only"><div class="lb"><b>力配平</b><i>FTR · BTN17</i></div>
+        <div class="k amber" data-bit="16"></div></div>
+      <div class="row apache-only"><div class="lb"><b>扳机保险盖</b><i>BTN21</i></div>
+        <div class="k amber" data-bit="20"></div></div>
+      <div class="row apache-only"><div class="lb"><b>WAS 武器选择</b><i>BTN18/19/20</i></div>
+        <div class="kpair">
+          <div class="k" data-bit="17"></div>
+          <div class="k" data-bit="18"></div>
+          <div class="k" data-bit="19"></div>
+        </div></div>
+      <div class="row apache-only"><div class="lb"><b>扳机</b><i>一档 · BTN22</i></div>
+        <div class="k red hold" data-bit="21"></div></div>
+      <div class="row apache-only"><div class="lb"><b>扳机</b><i>二档 · BTN23</i></div>
+        <div class="k red hold" data-bit="22"></div></div>
     </div>
   </div>
 
@@ -999,6 +1023,9 @@ body{ touch-action:none; }
     $("#acJf17").classList.toggle("on", aircraft === "JF17");
     $("#acApache").classList.toggle("on", aircraft === "AH64D");
     $("#acHint").textContent = AIRCRAFT[aircraft].hint;
+    // 战斗页按机型切换按钮组：JF-17 六行 ↔ AH-64D HOTAS 五行。
+    // 用 data 属性让 CSS 决定显隐，JS 不碰 DOM 尺寸（切页杆盘不挪位）。
+    appEl.setAttribute("data-aircraft", aircraft);
   }
 
   /** 套用机型预设：曲线/行程/死区 + 三根轴方向 + 配平开关，并持久化。 */

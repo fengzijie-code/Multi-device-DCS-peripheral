@@ -81,6 +81,18 @@ object YokeBtn {
     // CMBT 页把程序切到想要的类型。bit 分开是为了：①两端 UI 各自独立显示；
     // ②以后 DCS 出独立命令（或换机型）时可以各自改绑，不用再动 UI。
     const val FLARE = 15               // 热诱投放 → DCS：T2_Backward（与箔条同一条命令）
+
+    // ---- AH-64D HOTAS（v1.4.5 新增，2026-12-05）----
+    // 继续顺排、不插队：DCS 里各机型的绑定本来就是分开存的，JF-17 那 16 个位
+    // 一个都不动。命令名按 DCS AH-64D Pilot 分类（手册 p.360/370/374/416、
+    // DCS 官方 mini-update 与社区实测核对），绑定时搜括号里的实际名。
+    const val FTR = 16                 // 力配平/保持开关 Up：Force Trim / Set Trim（脉冲）
+    const val WAS_GUN = 17             // 武器选择 上：Weapon Action Switch - G/Up
+    const val WAS_RKT = 18             // 武器选择 左：Weapon Action Switch - RKT/Left
+    const val WAS_MSL = 19             // 武器选择 右：Weapon Action Switch - MSL/Right
+    const val TRIGGER_GUARD = 20       // 扳机保险盖：Trigger Guard Open/Close（脉冲切换）
+    const val APACHE_TRIGGER_1 = 21    // 扳机一档：Gun Trigger 1st Detent（按住=开火/发射）
+    const val APACHE_TRIGGER_2 = 22    // 扳机二档：Gun Trigger 2nd Detent（Override）
 }
 
 /**
