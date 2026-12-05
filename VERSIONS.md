@@ -4,6 +4,7 @@
 
 | 版本 | 日期 | 一句话 |
 |---|---|---|
+| **v1.4.5** | 2026-12-05 | AH-64D HOTAS 七键（**双端**，含新 APK） |
 | **v1.4.4** | 2026-12-05 | 校准页机型选择：JF-17 / AH-64D 手感预设（**双端**，含新 APK） |
 | **v1.4.3** | 2026-12-05 | 箔条 / 热诱拆成两键（**双端**，含新 APK） |
 | **v1.4.2** | 2026-11-20 | 无线为主：captive 改显式开启 + 网络恢复工具（**无新 APK**） |
@@ -353,3 +354,41 @@ vJoy 按钮 16；`check-yoke.py` 未断言干扰弹位，不受影响。
 `Z → Collective`，Special 设置里配平模式建议
 `Instant Trim (FFB Friendly)`（周期变距）+ `Central Position Trimmer Mode`（脚舵）。
 总距方向反了在校准页翻「油门」开关。按钮位图（含箔条/热诱）原样，JF-17 绑定不受影响。
+
+---
+
+## v1.4.5 —— AH-64D HOTAS 七键，双端战斗页按机型切换（2026-12-05）
+
+> **触发**：用户把 `DCS_AH-64D_Quick_Start_Manual_DE.pdf` 放进仓库，要求「把 HOTAS 加上」。
+> 手册 p.360/370/374/416 + DCS 官方 mini-update + 社区实测确认了 AH-64D Pilot 的
+> 核心 HOTAS 命令：力配平（FTR）、WAS 武器三选（机炮上 / 火箭左 / 导弹右）、
+> 扳机保险盖、两级扳机。
+
+| 项 | 值 |
+|---|---|
+| Git tag | `v1.4.5` |
+| Android | **有新 APK**：`1.4.4→1.4.5` / `versionCode 13→14` |
+| APK | [`release/v1.4.5/DCS-Peripheral-v1.4.5.apk`](release/v1.4.5/DCS-Peripheral-v1.4.5.apk)（8.4 MB） |
+| SHA-256 | `7d031a711aafbffaa80465784d85e92247a73e061d0f088b2bb02966c09e5444` |
+| iPad | `tools/yoke.html` 战斗页按机型切换按钮组，刷新页面即可 |
+| 说明 | [`docs/BINDING.md`](docs/BINDING.md)「AH-64D HOTAS 键」 |
+
+**这一版包含**：
+
+1. **新增 7 个按钮位：BTN17–BTN23**（`FTR/WAS_GUN/WAS_RKT/WAS_MSL/TRIGGER_GUARD/
+   APACHE_TRIGGER_1/APACHE_TRIGGER_2`）。编号顺排不插队，JF-17 那 16 个位一个不动；
+   vJoy 按钮数要 **≥ 23**（默认 30，不用改配置）。
+2. **Android 战斗页**（`CombatScreen.kt`）：校准页选 AH-64D 后，右上操作组从
+   「发射四键 + 雷达簇」换成 AH-64D HOTAS：力配平 / 保险盖一行、WAS 机炮·火箭·导弹一行、
+   两级扳机一行（红键）。JF-17 布局原样。底部脚舵不动。
+3. **iPad 战斗页**（`tools/yoke.html`）：JF-17 六行 ↔ AH-64D 五行按 `#app[data-aircraft]`
+   显隐切换，CSS 控制、JS 不碰杆盘位置（推杆时切机型杆心不跳）。
+4. **`check-yoke.py`** 新增 3 项 HOTAS 切换断言；校准页测试收尾改为切回 JF-17 后
+   手动补开配平，保证后续机炮/配平用例的前置状态不变。
+5. `check-yoke.py` HOTAS 断言（含真触摸 bit16）；验收 **https 86 项 / http 74 项全过**。
+6. 文档：`BINDING.md` 加 AH-64D HOTAS 表（DCS 命令名 + 绑键顺序）、`README`、
+   `YOKE`、`YOKE-IPAD`、`HANDOFF` 同步。
+
+**AH-64D 地面准备**：DCS 里选 AH-64D Pilot → 把 7 个键各绑一条（搜 `Trim` /
+`Weapon Action Switch` / `Trigger Guard` / `Gun Trigger`）→ 进任务先开保险盖 →
+WAS 选武器 → 杆到位 → 扣一档扳机。JF-17 的绑定完全不受影响。

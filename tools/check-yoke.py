@@ -248,6 +248,34 @@ with sync_playwright() as p:
     time.sleep(0.12)
     check("AH-64D 预设 = 配平开", pg.inner_text("#swTrim").strip() == "开",
           pg.inner_text("#swTrim"))
+    check("AH-64D 战斗页换成 HOTAS 组",
+          pg.get_attribute("#app", "data-aircraft") == "AH64D"
+          and pg.eval_on_selector('[data-bit="16"]',
+                                  "el=>getComputedStyle(el.closest('.row')).display !== 'none'"),
+          pg.get_attribute("#app", "data-aircraft"))
+    check("JF-17 组在阿帕奇模式下隐藏",
+          pg.eval_on_selector('#colCombat .jf17-only',
+                              "el=>getComputedStyle(el).display === 'none'"), "")
+    # 真触摸 HOTAS 键：力配平 bit16 必须真的发到 /input（不是只显示出来）
+    pg.click('#tabs .tb[data-page="combat"]')
+    time.sleep(0.25)
+    # 切页/改预设可能触发上锁，上锁时按钮一律不发 —— 先确保解锁
+    # 注意必须精确匹配：已解锁 里也含 解锁 两个字，in 判断会反把已解锁点成上锁
+    if pg.inner_text("#armTxt").strip() == "解锁":
+        pg.click("#armBtn")
+        time.sleep(0.12)
+    ftr = pg.eval_on_selector('[data-bit="16"]',
+                              "el=>{const r=el.getBoundingClientRect();"
+                              "return {x:r.x+r.width/2,y:r.y+r.height/2}}")
+    touch("start", ftr["x"], ftr["y"], tid=6)
+    # 按钮最短脉冲是 120ms（DCS 每模拟帧采样），60ms 时按钮可能还没被采到
+    time.sleep(0.14)
+    check("AH-64D 力配平 = bit16", bool(snap()["buttons"] & (1 << 16)),
+          f"b={snap()['buttons']}")
+    touch("end", 0, 0, tid=6)
+    pg.click('#tabs .tb[data-page="calib"]')
+    time.sleep(0.25)
+    # 保持解锁状态：后面油门用例需要 /input 真的发 t
     check("AH-64D 预设 = 总距不反转", pg.inner_text("#invT").strip() == "关",
           pg.inner_text("#invT"))
     check("AH-64D 按钮高亮",
@@ -259,10 +287,12 @@ with sync_playwright() as p:
           pg.inner_text("#swTrim"))
     check("JF-17 预设 = 油门反转", pg.inner_text("#invT").strip() == "开",
           pg.inner_text("#invT"))
-    # 收尾恢复老用例的前置状态：后面的配平测试要求 trimOn=true（iPad 老默认），
-    # 油门测试要求 invT=true（默认反转）。AH-64D 预设把 invT 关了，这里点回来。
-    pg.click("#acApache")
-    pg.click("#invT")
+    # 收尾恢复老用例的前置状态：
+    # ① 战斗页机炮/雷达那几项测试用的是 JF-17 组的按钮，必须切回 JF17；
+    # ② 后面的配平测试要求 trimOn=true（iPad 老默认），JF-17 预设是关的，
+    #    这里手动点开；invT 在 JF-17 预设里正好是 true（反转），不用再点。
+    pg.click("#acJf17")
+    pg.click("#swTrim")
     time.sleep(0.12)
     pg.click("#setClose")
     time.sleep(0.3)

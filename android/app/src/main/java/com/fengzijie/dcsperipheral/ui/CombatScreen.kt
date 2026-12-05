@@ -57,6 +57,7 @@ import com.fengzijie.dcsperipheral.input.YokeState
 fun CombatScreen(
     st: YokeState,
     rangeDeg: Float,
+    apache: Boolean = false,
     onThrottle: (Float) -> Unit,
     onRudder: (Float) -> Unit,
     onRudderRelease: () -> Unit,
@@ -165,6 +166,71 @@ fun CombatScreen(
                 modifier = Modifier.width(250.dp).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
+                if (apache) {
+                    // ---- AH-64D HOTAS 组（v1.4.5）----
+                    // 力配平 + WAS 三选（机炮/火箭/导弹）+ 扳机保险盖 + 两级扳机。
+                    // 全是脉冲/瞬时按钮：WAS 按一下选武器，FTR 按一下锁定当前杆位，
+                    // 扳机按住持续开火（一档发射、二档 Override）。红色 = 不可逆动作。
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        GuardButton(
+                            text = "力配平", sub = "FTR", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.FTR) },
+                            onUp = { onButtonUp(YokeBtn.FTR) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        GuardButton(
+                            text = "保险盖", sub = "扳机", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.TRIGGER_GUARD) },
+                            onUp = { onButtonUp(YokeBtn.TRIGGER_GUARD) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        GuardButton(
+                            text = "机炮", sub = "WAS↑", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.WAS_GUN) },
+                            onUp = { onButtonUp(YokeBtn.WAS_GUN) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        GuardButton(
+                            text = "火箭", sub = "WAS←", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.WAS_RKT) },
+                            onUp = { onButtonUp(YokeBtn.WAS_RKT) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        GuardButton(
+                            text = "导弹", sub = "WAS→", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.WAS_MSL) },
+                            onUp = { onButtonUp(YokeBtn.WAS_MSL) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(58.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        GuardButton(
+                            text = "扳机", sub = "一档", enabled = st.armed, guardMs = 0,
+                            danger = true,
+                            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_1) },
+                            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_1) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                        GuardButton(
+                            text = "扳机", sub = "二档", enabled = st.armed, guardMs = 0,
+                            danger = true,
+                            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_2) },
+                            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_2) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                } else {
                 // 发射四键分两行：上行 箔条 | 热诱（琥珀，对抗措施），下行 机炮 | 武器（红）。
                 // 2026-12-05 按用户要求把箔条和热诱区分开 —— 原来单个「干扰弹」键
                 //（COUNTERMEASURE）只保留给箔条，热诱新增 FLARE = 15 / BTN16。
@@ -303,6 +369,7 @@ fun CombatScreen(
                         }
                     }
                 }
+                } // if/else（AH-64D HOTAS / JF-17 发射键 + 雷达簇）到此为止
 
                 // 底部留白：和脚舵隔开，免得拇指顺着发射键滑到脚舵。
                 Spacer(Modifier.weight(1f).fillMaxWidth())
