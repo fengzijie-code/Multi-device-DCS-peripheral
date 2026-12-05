@@ -442,6 +442,7 @@ WAS 选武器 → 杆到位 → 扣一档扳机。JF-17 的绑定完全不受影
 |---|---|
 | Git tag | `v1.4.7` |
 | Android | **有新 APK**：`1.4.6→1.4.7` / `versionCode 15→16` |
+| SHA-256 | `4581af291fe1fe9c99f6ccd4d3c309df63e2b313ee12c7fd56e189aa88231d57` |
 | iPad | 未改动 |
 | 截图 | `docs/images/pixel-{pfd,takeoff,combat,calib}.webp`（Pixel 6a 真机 2400×1080） |
 
