@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fengzijie.dcsperipheral.input.Aircraft
 import com.fengzijie.dcsperipheral.input.YokeSettings
 import com.fengzijie.dcsperipheral.input.YokeState
 import java.util.Locale
@@ -374,6 +375,9 @@ fun ArmButton(
  *
  * 和飞行页分开，是因为飞行页要留给真正会动的控件。两页共用同一个杆位盘，
  * 所以「这一页看着居中，那一页也一定居中」。
+ *
+ * 2026-12-05 起顶部多一行机型选择（JF-17 / AH-64D）：只套用机型相关的
+ * 手感预设，DCS 键位仍按机型在 DCS 里各自绑，见 BINDING.md。
  */
 @Composable
 fun CalibScreen(
@@ -404,6 +408,29 @@ fun CalibScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
+            // 机型选择（2026-12-05）：原来只有一个「配平 开/关（直升机/固定翼）」
+            // 开关，用户想飞 AH-64D 时得自己猜该翻哪几项。现在直接选机型，
+            // 一键套用该机型的手感预设；预设之外的握法/体感开关不动。
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Chip(
+                    text = "JF-17 枭龙",
+                    on = set.aircraft != Aircraft.AH64D,
+                    onClick = { onSettings(Aircraft.apply(Aircraft.JF17, set)) },
+                    modifier = Modifier.weight(1f),
+                )
+                Chip(
+                    text = "AH-64D 阿帕奇",
+                    on = set.aircraft == Aircraft.AH64D,
+                    onClick = { onSettings(Aircraft.apply(Aircraft.AH64D, set)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = Aircraft.hint(set.aircraft),
+                color = Ink.Dim,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Chip(
                     text = if (st.hasNeutral) "重新校零" else "校零",

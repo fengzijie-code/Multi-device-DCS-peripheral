@@ -59,7 +59,62 @@ data class YokeSettings(
      * 偏移还留着，一起飞就带着一个杆量，而屏幕上已经看不到任何提示了。
      */
     val trimOn: Boolean = false,
+    /**
+     * 当前机型（校准页的机型选择）。预设只改「机型相关」的手感项；
+     * 握法（swapAxes）、体感开关、脚舵来源这些是设备/握持属性，切机型不动它们。
+     */
+    val aircraft: String = Aircraft.JF17,
 )
+
+/**
+ * 机型预设（2026-12-05 用户要飞 AH-64D 后加）。
+ *
+ * 重要：**这里不改 DCS 绑键**。vJoy 的轴/按钮编号和机型无关，DCS 里每个机型的
+ * 绑定本来就是分开存的；机型选择只把这台设备调成「能飞这架飞机的起点」：
+ *  - JF-17（固定翼）：配平关、油门轴反转（DCS 里方向相反）；
+ *  - AH-64D（直升机）：配平开（力配平 = 保持当前杆位，松手不回中）、
+ *    总距不反转（触条顶端 = 满总距）。
+ * 两端方向默认值各自沿用实飞调出来的那一组（Android 俯仰反、iPad 俯仰不反），
+ * 不做统一 —— 统一会翻掉一端已经飞顺手的轴。方向不对就在校准页用现有开关翻。
+ */
+object Aircraft {
+    const val JF17 = "JF17"
+    const val AH64D = "AH64D"
+
+    fun label(id: String): String = when (id) {
+        AH64D -> "AH-64D 阿帕奇"
+        else -> "JF-17 枭龙"
+    }
+
+    fun hint(id: String): String = when (id) {
+        AH64D -> "直升机：配平已开（松手保持杆位）。DCS 里把 Z 轴绑到 Collective、X/Y 绑周期变距；总距方向不对翻下面的「油门」开关。"
+        else -> "固定翼：配平关闭、油门轴反转。DCS 里把 Z 轴绑 Throttle、X/Y 绑杆量。"
+    }
+
+    /** 生成该机型的手感预设；只覆盖机型相关字段。 */
+    fun apply(id: String, base: YokeSettings): YokeSettings = when (id) {
+        AH64D -> base.copy(
+            aircraft = AH64D,
+            deadbandDeg = 2.5f,
+            rangeDeg = 22f,
+            expo = 0.35f,
+            invertX = false,
+            invertY = true,
+            throttleInvert = false,
+            trimOn = true,
+        )
+        else -> base.copy(
+            aircraft = JF17,
+            deadbandDeg = 2.5f,
+            rangeDeg = 22f,
+            expo = 0.35f,
+            invertX = false,
+            invertY = true,
+            throttleInvert = true,
+            trimOn = false,
+        )
+    }
+}
 
 /**
  * 配平偏移的上限。

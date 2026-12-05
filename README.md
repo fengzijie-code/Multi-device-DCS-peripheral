@@ -45,7 +45,7 @@
 
 | 链路 | 与机型的关系 | 换机型要做什么 |
 |---|---|---|
-| **操纵上行**（4 轴 + 15 按钮 → vJoy） | 无关 | 在 DCS 里按[绑键表](docs/BINDING.md)对自己的机型绑一遍 |
+| **操纵上行**（4 轴 + 16 按钮 → vJoy） | 无关 | 在 DCS 里按[绑键表](docs/BINDING.md)对自己的机型绑一遍 |
 | **遥测下行**（IAS / ALT / G / AOA …） | 无关，走 DCS 通用 `LoGet` 接口 | 什么都不用改。个别字段可能为空或量纲不同（油量已按量级自适应，不写死机型） |
 | **座舱开关**（`/cmd`，68 个） | **绑死 JF-17** | 要自己从该机型的 `clickabledata.lua` 解析 `device:command`，方法见 [JF-17 控件清单](docs/JF17-CONTROLS.md) |
 | **MFD 文本** | 只在 JF-17 上实测过（设备号 8 / 9 / 10） | 其他机型要重新探设备号，且不保证有 indication 文本 |
@@ -62,6 +62,7 @@
 | **操纵上行** | 杆盘（触点浮动 + 位置亮点）、油门（保持）、脚舵（回中）、15 个按钮（含 TDC 四向），50 Hz |
 | **安全兜底** | 默认上锁、按钮最短脉冲 120 ms、断线自动上锁、姿态异常兜底 —— 详见 [`docs/YOKE-IPAD.md`](docs/YOKE-IPAD.md) §4 |
 | **手感可调** | 死区 / 行程 / expo 三参数 + 配平（force trim）+ 体感（陀螺仪）校零 |
+| **机型预设** | 校准页一键切 JF-17 / AH-64D（配平、总距/油门方向、曲线）；DCS 键位仍按机型各自绑 |
 | **一键启动** | 起服务前先查证书、端口、防火墙，起来后印**真实在听**的地址 |
 | **两个端互不干扰** | `/input` 是同一个入口，手机和 iPad 可以混着用 |
 
@@ -74,7 +75,7 @@
 | 必需 | 说明 |
 |---|---|
 | Windows PC | vJoy 只有 Windows 版，DCS 也在这台机器上 |
-| [vJoy](https://sourceforge.net/projects/vjoystick/) 驱动 | 根目录 `vJoySetup.exe`，装一次。**Configure vJoy 里把按钮数设到 ≥ 15**，重启 DCS 生效 |
+| [vJoy](https://sourceforge.net/projects/vjoystick/) 驱动 | 根目录 `vJoySetup.exe`，装一次。**Configure vJoy 里把按钮数设到 ≥ 16**，重启 DCS 生效 |
 | DCS World + **任意机型** | 固定翼、直升机都行。操纵与遥测天生通用，只有座舱开关是 JF-17 专属；绑键见[绑键表](docs/BINDING.md) |
 | iPad **或** Android 手机 | iPad 走 Wi-Fi（要装一次根证书）；手机走 USB 数据线 |
 
@@ -181,11 +182,11 @@ https 下还假造陀螺仪倾斜，然后回头查 `/input` 收到了什么：�
 :: 另起一套隔离端口，别和正在用的 8080 抢 /input
 python tools\start.py --port 18080 --udp-in 15010 --tls-port 18443 --vjoy-port 15011 --no-vjoy mock
 
-python tools\check-yoke.py https://127.0.0.1:18443/yoke   :: 74 项
-python tools\check-yoke.py http://<本机IP>:18080/yoke      :: 70 项（必须用局域网 IP）
+python tools\check-yoke.py https://127.0.0.1:18443/yoke   :: 83 项
+python tools\check-yoke.py http://<本机IP>:18080/yoke      :: 71 项（必须用局域网 IP）
 ```
 
-当前 **74 / 70 项全过**。
+当前 **83 / 71 项全过**（2026-12-05 机型选择加入后重测）。
 
 ---
 

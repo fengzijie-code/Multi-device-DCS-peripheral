@@ -329,6 +329,10 @@ body{ touch-action:none; }
 .ts-btn.warn{ border-color:rgba(227,63,146,.5); color:#ffd3e8; }
 .ts-btn.sw{ min-height:34px; min-width:60px; font-size:12px; margin-left:auto; }
 .ts-btn.sw.on{ background:rgba(111,227,203,.16); border-color:var(--cyan); color:#d9fff6; }
+/* 机型选择：两颗并排按钮，选中的用青色描边（与开关 .sw.on 同一套语义） */
+.ts-btn.ac{ min-height:34px; font-size:12px; }
+.ts-btn.ac.on{ background:rgba(111,227,203,.16); border-color:var(--cyan); color:#d9fff6; }
+.ts-step.ts-full{ grid-column:1 / -1; }
 .ts-url{ display:flex; gap:10px; margin-top:10px; }
 .ts-url input{ flex:1 1 auto; min-width:0; height:40px; padding:0 12px;
                background:rgba(5,11,17,.6); border:1px solid var(--line); border-radius:3px;
@@ -494,6 +498,16 @@ body{ touch-action:none; }
     <div class="pg-wrap">
       <h1>手感与校准</h1>
       <p class="ts-p">改动立刻生效并保存在这台 iPad 上。默认值取自 Pixel 端实飞调出来的那一组。</p>
+
+      <!-- 机型选择（2026-12-05）：只套用「机型相关」的手感预设，不改 DCS 键位。
+           DCS 的轴/按钮绑定本来就是按机型分开存的，见 BINDING.md。 -->
+      <div class="ts-step ts-full">
+        <h2><i>0</i>机型</h2>
+        <div class="setRow"><label>当前机型</label>
+          <button class="ts-btn ac" id="acJf17">JF-17 枭龙</button>
+          <button class="ts-btn ac" id="acApache">AH-64D 阿帕奇</button></div>
+        <p class="ts-p" id="acHint" style="font-size:12px;margin-bottom:0">—</p>
+      </div>
 
       <div class="ts-step">
         <h2><i>1</i>体感行程</h2>
@@ -676,6 +690,28 @@ body{ touch-action:none; }
     expo:  typeof savedTune.expo  === "number" ? savedTune.expo  : DEFAULT_TUNE.expo
   };
   var trimOn = store.get("trimOn", true);   // 配平按钮默认显示，飞固定翼可以关掉
+
+  // ---------------------------------------------------------------- 机型预设
+  // 2026-12-05：用户要飞 AH-64D。选机型只套「机型相关」的手感项；DCS 键位
+  // 本来就是按机型分开存的，vJoy 位图与机型无关，所以这里不碰任何按钮位。
+  // 两端方向默认值各自沿用实飞调出来的那一组（Android 俯仰反、iPad 不反），
+  // 不做统一 —— 统一会翻掉一端已经飞顺手的轴。
+  var AIRCRAFT = {
+    JF17: {
+      label: "JF-17 枭龙",
+      hint: "固定翼：配平关、油门反转（DCS 油门轴方向相反）。DCS 里把 Z 轴绑 Throttle、X/Y 绑杆量。",
+      invX: false, invY: false, invT: true, trimOn: false
+    },
+    AH64D: {
+      label: "AH-64D 阿帕奇",
+      hint: "直升机：配平开（松手保持杆位）。DCS 里把 Z 轴绑 Collective、X/Y 绑周期变距；总距方向不对翻下面的「油门」开关。",
+      invX: false, invY: false, invT: false, trimOn: true
+    }
+  };
+  var aircraft = store.get("aircraft", "JF17");
+  if (!AIRCRAFT[aircraft]) aircraft = "JF17";
+  // 首屏只记住机型，**不套预设** —— 老用户已经调好的手感不能被加载覆盖。
+  store.set("aircraft", aircraft);
 
   var armBtn = $("#armBtn"), armTxt = $("#armTxt"), armSub = $("#armSub");
   var appEl = $("#app");
@@ -959,6 +995,44 @@ body{ touch-action:none; }
     $("#swTrim").classList.toggle("on", trimOn);
   }
 
+  function paintAircraft(){
+    $("#acJf17").classList.toggle("on", aircraft === "JF17");
+    $("#acApache").classList.toggle("on", aircraft === "AH64D");
+    $("#acHint").textContent = AIRCRAFT[aircraft].hint;
+  }
+
+  /** 套用机型预设：曲线/行程/死区 + 三根轴方向 + 配平开关，并持久化。 */
+  function applyAircraft(id, msg){
+    if (!AIRCRAFT[id]) return;
+    var p = AIRCRAFT[id], oldInvT = inv.t;
+    aircraft = id;
+    tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
+    inv.x = p.invX; inv.y = p.invY; inv.t = p.invT;
+    trimOn = p.trimOn;
+    // 关配平 = 藏按钮 + 清零，和手动关开关同一套语义（Pixel 端踩过的坑）
+    if (!trimOn){ trim.x = 0; trim.y = 0; store.set("trimX", 0); store.set("trimY", 0); }
+    // 反转开关在 bindToggle 里会立刻翻 st.t；这里也得跟着翻，否则屏幕上
+    // 显示反转了、实际还在发旧方向的一帧（下一次碰油门才纠正）。
+    if (p.invT !== oldInvT && st.t !== null) st.t = 1 - st.t;
+    store.set("aircraft", id);
+    store.set("tune", tune);
+    store.set("invX", inv.x); store.set("invY", inv.y); store.set("invT", inv.t);
+    store.set("trimOn", trimOn);
+    // 三个反转开关的显示文字/高亮要跟着更新（bindToggle 的 on() 是闭包，拿不到）
+    var sw = [["#invX", "x"], ["#invY", "y"], ["#invT", "t"]];
+    for (var i = 0; i < sw.length; i++){
+      var el = $(sw[i][0]), on = !!inv[sw[i][1]];
+      el.textContent = on ? "开" : "关";
+      el.classList.toggle("on", on);
+    }
+    paintAircraft(); paintTune(); trimUi();
+    tip(msg || "已切到 " + p.label + " · 手感预设已套用");
+  }
+
+  $("#acJf17").addEventListener("click", function(){ applyAircraft("JF17"); });
+  $("#acApache").addEventListener("click", function(){ applyAircraft("AH64D"); });
+  paintAircraft();
+
   function bindRange(el, key){
     el.addEventListener("input", function(){
       var v = parseFloat(el.value);
@@ -973,8 +1047,9 @@ body{ touch-action:none; }
   bindRange(rExpo, "expo");
 
   $("#setReset").addEventListener("click", function(){
-    tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
-    store.set("tune", tune); paintTune(); tip("已恢复默认手感");
+    // 「恢复默认」按当前机型恢复 —— AH-64D 的默认不是 JF-17 那一组
+    // （配平开、总距不反转），不能写死成 DEFAULT_TUNE。
+    applyAircraft(aircraft, "已恢复 " + AIRCRAFT[aircraft].label + " 默认手感");
   });
   $("#swTrim").addEventListener("click", function(){
     trimOn = !trimOn;

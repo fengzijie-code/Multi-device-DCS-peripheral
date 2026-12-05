@@ -240,6 +240,30 @@ with sync_playwright() as p:
     pg.click("#setReset")
     time.sleep(0.12)
     check("恢复默认", pg.inner_text("#vRange").strip() == "22°", pg.inner_text("#vRange"))
+
+    # ---- 机型选择（2026-12-05）：预设只切手感，不改 vJoy 按钮位
+    check("机型选择两颗按钮都在",
+          pg.is_visible("#acJf17") and pg.is_visible("#acApache"), "")
+    pg.click("#acApache")
+    time.sleep(0.12)
+    check("AH-64D 预设 = 配平开", pg.inner_text("#swTrim").strip() == "开",
+          pg.inner_text("#swTrim"))
+    check("AH-64D 预设 = 总距不反转", pg.inner_text("#invT").strip() == "关",
+          pg.inner_text("#invT"))
+    check("AH-64D 按钮高亮",
+          "on" in (pg.get_attribute("#acApache", "class") or ""),
+          pg.get_attribute("#acApache", "class"))
+    pg.click("#acJf17")
+    time.sleep(0.12)
+    check("JF-17 预设 = 配平关", pg.inner_text("#swTrim").strip() == "关",
+          pg.inner_text("#swTrim"))
+    check("JF-17 预设 = 油门反转", pg.inner_text("#invT").strip() == "开",
+          pg.inner_text("#invT"))
+    # 收尾恢复老用例的前置状态：后面的配平测试要求 trimOn=true（iPad 老默认），
+    # 油门测试要求 invT=true（默认反转）。AH-64D 预设把 invT 关了，这里点回来。
+    pg.click("#acApache")
+    pg.click("#invT")
+    time.sleep(0.12)
     pg.click("#setClose")
     time.sleep(0.3)
     check("校准页能退回起降页",
