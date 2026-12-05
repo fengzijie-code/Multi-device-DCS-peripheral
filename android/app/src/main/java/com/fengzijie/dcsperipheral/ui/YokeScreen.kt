@@ -57,9 +57,11 @@ object YokeBtn {
     const val TDC_DOWN = 8            // TDC 下 → DCS：TDC Slew Down
     const val TDC_LEFT = 9            // TDC 左 → DCS：TDC Slew Left
 
-    // 10 而不是 7：7..9 现在给 TDC 四向占了，干扰弹虽然后加，
+    // 10 而不是 7：7..9 现在给 TDC 四向占了，对抗措施虽然后加，
     // 但编号顺序一旦重排，DCS 里已经绑好的键就全废了。
-    const val COUNTERMEASURE = 10      // 干扰弹投放
+    // 2026-12-05：箔条和热诱拆开（用户要求）。语义从「干扰弹」收窄为「箔条」，
+    // 现有 BTN11 → T2_Backward 绑定原样保留，不用迁移。
+    const val COUNTERMEASURE = 10      // 箔条投放（T2 程序投放）
 
     // 11 而不是「把 6 拆成两个」：BTN7 早就在 DCS 里绑过了，改它的含义等于
     // 让所有机型配置悄悄失效。机炮另起一个新号，老绑定原样保留（只改语义，
@@ -71,6 +73,13 @@ object YokeBtn {
     const val SPEED_BRAKE_OPEN = 12    // 减速板开  → DCS：Speed Brake Extend
     const val SPEED_BRAKE_CLOSE = 13   // 减速板收  → DCS：Speed Brake Retract
     const val WHEEL_BRAKE = 14         // 机轮刹车（按住=刹车，松手=释放）→ DCS：Wheel Brake
+
+    // 15：热诱（v1.4.3 新增）。JF-17 只有一条对抗措施投放命令（T2 向后），
+    // 投箔条还是热诱取决于左 MFCD「CMBT」页选的程序（CH / FL / CH+FL），
+    // DCS 键位层面分不开。所以两个键在 DCS 里都绑 T2_Backward，投放前先在
+    // CMBT 页把程序切到想要的类型。bit 分开是为了：①两端 UI 各自独立显示；
+    // ②以后 DCS 出独立命令（或换机型）时可以各自改绑，不用再动 UI。
+    const val FLARE = 15               // 热诱投放 → DCS：T2_Backward（与箔条同一条命令）
 }
 
 /**

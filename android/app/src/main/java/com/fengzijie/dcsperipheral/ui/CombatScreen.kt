@@ -33,12 +33,14 @@ import com.fengzijie.dcsperipheral.input.YokeState
  *        | 脚舵 ————————————————————— 跨整宽，压在最底下
  *
  * 右上操作组（右手拇指区）从上到下：
- *   ① 发射三键 —— 干扰弹 | 机炮 | 武器投放（用户要求干扰弹移到机炮左侧）；
+ *   ① 发射四键分两行 —— 上行 箔条 | 热诱（对抗措施），下行 机炮 | 武器投放
+ *      （2026-12-05 按用户要求把箔条和热诱区分开：原来的单个「干扰弹」拆成
+ *      两颗琥珀键，机炮/武器保持红色警示。每个键 122dp 宽，比三键版更宽更好按）；
  *   ② 雷达簇 —— 雷达锁定(左) + TDC 四向菱形(右，方框内)。用户要求
  *      雷达锁定放在四个移动键左侧，四向做成菱形方便拇指推。
  *
  * 中间按钮区只剩：解锁 + 武器切换（单向循环，一个键足够），下方状态条。
- * 雷达锁定 / 干扰弹 / TDC 四向都挪到了右上操作组，中间留白更干净。
+ * 雷达锁定 / 箔条 / 热诱 / TDC 四向都挪到了右上操作组，中间留白更干净。
  *
  * 发射拆成**机炮 / 武器投放**两个键：DCS 里 `Trigger`(机炮扳机) 和
  * `Weapon Release`(投放) 本来就是两条独立命令，旧版一个 BTN7 把两者混绑。
@@ -138,8 +140,8 @@ fun CombatScreen(
                         modifier = Modifier.width(270.dp).height(60.dp),
                     )
 
-                    // 中心区到此为止：解锁 + 武器切换（见上）。雷达锁定 / 干扰弹 /
-                    // TDC 四向都已挪到右上操作组（见下），这里留白更干净。
+                    // 中心区到此为止：解锁 + 武器切换（见上）。雷达锁定 / 箔条 /
+                    // 热诱 / TDC 四向都已挪到右上操作组（见下），这里留白更干净。
                 }
                 // 状态条挪到这里：右列发射键占满后，中间留白处刚好够放一行小字。
                 // 中间这块有留白，合并成一行小字足够，也不抢任何触摸区。
@@ -163,23 +165,42 @@ fun CombatScreen(
                 modifier = Modifier.width(250.dp).fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                // 发射三键：干扰弹(琥珀) | 机炮(红) | 武器(红)。用户要求干扰弹移到机炮左侧。
-                // 都是瞬时触发（guardMs=0）；机炮/武器是不可逆动作用红色警示，干扰弹用琥珀。
+                // 发射四键分两行：上行 箔条 | 热诱（琥珀，对抗措施），下行 机炮 | 武器（红）。
+                // 2026-12-05 按用户要求把箔条和热诱区分开 —— 原来单个「干扰弹」键
+                //（COUNTERMEASURE）只保留给箔条，热诱新增 FLARE = 15 / BTN16。
+                // JF-17 只有一条 T2 投放命令，投什么由 CMBT 页程序决定，详见 BINDING.md。
+                // 全部瞬时触发（guardMs=0）；机炮/武器是不可逆动作用红色警示，对抗措施用琥珀。
                 Row(
                     modifier = Modifier.fillMaxWidth().height(58.dp),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     GuardButton(
-                        text = "干扰弹",
+                        text = "箔条",
                         sub = "投放",
                         enabled = st.armed,
                         guardMs = 0,
-                        textSp = 16f,
-                        subSp = 11f,
+                        textSp = 17f,
+                        subSp = 12f,
                         onDown = { onButtonDown(YokeBtn.COUNTERMEASURE) },
                         onUp = { onButtonUp(YokeBtn.COUNTERMEASURE) },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
+                    GuardButton(
+                        text = "热诱",
+                        sub = "投放",
+                        enabled = st.armed,
+                        guardMs = 0,
+                        textSp = 17f,
+                        subSp = 12f,
+                        onDown = { onButtonDown(YokeBtn.FLARE) },
+                        onUp = { onButtonUp(YokeBtn.FLARE) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(58.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
                     GuardButton(
                         text = "机炮",
                         sub = "扳机",
