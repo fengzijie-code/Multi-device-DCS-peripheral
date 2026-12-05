@@ -15,7 +15,7 @@ android {
         applicationId = "com.fengzijie.dcsperipheral"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
+        versionCode = 16
         // v1.2.0：移除手机端视角轴（用户买了头瞄，视角交给头瞄）。
         // v1.3.0：起降页新增减速板开/收、机轮刹车（按住=刹车）三个按钮。
         // v1.3.1：把减速板/机轮刹车从杆位区移到右侧「校零」与「解锁」之间。
@@ -43,8 +43,12 @@ android {
         // v1.4.6：力配平开关左/右两档 —— 姿态保持 AT（bit23 / BTN24）+ 高度保持
         //          AL（bit24 / BTN25），手册 p.89 确认；两端战斗页 AH-64D 组
         //          重排为「力配平三键 / WAS 三选 / 保险盖 / 两级扳机」，vJoy ≥ 25。
+        // v1.4.7：战斗页脚舵从「底部跨全宽」移到右下角（与起降页同位置），
+        //          右列 250→340dp 与起降页对齐；发射行 58→50dp、雷达簇 200→165dp、
+        //          TDC 箭头 58→48dp，给脚舵腾出纵向空间（否则会被挤出屏幕）。
+        //          同时补 Pixel 6a 四张真机截图到 README。
         // v1.00 是最后一个保留视角的版本，详见 docs/HANDOFF.md。
-        versionName = "1.4.6"
+        versionName = "1.4.7"
     }
 
     buildTypes {
