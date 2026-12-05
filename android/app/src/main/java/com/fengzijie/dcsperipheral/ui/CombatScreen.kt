@@ -66,6 +66,13 @@ fun CombatScreen(
     onToggleArm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // ---- 两机型尺寸必须独立！(2026-12-05 事故教训) ----
+    // 之前用同一个硬编码值，调阿帕奇把 JF-17 一起改了，用户明确骂过。
+    // 现在按机型各自取值，改一边绝不影响另一边。
+    //   JF-17  : 发射行 44dp / 脚舵 90dp（用户 v1.4.7 认可）
+    //   AH-64D : 发射行 56dp / 脚舵 60dp（用户 v1.4.8 认可）
+    val fireRowH = if (apache) 56.dp else 44.dp
+    val rudderH = if (apache) 60.dp else 90.dp
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -175,7 +182,7 @@ fun CombatScreen(
                     // 全是脉冲/瞬时按钮：WAS 按一下选武器，FTR 按一下锁定当前杆位，
                     // AT/AL 按一下切换姿态/高度保持，扳机按住持续开火。红色 = 不可逆动作。
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        modifier = Modifier.fillMaxWidth().height(fireRowH),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -198,7 +205,7 @@ fun CombatScreen(
                         )
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        modifier = Modifier.fillMaxWidth().height(fireRowH),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -221,7 +228,7 @@ fun CombatScreen(
                         )
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        modifier = Modifier.fillMaxWidth().height(fireRowH),
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         GuardButton(
@@ -252,7 +259,7 @@ fun CombatScreen(
                 // JF-17 只有一条 T2 投放命令，投什么由 CMBT 页程序决定，详见 BINDING.md。
                 // 全部瞬时触发（guardMs=0）；机炮/武器是不可逆动作用红色警示，对抗措施用琥珀。
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(fireRowH),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     GuardButton(
@@ -279,7 +286,7 @@ fun CombatScreen(
                     )
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier.fillMaxWidth().height(fireRowH),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     GuardButton(
@@ -394,7 +401,7 @@ fun CombatScreen(
                 // 滑块占满列宽（340dp），拇指不用横跨屏幕去找脚舵。
                 // 按住时以它为准，松开交还给「拧手机」，两者不叠加。
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(60.dp),
+                    modifier = Modifier.fillMaxWidth().height(rudderH),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
