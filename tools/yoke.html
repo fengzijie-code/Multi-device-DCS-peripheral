@@ -689,10 +689,12 @@ body{ touch-action:none; }
   // 再切回来就没了。现在每个机型各存一套，切机型先存旧再读新。
   var aircraft = store.get("aircraft", "JF17");
   if (aircraft !== "JF17" && aircraft !== "AH64D") aircraft = "JF17";
-  // 兼容老用户：老的无前缀键（yoke.tune 等）属于 JF-17，首次迁到 yoke.JF17.*。
+  // 兼容老用户：老的无前缀键（yoke.tune 等）属于「升级前最后停留的机型」，
+  // 迁到 yoke.<机型>.* —— 不能固定迁到 JF17，否则上次停在阿帕奇的人
+  // 一上来固定翼就带着直升机的配平/油门设置。
   // 注意 store.get/set 自己会加 "yoke." 前缀，所以这里直接读 localStorage。
   ["tune", "invX", "invY", "invT", "trimOn", "trimX", "trimY"].forEach(function(k){
-    var target = "yoke.JF17." + k;
+    var target = "yoke." + aircraft + "." + k;
     var legacy = null;
     try {
       if (localStorage.getItem(target) !== null) return;  // 已迁过
@@ -769,8 +771,16 @@ body{ touch-action:none; }
   // 首屏只记住机型，**不套预设** —— 老用户已经调好的手感不能被加载覆盖。
   function saveCurrentAircraft(){
     store.set("aircraft", aircraft);
-    // 首次进入某机型时把它标记为「已存过」，下次切回来就读它自己的值而非套预设
-    markSaved(aircraft);
+    if (!hasSavedAircraft(aircraft)){
+      // 首次打开就停在一个还没存过参数的机型（旧版升级、上次停在 AH-64D）：
+      // 必须套该机型预设，否则 inv/tune 的通用默认值是 JF-17 风格，会出现
+      // 「机型 AH-64D、配平关、油门反转」的错配。
+      var p = AIRCRAFT[aircraft];
+      tune.dead = DEFAULT_TUNE.dead; tune.range = DEFAULT_TUNE.range; tune.expo = DEFAULT_TUNE.expo;
+      inv.x = p.invX; inv.y = p.invY; inv.t = p.invT;
+      trimOn = p.trimOn;
+      saveCurrentTune();   // 内部会 markSaved
+    }
   }
   saveCurrentAircraft();
 

@@ -113,7 +113,20 @@ private fun Root() {
     var currentAircraft by remember {
         mutableStateOf(prefs.getString("yk_aircraft", Aircraft.JF17) ?: Aircraft.JF17)
     }
-    var yset by remember { mutableStateOf(loadYokeSettings(prefs, currentAircraft)) }
+    // 首次打开若停在一个还没存过参数的机型（例如从旧版升级、上次停在 AH-64D），
+    // 必须套该机型预设；否则 loadYokeSettings 给的是通用默认值（JF-17 风格），
+    // 就会出现「机型是 AH-64D、配平却是关、油门却是反转」的错配。
+    var yset by remember {
+        mutableStateOf(
+            if (hasSavedSettings(prefs, currentAircraft)) {
+                loadYokeSettings(prefs, currentAircraft)
+            } else {
+                Aircraft.apply(currentAircraft, loadYokeSettings(prefs, currentAircraft)).also {
+                    saveYokeSettings(prefs, it)
+                }
+            }
+        )
+    }
 
     var frame by remember { mutableStateOf(Frame()) }
     var hasData by remember { mutableStateOf(false) }
@@ -439,11 +452,16 @@ private val BOOL_SETTINGS = listOf(
 )
 
 /**
- * 一次性迁移：老的单套 `yk_*` 键全部属于 JF-17，复制成 `yk_JF17_*`。
- * 以 `yk_JF17_ver` 是否存在为标志，只做一次。老用户的手调值原样保留。
+ * 一次性迁移：老的单套 `yk_*` 键属于「升级前最后停留的机型」（`yk_aircraft`），
+ * 复制成 `yk_<机型>_*`。以该机型的 `ver` 是否存在为标志，只做一次。
+ *
+ * 不能固定迁到 JF-17 —— 用户如果上次停在 AH-64D，那套值其实是阿帕奇的，
+ * 迁到 JF-17 会让固定翼一上来就带着直升机的配平/油门设置。
  */
 private fun migrateToPerAircraft(p: android.content.SharedPreferences) {
-    if (p.contains(prefKey(Aircraft.JF17, "ver"))) return
+    val target = p.getString("yk_aircraft", Aircraft.JF17) ?: Aircraft.JF17
+    val targetKey = prefKey(target, "ver")
+    if (p.contains(targetKey)) return
 
     // 先跑老版本的 v2/v3 修正（俯仰/油门方向、移除视角残留键）
     val e = p.edit()
@@ -456,17 +474,17 @@ private fun migrateToPerAircraft(p: android.content.SharedPreferences) {
     e.putInt("yk_ver", SETTINGS_VER)
     e.apply()
 
-    // 再把存在老键的值复制进 JF-17 分键（新用户没有老键，直接用分键默认值）
+    // 再把存在老键的值复制进目标机型分键（新用户没有老键，直接用分键默认值）
     val e2 = p.edit()
     for (n in FLOAT_SETTINGS) {
         val old = "yk_$n"
-        if (p.contains(old)) e2.putFloat(prefKey(Aircraft.JF17, n), p.getFloat(old, 0f))
+        if (p.contains(old)) e2.putFloat(prefKey(target, n), p.getFloat(old, 0f))
     }
     for (n in BOOL_SETTINGS) {
         val old = "yk_$n"
-        if (p.contains(old)) e2.putBoolean(prefKey(Aircraft.JF17, n), p.getBoolean(old, false))
+        if (p.contains(old)) e2.putBoolean(prefKey(target, n), p.getBoolean(old, false))
     }
-    e2.putInt(prefKey(Aircraft.JF17, "ver"), STORE_VER).apply()
+    e2.putInt(targetKey, STORE_VER).apply()
 }
 
 /** 该机型是否存过自己的手感参数（没存过才套预设）。 */
