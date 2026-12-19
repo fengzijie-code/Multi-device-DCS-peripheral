@@ -107,6 +107,8 @@ HKCU\Software\Microsoft\MSDP
 ```
 tacview/tacview-renew/
 ├── README.md                     ← 本手册
+├── RECORDING.md                  ← DCS 遥测/录像记录链路排查与修复记录（Export.lua 级联损坏 + Tacview 挂载缺失）
+├── DEAD-ENDS.md                  ← 碰壁全记录（40+ 条弯路）
 ├── fix_tacview_demo.bat          v3 重置试用计时（普通权限，双击即用）
 ├── clean_tacview_remnants.bat    卸载残留全盘清理（管理员 + 重启）
 ├── clean_steam_traces.py         Steam 日志/配置痕迹清理（latin-1 字节安全）
