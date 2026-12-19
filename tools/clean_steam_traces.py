@@ -35,10 +35,10 @@ print('[config.vdf] removing empty app block...')
 cv = os.path.join(steam, 'config', 'config.vdf')
 try:
     data = open(cv, 'rb').read().decode('latin-1')
-    new = data.replace('"1174860"{}', '')
+    new, n_cfg = re.subn(r'"1174860"\s*\{\s*\}', '', data)
     if new != data:
         open(cv, 'wb').write(new.encode('latin-1'))
-        print('    removed empty block "1174860"{}')
+        print('    removed %d empty block(s) "1174860"{ }' % n_cfg)
     else:
         print('    nothing to remove')
 except Exception as e:
