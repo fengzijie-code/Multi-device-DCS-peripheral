@@ -6,18 +6,17 @@ REM ============================================================
 REM  Tacview full remnant cleanup script (incl. Amcache surgery)
 REM  Run as Administrator (right-click - Run as administrator)
 REM
-REM  Amcache strategy (pure ASCII, no reboot-to-safe-mode needed):
-REM   1. copy Amcache.hve (+ .LOG1/.LOG2) from a VSS snapshot
-REM   2. load the copy offline via "reg load", delete every
-REM      registry subkey whose name matches "tacview"
-REM   3. unload -> clean flushed hive copy
-REM   4. schedule PendingFileRenameOperations:
-REM      delete original hive + old logs at boot, then rename the
-REM      cleaned copy over the original. Windows rebuilds fresh
-REM      transaction logs on next start.
-REM   5. REBOOT (once) to apply. If the swap fails at boot, the
-REM      pending entries stay queued and retry next boot; if the
-REM      hive were ever unreadable, Windows simply rebuilds it.
+REM  Amcache strategy:
+REM   1. copy Amcache.hve from a VSS snapshot (LOG1/LOG2 optional:
+REM      newer Win11 keeps no transaction logs for this hive)
+REM   2. normalize the hive sequence numbers (VSS copy of a live
+REM      hive can carry a dirty flag, which makes "reg load" refuse)
+REM   3. load the copy offline via "reg load", delete every
+REM      subkey whose name matches "tacview", unload
+REM   4. schedule PendingFileRenameOperations: at next boot delete
+REM      the original hive and rename the cleaned copy over it.
+REM   5. REBOOT once to apply. Failed swaps retry automatically at
+REM      every boot; an unreadable hive is simply rebuilt by Windows.
 REM ============================================================
 
 net session >nul 2>&1
@@ -57,41 +56,43 @@ rmdir /s /q "D:\Steam\appcache\librarycache\1174860" 2>nul
 
 echo.
 echo [7/7] Amcache.hve stub surgery (Tacview entries)...
-del /f /q "%LOCALAPPDATA%\Temp\Amcache_clean.hve" 2>nul
-del /f /q "%LOCALAPPDATA%\Temp\Amcache_clean.LOG1" 2>nul
-del /f /q "%LOCALAPPDATA%\Temp\Amcache_clean.LOG2" 2>nul
-
-echo     7a. taking VSS snapshot and copying hive + logs...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$r = Invoke-CimMethod -ClassName Win32_ShadowCopy -MethodName Create -Arguments @{Volume='C:\'}; if ($r.ReturnValue -ne 0) { Write-Host ('    VSS create failed: ' + $r.ReturnValue); exit 1 }; $sc = Get-CimInstance Win32_ShadowCopy | Sort-Object InstallDate | Select-Object -Last 1; [IO.File]::Copy($sc.DeviceObject + '\Windows\appcompat\Programs\Amcache.hve', '%TEMP%\Amcache_clean.hve'); [IO.File]::Copy($sc.DeviceObject + '\Windows\appcompat\Programs\Amcache.LOG1', '%TEMP%\Amcache_clean.LOG1'); [IO.File]::Copy($sc.DeviceObject + '\Windows\appcompat\Programs\Amcache.LOG2', '%TEMP%\Amcache_clean.LOG2'); $sc | Invoke-CimMethod -MethodName Delete | Out-Null; Write-Host '    copied OK, snapshot deleted'"
-if %errorlevel% neq 0 goto amcache_fail
-
-echo     7b. loading hive copy offline and deleting Tacview keys...
-reg load HKLM\_TacClean "%TEMP%\Amcache_clean.hve" >nul 2>&1
-if %errorlevel% neq 0 goto amcache_fail
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$del = Get-ChildItem 'HKLM:\_TacClean' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match 'tacview' }; foreach ($k in $del) { Write-Host ('    deleting key: ' + $k.Name); Remove-Item -LiteralPath $k.PSPath -Recurse -Force -ErrorAction SilentlyContinue }; if (-not $del) { Write-Host '    no tacview keys found' }"
-reg unload HKLM\_TacClean >nul 2>&1
-if %errorlevel% neq 0 goto amcache_fail
+del /f /q "%TEMP%\Amcache_clean.hve" 2>nul
 del /f /q "%TEMP%\Amcache_clean.LOG1" 2>nul
 del /f /q "%TEMP%\Amcache_clean.LOG2" 2>nul
 
-echo     7c. fixing file ACLs (SYSTEM must own the hive)...
+echo     7a. taking VSS snapshot and copying the hive...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$r = Invoke-CimMethod -ClassName Win32_ShadowCopy -MethodName Create -Arguments @{Volume='C:\'}; if ($r.ReturnValue -ne 0) { Write-Host ('    VSS create failed: ' + $r.ReturnValue); exit 1 }; $sc = Get-CimInstance Win32_ShadowCopy | Where-Object { $_.ID -eq $r.ShadowID }; [IO.File]::Copy($sc.DeviceObject + '\Windows\appcompat\Programs\Amcache.hve', '%TEMP%\Amcache_clean.hve'); foreach ($lg in 'LOG1','LOG2') { $p = $sc.DeviceObject + '\Windows\appcompat\Programs\Amcache.' + $lg; if ([IO.File]::Exists($p)) { [IO.File]::Copy($p, '%TEMP%\Amcache_clean.' + $lg); Write-Host ('    copied ' + $lg) } else { Write-Host ('    no ' + $lg + ' on this system - skipped') } }; $sc | Remove-CimInstance; Write-Host '    hive copied OK, snapshot removed'"
+if %errorlevel% neq 0 goto amcache_fail
+if not exist "%TEMP%\Amcache_clean.hve" goto amcache_fail
+
+echo     7b. normalizing hive sequence numbers (clear dirty flag)...
+python -c "import struct; f=open(r'%TEMP%\Amcache_clean.hve','r+b'); d=f.read(12); s1,s2=struct.unpack('<II',d[4:12]); f.seek(4); f.write(struct.pack('<II',max(s1,s2),max(s1,s2))); f.close(); print('    hive seq was',s1,s2,'- normalized')" 2>nul
+if %errorlevel% neq 0 echo     (python unavailable - skipped; will rely on reg load)
+
+echo     7c. loading hive copy offline and deleting Tacview keys...
+reg load HKLM\_TacClean "%TEMP%\Amcache_clean.hve"
+if %errorlevel% neq 0 goto amcache_fail
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$del = Get-ChildItem 'HKLM:\_TacClean' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match 'tacview' }; foreach ($k in $del) { Write-Host ('    deleting key: ' + $k.Name); Remove-Item -LiteralPath $k.PSPath -Recurse -Force -ErrorAction SilentlyContinue }; if (-not $del) { Write-Host '    no tacview keys found' }"
+reg unload HKLM\_TacClean
+if %errorlevel% neq 0 goto amcache_fail
+
+echo     7d. fixing file ACLs (SYSTEM must own the hive)...
 icacls "%TEMP%\Amcache_clean.hve" /inheritance:r /grant "*S-1-5-18:F" "*S-1-5-32-544:F" >nul 2>&1
 
-echo     7d. scheduling boot-time swap (PendingFileRenameOperations)...
+echo     7e. scheduling boot-time swap (PendingFileRenameOperations)...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$sm = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'; $ops = @(); $old = (Get-ItemProperty -Path $sm -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations; if ($old) { $ops += $old }; $ops += '\??\C:\Windows\appcompat\Programs\Amcache.hve', ''; $ops += '\??\%TEMP%\Amcache_clean.hve', '\??\C:\Windows\appcompat\Programs\Amcache.hve'; $ops += '\??\C:\Windows\appcompat\Programs\Amcache.LOG1', ''; $ops += '\??\C:\Windows\appcompat\Programs\Amcache.LOG2', ''; Set-ItemProperty -Path $sm -Name PendingFileRenameOperations -Value $ops -Type MultiString; Write-Host ('    pending operations queued: ' + ($ops.Count / 2))"
 goto amcache_ok
 
 :amcache_fail
 reg unload HKLM\_TacClean >nul 2>&1
-echo     [WARN] Amcache surgery failed - skipping the swap.
-echo            The stub entries will stay until Windows prunes them.
-echo            (Nothing else was harmed; other cleanup steps are done.)
+echo     [WARN] Amcache surgery failed - swap NOT scheduled.
+echo            Read the error above; other cleanup steps are all done.
 goto after_amcache
 
 :amcache_ok
 echo     Swap scheduled. REBOOT once to apply.
-echo     After reboot: if "%LOCALAPPDATA%\Temp\Amcache_clean.hve" is gone,
-echo     the swap succeeded and the stubs are gone with it.
+echo     After reboot, if "%TEMP%\Amcache_clean.hve" is gone,
+echo     the swap succeeded and the Tacview stubs are gone with it.
 
 :after_amcache
 echo.
@@ -102,7 +103,8 @@ echo     - Steam logs                    (rotated per Steam session)
 echo     - Edge browser history          (clear manually in Edge if wanted)
 echo.
 echo Verification after reboot:
-echo   reg load HKLM\_Verify "%LOCALAPPDATA%\Temp\Amcache_clean.hve"  ^| this fails = swap done
-echo   Get-ChildItem HKLM:\_Verify -Recurse ^| findstr tacview       (run as admin after loading)
+echo   reg query "HKCU\Software\Valve\Steam\Apps\1174860"  (should fail)
+echo   Get-NetFirewallRule ^| findstr Tacview               (should be empty)
+echo   dir "%TEMP%\Amcache_clean.hve"                      (should fail = swap done)
 echo.
 pause
