@@ -7,7 +7,7 @@ REM  + liveness logging to see if Tacview kills the tracer.
 REM ============================================================
 
 if not exist C:\PM md C:\PM
-copy /y "D:\git-clone-fengzijie_code\Multi-device DCS peripheral\.workbuddy\Procmon64.exe" C:\PM\ >nul
+copy /y "%~dp0..\..\tools\Procmon64.exe" C:\PM\ >nul 2>&1 || copy /y "D:\git-clone-fengzijie_code\Multi-device DCS peripheral\.workbuddy\Procmon64.exe" C:\PM\ >nul
 copy /y C:\PM\Procmon64.exe C:\PM\PM64.exe >nul
 
 set PM=C:\PM\PM64.exe
