@@ -138,7 +138,10 @@ fun CombatScreen(
                         // 炮手：武器选择 + 瞄准方式
                         ApacheWasRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheSensorRow(rowH = cpgRowH, label = "传感器", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        ApacheFovRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheFovRow(
+                            modifier = Modifier.weight(1f),
+                            armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp,
+                        )
                     } else {
                         // 驾驶员：保持开关放左边（退出/AT/AL）+ 瞄准方式/FOV。
                         // 不放 WAS —— 武器动作开关是 TEDAC 左手柄硬件，
@@ -147,9 +150,13 @@ fun CombatScreen(
                         // 炮手/George 已选好的武器，本身不选武器。
                         ApacheTrimRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheSensorRow(rowH = fireRowH, label = "瞄准", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        ApacheFovRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheFovRow(
+                            modifier = Modifier.weight(1f),
+                            armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp,
+                        )
                     }
-                    Spacer(Modifier.weight(1f).fillMaxWidth())
+                    // 底部 Spacer 已移除（v1.5.6）：FOV 2x2 用 weight 吃掉剩余高度，
+                    // 再留 Spacer 会把 FOV 块砍半。
                 }
             } else {
                 // ---- JF-17 绿点指示（原样保留，贴油门右侧）----
@@ -591,37 +598,41 @@ private fun ApacheSensorRow(rowH: Dp, label: String, armed: Boolean, onButtonDow
     }
 }
 
-/** TADS 视场：宽 W/窄 N/中 M/变焦 Z（脉冲）。M/Z 为 v1.5.5 新增（BTN33/34）。 */
+/** TADS 视场：宽 W/中 M/窄 N/变焦 Z（脉冲），2x2 布局（v1.5.6 用户指定）。
+ *  M/Z 为 v1.5.5 新增（BTN33/34）。两行均分调用方剩余高度（Modifier.weight 传入），
+ *  不再绑固定 rowH —— 2x2 后左列竖向放不下两倍 rowH，会溢出屏幕（真机已踩过）。 */
 @Composable
-private fun ApacheFovRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(rowH),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+private fun ApacheFovRow(
+    modifier: Modifier = Modifier,
+    armed: Boolean,
+    onButtonDown: (Int) -> Unit,
+    onButtonUp: (Int) -> Unit,
+) {
+    val items = listOf(
+        "宽 W" to YokeBtn.FOV_WIDE,
+        "中 M" to YokeBtn.FOV_M,
+        "窄 N" to YokeBtn.FOV_NARROW,
+        "变焦 Z" to YokeBtn.FOV_ZOOM,
+    )
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        GuardButton(
-            text = "FOV", sub = "宽 W", enabled = armed, guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.FOV_WIDE) },
-            onUp = { onButtonUp(YokeBtn.FOV_WIDE) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
-        GuardButton(
-            text = "FOV", sub = "中 M", enabled = armed, guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.FOV_M) },
-            onUp = { onButtonUp(YokeBtn.FOV_M) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
-        GuardButton(
-            text = "FOV", sub = "窄 N", enabled = armed, guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.FOV_NARROW) },
-            onUp = { onButtonUp(YokeBtn.FOV_NARROW) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
-        GuardButton(
-            text = "FOV", sub = "变焦 Z", enabled = armed, guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.FOV_ZOOM) },
-            onUp = { onButtonUp(YokeBtn.FOV_ZOOM) },
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
+        items.chunked(2).forEach { rowItems ->
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                rowItems.forEach { (sub, btn) ->
+                    GuardButton(
+                        text = "FOV", sub = sub, enabled = armed, guardMs = 0,
+                        onDown = { onButtonDown(btn) },
+                        onUp = { onButtonUp(btn) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            }
+        }
     }
 }
 
