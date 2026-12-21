@@ -241,6 +241,7 @@ private fun Root() {
                     onButtonDown = { ctl?.pressButton(it) },
                     onButtonUp = { ctl?.releaseButton(it) },
                     onToggleArm = { ctl?.toggleArmed() },
+                    onRecenter = { ctl?.captureNeutral() },
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
             } else if (mode == "yoke") {
