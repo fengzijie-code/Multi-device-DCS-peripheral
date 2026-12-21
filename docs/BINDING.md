@@ -143,9 +143,9 @@ JF-17 **只有一条**对抗措施投放命令 —— `T2_Backward: Countermeasu
 ### AH-64D HOTAS 键（2026-12-05 新增，校准页选 AH-64D 后战斗页换成这组）
 
 按钮号**继续顺排**、不插队：JF-17 那 16 个位一个都不动（DCS 里各机型绑定
-本来就是分开存的）。vJoy 按钮数要 **≥ 30**（v1.5.1 炮手键用到 BTN30；vJoy
-设备实际只配了少于 30 个按钮的话，多出来的键在 DCS 里不会出现，跑
-`tools/start.py` 时 audit 行会报设备按钮数）。
+本来就是分开存的）。vJoy 按钮数要 **≥ 40**（2026-12-21 用户已在 Configure vJoy
+里把 Device 1 调成 40 键，软件掩码同步放宽；低于设备实际按钮数的话，多出来的
+键在 DCS 里不会出现，跑 `tools/start.py` 时 audit 行会报设备按钮数）。
 
 | vJoy | 代码常量 | 功能 | 两端 UI | DCS 里搜（AH-64D Pilot 分类） | 命令类型 |
 |---|---|---|---|---|---|
@@ -205,6 +205,23 @@ DCS 官方 mini-update 与社区实测）：
    | **BTN28** | `SENSOR_TADS = 27` | 传感器 TADS | `RHG 频道选择开关 - TADS` |
    | **BTN29** | `FOV_WIDE = 28` | FOV 宽 W | `LHG TADS FOV 开关 - W(宽)` |
    | **BTN30** | `FOV_NARROW = 29` | FOV 窄 N | `LHG TADS FOV 开关 - N(窄)` |
+
+### v1.5.4 新增 BTN31：配平复位（2026-12-21）
+
+vJoy 设备已扩到 40 键（用户在 Configure vJoy 里调整），`tools/beacon.py` 与
+`tools/vjoy_out.py` 的按钮位掩码上限同步放宽到 40。**起降页**右列的
+「长按·调参」（AH-64D 专用）改为「**长按·配平复位**」，发 BTN31 脉冲：
+
+| vJoy | 代码常量 | 两端 UI | DCS 里搜（AH-64D 驾驶员/炮手 分类） | 命令类型 |
+|---|---|---|---|---|
+| **BTN31** | `TRIM_RESET = 30` | 长按·配平复位（起降页，替代调参） | `配平 - 复位`（默认键 LCtrl+T，类别"配平，飞行操纵"） | 脉冲 |
+
+用途：关陀螺仪后用箭头（绑「周期变距杆 - 推杆/拉杆/左压杆/右压杆」键盘
+飞行命令）飞时，杆量 ramp 在 **DCS 内部**，App 的校零（倾斜中立点）管不到；
+按一下配平复位，DCS 把内部杆量与物理摇杆（此刻为 0）重新同步 = 杆量回中。
+JF-17 起降页保留「调参」不变；调参入口仍在顶栏「校准」页，没丢。
+注意：App 侧按钮位是 Kotlin Int，BTN32（bit31 符号位）起要先把
+`YokeController.btnHeld/btnPulse` 改 Long（见 BUTTON_COUNT 注释）。
 
    复用不新增编号的：RHG 光标四向 = `TDC_UP/DOWN/LEFT/RIGHT`（BTN8/9/10/5，
    炮手配置里绑 `RHG 手动跟踪 (MAN TRK) 开关 - 上/下/左/右`，按住持续移动）；
