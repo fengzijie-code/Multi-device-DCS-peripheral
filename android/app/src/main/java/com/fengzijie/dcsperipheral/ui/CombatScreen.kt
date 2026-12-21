@@ -69,10 +69,10 @@ fun CombatScreen(
     onButtonDown: (Int) -> Unit,
     onButtonUp: (Int) -> Unit,
     onToggleArm: () -> Unit,
-    // AH-64D 专用（v1.5.3）：长按「回中」= captureNeutral，把手机当前姿态
-    // 定义为新中立点，杆量瞬间归零。周期变距靠手机倾斜、推杆保持不回中，
-    // 交战中切起降页校零太折腾，所以在杆量盘正下方放一个。
-    // 只进 apache 分支；JF-17 战斗页不变。
+    // 回中（v1.5.3，两机型都有，用户指定）：长按 = captureNeutral，把手机当前
+    // 姿态定义为新中立点，杆量瞬间归零——陀螺仪开着飞（倾斜=周期变距）时用。
+    // 注意：陀螺仪关掉、用箭头（DCS 键盘飞行命令）飞时杆量在 DCS 内部，
+    // 这个键管不到；那个场景要回中得在 DCS 里按「配平-复位」（LCtrl+T）。
     onRecenter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -232,6 +232,14 @@ fun CombatScreen(
                             onDown = { onButtonDown(YokeBtn.WEAPON_SWITCH) },
                             onUp = { onButtonUp(YokeBtn.WEAPON_SWITCH) },
                             modifier = Modifier.width(270.dp).height(60.dp),
+                        )
+                        // 回中（v1.5.3 用户指定两机型都加）：长按防误触，
+                        // 语义同 AH-64D 页——把当前手机姿态定为新中立点。
+                        LockChip(
+                            text = "长按·回中",
+                            on = false,
+                            onRun = onRecenter,
+                            modifier = Modifier.width(270.dp),
                         )
                     }
                     StatusLine(st = st, modifier = Modifier.align(Alignment.BottomCenter))
