@@ -69,6 +69,11 @@ fun CombatScreen(
     onButtonDown: (Int) -> Unit,
     onButtonUp: (Int) -> Unit,
     onToggleArm: () -> Unit,
+    // AH-64D 专用（v1.5.3）：长按「回中」= captureNeutral，把手机当前姿态
+    // 定义为新中立点，杆量瞬间归零。周期变距靠手机倾斜、推杆保持不回中，
+    // 交战中切起降页校零太折腾，所以在杆量盘正下方放一个。
+    // 只进 apache 分支；JF-17 战斗页不变。
+    onRecenter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // ---- 两机型尺寸必须独立！(2026-12-05 事故教训) ----
@@ -186,6 +191,16 @@ fun CombatScreen(
                             modifier = Modifier.size(side),
                         )
                     }
+                    // 回中：长按防误触（同校零的 LockChip 门槛 —— 中途误触会把
+                    // 当前姿态写成中立点，杆位盘看着居中了，杆量却全错）。
+                    // 驾驶员/炮手两个座位都在中间列，所以两座位都可见；
+                    // 回中作用于手机倾斜（周期变距），与座位无关。
+                    LockChip(
+                        text = "长按·回中",
+                        on = false,
+                        onRun = onRecenter,
+                        modifier = Modifier.width(180.dp).align(Alignment.CenterHorizontally),
+                    )
                     StatusLine(st = st, modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
             } else {
