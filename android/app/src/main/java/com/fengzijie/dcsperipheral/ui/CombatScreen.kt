@@ -237,21 +237,24 @@ fun CombatScreen(
                     if (cpg) {
                         // 炮手发射：保险盖 + 两级扳机（LHG 武器操作开关）
                         ApacheTriggerRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        // 跟踪瞄准锁定：锁定 = LRF 激光测距（BTN6，绑 RHG LRF 按钮），
+                        // 四向菱形 = RHG 手动跟踪 (MAN TRK) 光标，按住持续移动。
+                        // 驾驶员页不放：驾驶员靠头瞄看、不手动推光标
+                        //（v1.5.2 用户指定删除）。
+                        TdcCluster(
+                            st = st,
+                            lockText = "锁定",
+                            lockSub = "LRF",
+                            onButtonDown = onButtonDown,
+                            onButtonUp = onButtonUp,
+                            modifier = Modifier.fillMaxWidth().height(130.dp),
+                        )
                     } else {
-                        // 驾驶员发射：箔条/热诱仍在右侧（用户指定）+ 扳机组
+                        // 驾驶员发射：箔条/热诱（用户指定留右侧）+ 扳机组。
+                        // 无光标/锁定组 —— 驾驶员不手动推光标（用户指定删除）。
                         ApacheCmRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheTriggerRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     }
-                    // 跟踪瞄准锁定：锁定（炮手 = LRF 测距 / 驾驶员 = 目标捕获，
-                    // 同一个 BTN6，两边 DCS 里各绑各的）+ 四向光标菱形（按住持续移动）
-                    TdcCluster(
-                        st = st,
-                        lockText = "锁定",
-                        lockSub = if (cpg) "LRF" else "目标",
-                        onButtonDown = onButtonDown,
-                        onButtonUp = onButtonUp,
-                        modifier = Modifier.fillMaxWidth().height(130.dp),
-                    )
                 } else {
                 // 发射四键分两行：上行 箔条 | 热诱（琥珀，对抗措施），下行 机炮 | 武器（红）。
                 // 2026-12-05 按用户要求把箔条和热诱区分开 —— 原来单个「干扰弹」键
