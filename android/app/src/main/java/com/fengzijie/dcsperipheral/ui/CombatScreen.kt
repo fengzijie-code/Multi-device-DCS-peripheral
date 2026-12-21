@@ -131,9 +131,12 @@ fun CombatScreen(
                         ApacheSensorRow(rowH = cpgRowH, label = "传感器", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheFovRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     } else {
-                        // 驾驶员：力配平放左边（用户指定），选择类与炮手一致
+                        // 驾驶员：力配平放左边（用户指定）+ 瞄准方式/FOV。
+                        // 不放 WAS —— 武器动作开关是 TEDAC 左手柄硬件，
+                        // DCS 里只有炮手分类有这条命令，驾驶员位没有
+                        //（v1.5.2 用户指正）；驾驶员扳机二档打的是
+                        // 炮手/George 已选好的武器，本身不选武器。
                         ApacheTrimRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        ApacheWasRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheSensorRow(rowH = fireRowH, label = "瞄准", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheFovRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     }
