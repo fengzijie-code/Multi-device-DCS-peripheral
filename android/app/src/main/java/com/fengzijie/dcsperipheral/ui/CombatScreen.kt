@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fengzijie.dcsperipheral.input.YokeState
@@ -101,57 +102,110 @@ fun CombatScreen(
                 modifier = Modifier.width(62.dp).fillMaxHeight(),
             )
 
-            // ---- 绿点指示：紧贴油门右侧，只占这一小块，不独占整行 ----
-            // 尺寸跟着可用高度走，矮屏上也不会把脚舵挤出去。
-            // 只显示、不响应触摸 —— 飞行中误触一个可交互区域太危险。
-            Column(
-                modifier = Modifier.width(150.dp).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                BoxWithConstraints(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val side = minOf(maxWidth, maxHeight).coerceAtMost(140.dp)
-                    StickPad(
-                        rollDeg = st.rollDeg,
-                        pitchDeg = st.pitchDeg,
-                        rudder = st.rudder,
-                        rangeDeg = rangeDeg,
-                        armed = st.armed,
-                        modifier = Modifier.size(side),
-                    )
-                }
-            }
-
-            // ---- 中间：紧凑按钮组（20:57 用户嫌「校准/解锁 + 4 个按钮」太大） ----
-            // 旧版 4 个按钮用 weight(1f) 各撑半屏宽、约 130dp 高，解锁键还
-            // fillMaxWidth 横跨整列。现在全部收成固定尺寸、2x2 居中：
-            // 解锁 220x42dp，四个按钮各 132x60dp。省下来的空间留白，
-            // 不再用「撑满」冒充「好用」—— 中间这块本来就该让人一眼扫完。
-            Box(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                contentAlignment = Alignment.Center,
-            ) {
+            if (apache) {
+                // ---- 左列（v1.5.2 布局改版，用户标注）：解锁放左上角，
+                // 下面是「选择类」按钮：武器选择(WAS) + 瞄准方式(传感器/FOV)；
+                // 驾驶员额外把力配平三键放这里。最左仍是油门，不挤占。
+                // 座位切换也挪到本列顶部（紧挨解锁，切座位是同一类准备动作）。
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.width(240.dp).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(30.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Chip(text = "驾驶员", on = !cpg, onClick = { cpg = false }, modifier = Modifier.weight(1f))
+                        Chip(text = "炮手 CPG", on = cpg, onClick = { cpg = true }, modifier = Modifier.weight(1f))
+                    }
                     ArmButton(
                         armed = st.armed,
                         ready = st.ready,
                         onClick = onToggleArm,
-                        modifier = Modifier.width(220.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         height = 42.dp,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    if (cpg) {
+                        // 炮手：武器选择 + 瞄准方式
+                        ApacheWasRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheSensorRow(rowH = cpgRowH, label = "传感器", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheFovRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                    } else {
+                        // 驾驶员：力配平放左边（用户指定），选择类与炮手一致
+                        ApacheTrimRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheWasRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheSensorRow(rowH = fireRowH, label = "瞄准", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheFovRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                    }
+                    Spacer(Modifier.weight(1f).fillMaxWidth())
+                }
+            } else {
+                // ---- JF-17 绿点指示（原样保留，贴油门右侧）----
+                Column(
+                    modifier = Modifier.width(150.dp).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    BoxWithConstraints(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val side = minOf(maxWidth, maxHeight).coerceAtMost(140.dp)
+                        StickPad(
+                            rollDeg = st.rollDeg,
+                            pitchDeg = st.pitchDeg,
+                            rudder = st.rudder,
+                            rangeDeg = rangeDeg,
+                            armed = st.armed,
+                            modifier = Modifier.size(side),
+                        )
+                    }
+                }
+            }
 
-                    // 武器切换：JF-17 只有 S8: Change Weapons 单向循环，没有上/下两条，
-                    // 所以一个键就够（占 BTN4）。宽 270dp，居中即可。
-                    // guardMs=0 → 瞬时触发，无防误触延时（用户要求）。
-                    // v1.5.1：S8: Change Weapons 是 JF-17 专属命令，AH-64D 没有
-                    // 这条（用户确认删除），阿帕奇下不再显示。
-                    if (!apache) {
+            if (apache) {
+                // ---- 中间（v1.5.2，用户标注）：杆量指示符放到正中并放大，
+                // 只显示不响应触摸；底部保留链路状态条。
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    BoxWithConstraints(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val side = minOf(maxWidth, maxHeight).coerceAtMost(230.dp)
+                        StickPad(
+                            rollDeg = st.rollDeg,
+                            pitchDeg = st.pitchDeg,
+                            rudder = st.rudder,
+                            rangeDeg = rangeDeg,
+                            armed = st.armed,
+                            modifier = Modifier.size(side),
+                        )
+                    }
+                    StatusLine(st = st, modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+            } else {
+                // ---- JF-17 中间：解锁 + 武器切换 + 状态条（原样保留）----
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        ArmButton(
+                            armed = st.armed,
+                            ready = st.ready,
+                            onClick = onToggleArm,
+                            modifier = Modifier.width(220.dp),
+                            height = 42.dp,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        // 武器切换：JF-17 只有 S8: Change Weapons 单向循环（占 BTN4）。
+                        // guardMs=0 → 瞬时触发，无防误触延时（用户要求）。
+                        // v1.5.1：S8 是 JF-17 专属命令，AH-64D 下不再显示（本分支只有 JF-17）。
                         GuardButton(
                             text = "武器切换",
                             sub = "S8",
@@ -162,24 +216,8 @@ fun CombatScreen(
                             modifier = Modifier.width(270.dp).height(60.dp),
                         )
                     }
-
-                    // 中心区到此为止：解锁 + 武器切换（见上）。雷达锁定 / 箔条 /
-                    // 热诱 / TDC 四向都已挪到右上操作组（见下），这里留白更干净。
+                    StatusLine(st = st, modifier = Modifier.align(Alignment.BottomCenter))
                 }
-                // 状态条挪到这里：右列发射键占满后，中间留白处刚好够放一行小字。
-                // 中间这块有留白，合并成一行小字足够，也不抢任何触摸区。
-                Text(
-                    text = st.notice ?: ("链路 ${st.rttMs} ms · ${fmt1(st.hz)} Hz · " + when (st.vjoy) {
-                        1 -> "摇杆就绪"
-                        2 -> "摇杆缺轴"
-                        else -> "摇杆未运行"
-                    }),
-                    color = if (st.notice != null || st.vjoy != 1) Ink.Amber else Ink.Dim,
-                    fontSize = 10.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
             }
 
             // ---- 右上操作组：发射三键 + 雷达簇，全部在右手拇指下 ----
@@ -191,212 +229,26 @@ fun CombatScreen(
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 if (apache) {
-                    // ---- AH-64D（v1.5.1 改版）----
-                    // 顶部：座位切换（驾驶员 / 炮手 CPG）。DCS 里两个座位是两套
-                    // 独立键位配置，同一编号在两边绑的命令不同，所以按钮组按座位分。
-                    // 驾驶员：箔条/热诱（v1.5.1 新增）+ 力配平三键 + WAS + 扳机。
-                    // 炮手：  传感器选择 + TADS FOV（v1.5.1 新增）+ RHG 光标四向 +
-                    //         WAS + 扳机（LHG 侧的武器操作开关，同两条命令）。
-                    // 全是脉冲/瞬时按钮（扳机除外，按住持续开火）。
-                    // 行高：驾驶员用 fireRowH(56dp)，炮手用 cpgRowH(48dp)，
-                    // 互相独立 —— 改一边不影响另一边。
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(30.dp),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        Chip(
-                            text = "驾驶员",
-                            on = !cpg,
-                            onClick = { cpg = false },
-                            modifier = Modifier.weight(1f),
-                        )
-                        Chip(
-                            text = "炮手 CPG",
-                            on = cpg,
-                            onClick = { cpg = true },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    // ---- 右列（v1.5.2 布局改版，用户标注）：武器发射 +
+                    // 武器跟踪瞄准锁定。座位切换挪到了左列顶部（见上）。
                     if (cpg) {
-                        // 传感器选择：RHG 频道选择开关（FCR/HMD/TADS，脉冲）。
-                        // 命令已对照用户截图核实存在（炮手 04.png）。
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(cpgRowH),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            GuardButton(
-                                text = "传感器", sub = "FCR", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.SENSOR_FCR) },
-                                onUp = { onButtonUp(YokeBtn.SENSOR_FCR) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "传感器", sub = "HMD", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.SENSOR_HMD) },
-                                onUp = { onButtonUp(YokeBtn.SENSOR_HMD) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "传感器", sub = "TADS", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.SENSOR_TADS) },
-                                onUp = { onButtonUp(YokeBtn.SENSOR_TADS) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
-                        // TADS 视场：LHG TADS FOV 开关 宽(W)/窄(N)，脉冲。
-                        // 中(M)/变焦(Z) 先不占键位：预算只剩这 2 个（vJoy 上限 30），
-                        // 用得少，先用宽/窄两档。
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(cpgRowH),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            GuardButton(
-                                text = "FOV", sub = "宽 W", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.FOV_WIDE) },
-                                onUp = { onButtonUp(YokeBtn.FOV_WIDE) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "FOV", sub = "窄 N", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.FOV_NARROW) },
-                                onUp = { onButtonUp(YokeBtn.FOV_NARROW) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
-                        // RHG 光标四向：手动跟踪 (MAN TRK) 开关，按住持续移动光标。
-                        // 复用 TDC 四向编号（DCS 炮手配置里各绑一条 MAN TRK 方向），
-                        // 摆成一行不摆菱形：炮手页行数多，菱形框吃高度。
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(cpgRowH),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            GuardButton(
-                                text = "光标", sub = "上", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.TDC_UP) },
-                                onUp = { onButtonUp(YokeBtn.TDC_UP) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "光标", sub = "下", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.TDC_DOWN) },
-                                onUp = { onButtonUp(YokeBtn.TDC_DOWN) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "光标", sub = "左", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.TDC_LEFT) },
-                                onUp = { onButtonUp(YokeBtn.TDC_LEFT) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "光标", sub = "右", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.TDC_RIGHT) },
-                                onUp = { onButtonUp(YokeBtn.TDC_RIGHT) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
+                        // 炮手发射：保险盖 + 两级扳机（LHG 武器操作开关）
+                        ApacheTriggerRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     } else {
-                        // 对抗措施：v1.5.1 前阿帕奇分支没有箔条/热诱（只有 JF-17 有），
-                        // 但用户 DCS 里确实绑了布撒（AH64D控制/ 转录 + 原 lua），补上。
-                        // 复用 JF-17 的 BTN11(BTN12)/BTN16 通道；一个 vJoy 按钮只能
-                        // 绑一条命令（用户确认），所以箔条/热诱各占一个编号，
-                        // DCS 里分别绑「箔条布撒按钮」「红外干扰布撒按钮」。
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(fireRowH),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            GuardButton(
-                                text = "箔条", sub = "布撒", enabled = st.armed, guardMs = 0,
-                                textSp = 17f, subSp = 12f,
-                                onDown = { onButtonDown(YokeBtn.COUNTERMEASURE) },
-                                onUp = { onButtonUp(YokeBtn.COUNTERMEASURE) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "热诱", sub = "布撒", enabled = st.armed, guardMs = 0,
-                                textSp = 17f, subSp = 12f,
-                                onDown = { onButtonDown(YokeBtn.FLARE) },
-                                onUp = { onButtonUp(YokeBtn.FLARE) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
-                        // 力配平三键（v1.4.5/v1.4.6）：驾驶员专用，炮手页不显示
-                        //（力配平/姿态/高度保持是驾驶员飞杆的东西）。
-                        Row(
-                            modifier = Modifier.fillMaxWidth().height(fireRowH),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            GuardButton(
-                                text = "力配平", sub = "FTR", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.FTR) },
-                                onUp = { onButtonUp(YokeBtn.FTR) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "姿态保持", sub = "AT←", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.ATTITUDE_HOLD) },
-                                onUp = { onButtonUp(YokeBtn.ATTITUDE_HOLD) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                            GuardButton(
-                                text = "高度保持", sub = "AL→", enabled = st.armed, guardMs = 0,
-                                onDown = { onButtonDown(YokeBtn.ALTITUDE_HOLD) },
-                                onUp = { onButtonUp(YokeBtn.ALTITUDE_HOLD) },
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            )
-                        }
+                        // 驾驶员发射：箔条/热诱仍在右侧（用户指定）+ 扳机组
+                        ApacheCmRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheTriggerRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     }
-                    // WAS 三选 + 扳机两行：驾驶员/炮手共用同一编号（两边 DCS 里
-                    // 各绑各的：驾驶员绑周期变距杆上的 WAS/扳机，炮手绑 LHG 的
-                    // 武器动作/武器操作开关）。
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(if (cpg) cpgRowH else fireRowH),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        GuardButton(
-                            text = "机炮", sub = "WAS↑", enabled = st.armed, guardMs = 0,
-                            onDown = { onButtonDown(YokeBtn.WAS_GUN) },
-                            onUp = { onButtonUp(YokeBtn.WAS_GUN) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        GuardButton(
-                            text = "火箭", sub = "WAS←", enabled = st.armed, guardMs = 0,
-                            onDown = { onButtonDown(YokeBtn.WAS_RKT) },
-                            onUp = { onButtonUp(YokeBtn.WAS_RKT) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        GuardButton(
-                            text = "导弹", sub = "WAS→", enabled = st.armed, guardMs = 0,
-                            onDown = { onButtonDown(YokeBtn.WAS_MSL) },
-                            onUp = { onButtonUp(YokeBtn.WAS_MSL) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(if (cpg) cpgRowH else fireRowH),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        GuardButton(
-                            text = "保险盖", sub = "扳机", enabled = st.armed, guardMs = 0,
-                            onDown = { onButtonDown(YokeBtn.TRIGGER_GUARD) },
-                            onUp = { onButtonUp(YokeBtn.TRIGGER_GUARD) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        GuardButton(
-                            text = "扳机", sub = "一档", enabled = st.armed, guardMs = 0,
-                            danger = true,
-                            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_1) },
-                            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_1) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                        GuardButton(
-                            text = "扳机", sub = "二档", enabled = st.armed, guardMs = 0,
-                            danger = true,
-                            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_2) },
-                            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_2) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
+                    // 跟踪瞄准锁定：锁定（炮手 = LRF 测距 / 驾驶员 = 目标捕获，
+                    // 同一个 BTN6，两边 DCS 里各绑各的）+ 四向光标菱形（按住持续移动）
+                    TdcCluster(
+                        st = st,
+                        lockText = "锁定",
+                        lockSub = if (cpg) "LRF" else "目标",
+                        onButtonDown = onButtonDown,
+                        onButtonUp = onButtonUp,
+                        modifier = Modifier.fillMaxWidth().height(130.dp),
+                    )
                 } else {
                 // 发射四键分两行：上行 箔条 | 热诱（琥珀，对抗措施），下行 机炮 | 武器（红）。
                 // 2026-12-05 按用户要求把箔条和热诱区分开 —— 原来单个「干扰弹」键
@@ -511,8 +363,8 @@ fun CombatScreen(
  *
  * v1.51 从 JF-17 分支抽出来的公共组件：
  *   - JF-17：锁定 = T5_Press（雷达锁定），四向 = TDC Slew，高 130dp；
- *   - AH-64D 炮手页不用菱形（行数多，用一行四键的光标行代替），这里只
- *     给 JF-17 用，但保持独立组件便于以后复用。
+ *   - AH-64D（v1.5.2）：右列的「武器跟踪瞄准锁定」组 —— 锁定 = LRF/目标捕获
+ *     （BTN6，两边 DCS 里各绑各的），四向 = RHG 手动跟踪光标（TDC 四向编号）。
  * 四向按钮按住即持续移动光标（guardMs=0）。
  */
 @Composable
@@ -597,4 +449,189 @@ private fun TdcCluster(
             }
         }
     }
+}
+
+// ============================ AH-64D 按钮行组件（v1.5.2） ============================
+// 布局改版后左列（选择类）和右列（发射类）按逻辑分组，抽成行组件避免两处重复。
+// 编号全部沿用 v1.5.1，一个 vJoy 按钮只绑一条命令（用户确认）。
+
+/** 武器选择：WAS 机炮/火箭/导弹（脉冲，驾驶员/炮手共用编号，DCS 两边各绑各的）。 */
+@Composable
+private fun ApacheWasRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "机炮", sub = "WAS↑", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.WAS_GUN) },
+            onUp = { onButtonUp(YokeBtn.WAS_GUN) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "火箭", sub = "WAS←", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.WAS_RKT) },
+            onUp = { onButtonUp(YokeBtn.WAS_RKT) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "导弹", sub = "WAS→", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.WAS_MSL) },
+            onUp = { onButtonUp(YokeBtn.WAS_MSL) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/**
+ * 瞄准方式：FCR / HMD / TADS（脉冲）。
+ * 炮手 = RHG 频道选择开关；驾驶员 = 瞄准具选择开关（雷泉直选开关），
+ * 同一组编号（BTN26/27/28），DCS 两个座位里各绑各的。
+ */
+@Composable
+private fun ApacheSensorRow(rowH: Dp, label: String, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = label, sub = "FCR", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.SENSOR_FCR) },
+            onUp = { onButtonUp(YokeBtn.SENSOR_FCR) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = label, sub = "HMD", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.SENSOR_HMD) },
+            onUp = { onButtonUp(YokeBtn.SENSOR_HMD) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = label, sub = "TADS", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.SENSOR_TADS) },
+            onUp = { onButtonUp(YokeBtn.SENSOR_TADS) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** TADS 视场：FOV 宽(W)/窄(N)（脉冲）。中(M)/变焦(Z) 未占键位（vJoy 编号用满 30）。 */
+@Composable
+private fun ApacheFovRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "FOV", sub = "宽 W", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.FOV_WIDE) },
+            onUp = { onButtonUp(YokeBtn.FOV_WIDE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "FOV", sub = "窄 N", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.FOV_NARROW) },
+            onUp = { onButtonUp(YokeBtn.FOV_NARROW) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** 力配平三键（驾驶员专用，v1.5.2 起放左列）：FTR 置配平 / AT 姿态保持 / AL 高度保持。 */
+@Composable
+private fun ApacheTrimRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "力配平", sub = "FTR", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.FTR) },
+            onUp = { onButtonUp(YokeBtn.FTR) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "姿态保持", sub = "AT←", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.ATTITUDE_HOLD) },
+            onUp = { onButtonUp(YokeBtn.ATTITUDE_HOLD) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "高度保持", sub = "AL→", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.ALTITUDE_HOLD) },
+            onUp = { onButtonUp(YokeBtn.ALTITUDE_HOLD) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** 武器发射：保险盖 + 两级扳机（扳机按住持续开火，红色警示）。 */
+@Composable
+private fun ApacheTriggerRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "保险盖", sub = "扳机", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.TRIGGER_GUARD) },
+            onUp = { onButtonUp(YokeBtn.TRIGGER_GUARD) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "扳机", sub = "一档", enabled = armed, guardMs = 0,
+            danger = true,
+            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_1) },
+            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_1) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "扳机", sub = "二档", enabled = armed, guardMs = 0,
+            danger = true,
+            onDown = { onButtonDown(YokeBtn.APACHE_TRIGGER_2) },
+            onUp = { onButtonUp(YokeBtn.APACHE_TRIGGER_2) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** 对抗措施：箔条/热诱布撒（脉冲，琥珀）。驾驶员页右列专用（v1.5.2 用户指定留在右侧）。 */
+@Composable
+private fun ApacheCmRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "箔条", sub = "布撒", enabled = armed, guardMs = 0,
+            textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.COUNTERMEASURE) },
+            onUp = { onButtonUp(YokeBtn.COUNTERMEASURE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "热诱", sub = "布撒", enabled = armed, guardMs = 0,
+            textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.FLARE) },
+            onUp = { onButtonUp(YokeBtn.FLARE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** 底部状态条：链路 / 频率 / vJoy 状态，有提示时优先显示提示。 */
+@Composable
+private fun StatusLine(st: YokeState, modifier: Modifier = Modifier) {
+    Text(
+        text = st.notice ?: ("链路 ${st.rttMs} ms · ${fmt1(st.hz)} Hz · " + when (st.vjoy) {
+            1 -> "摇杆就绪"
+            2 -> "摇杆缺轴"
+            else -> "摇杆未运行"
+        }),
+        color = if (st.notice != null || st.vjoy != 1) Ink.Amber else Ink.Dim,
+        fontSize = 10.sp,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier,
+    )
 }
