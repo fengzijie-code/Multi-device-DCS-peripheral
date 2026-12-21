@@ -105,7 +105,7 @@ fun CombatScreen(
             if (apache) {
                 // ---- 左列（v1.5.2 布局改版，用户标注）：解锁放左上角，
                 // 下面是「选择类」按钮：武器选择(WAS) + 瞄准方式(传感器/FOV)；
-                // 驾驶员额外把力配平三键放这里。最左仍是油门，不挤占。
+                // 驾驶员额外把保持开关三键放这里（退出/AT/AL）。最左仍是油门，不挤占。
                 // 座位切换也挪到本列顶部（紧挨解锁，切座位是同一类准备动作）。
                 Column(
                     modifier = Modifier.width(240.dp).fillMaxHeight(),
@@ -131,7 +131,7 @@ fun CombatScreen(
                         ApacheSensorRow(rowH = cpgRowH, label = "传感器", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheFovRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     } else {
-                        // 驾驶员：力配平放左边（用户指定）+ 瞄准方式/FOV。
+                        // 驾驶员：保持开关放左边（退出/AT/AL）+ 瞄准方式/FOV。
                         // 不放 WAS —— 武器动作开关是 TEDAC 左手柄硬件，
                         // DCS 里只有炮手分类有这条命令，驾驶员位没有
                         //（v1.5.2 用户指正）；驾驶员扳机二档打的是
@@ -543,7 +543,9 @@ private fun ApacheFovRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, 
     }
 }
 
-/** 力配平三键（驾驶员专用，v1.5.2 起放左列）：FTR 置配平 / AT 姿态保持 / AL 高度保持。 */
+/** 保持开关三键（驾驶员专用，v1.5.2 起放左列）：D 取消保持 / AT 姿态保持 / AL 高度保持。
+ *  杆位配平在起降页的软配平（按住捕获/清除），战斗页不再放力配平释放
+ *（v1.5.2 用户指定：原 FTR 改成「退出」= 力配平开关 D/后 取消保持）。 */
 @Composable
 private fun ApacheTrimRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
     Row(
@@ -551,9 +553,9 @@ private fun ApacheTrimRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         GuardButton(
-            text = "力配平", sub = "FTR", enabled = armed, guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.FTR) },
-            onUp = { onButtonUp(YokeBtn.FTR) },
+            text = "退出", sub = "D·取消保持", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.HOLD_CANCEL) },
+            onUp = { onButtonUp(YokeBtn.HOLD_CANCEL) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         GuardButton(

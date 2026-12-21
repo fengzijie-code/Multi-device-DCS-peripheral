@@ -86,7 +86,10 @@ object YokeBtn {
     // 继续顺排、不插队：DCS 里各机型的绑定本来就是分开存的，JF-17 那 16 个位
     // 一个都不动。命令名按 DCS AH-64D Pilot 分类（手册 p.360/370/374/416、
     // DCS 官方 mini-update 与社区实测核对），绑定时搜括号里的实际名。
-    const val FTR = 16                 // 力配平/保持开关 Up：Force Trim / Set Trim（脉冲）
+    // v1.5.2（2026-12-21）：原 FTR（力配平释放 R/上）改为「取消保持」——
+    // 杆位配平由起降页的软配平（按住捕获/清除）负责，战斗页不重复放；
+    // 保持开关只留 AT/AL 两档和取消。DCS 里 BTN17 改绑力配平开关的 D/后。
+    const val HOLD_CANCEL = 16         // 保持开关 D/后：取消姿态/高度保持（脉冲）
     const val WAS_GUN = 17             // 武器选择 上：Weapon Action Switch - G/Up
     const val WAS_RKT = 18             // 武器选择 左：Weapon Action Switch - RKT/Left
     const val WAS_MSL = 19             // 武器选择 右：Weapon Action Switch - MSL/Right
