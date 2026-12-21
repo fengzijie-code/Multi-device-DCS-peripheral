@@ -1,7 +1,7 @@
 # 交接文档
 
 > 给接手这个项目的 AI。读完之后你应该能直接干活，不需要再问用户任何背景问题。
-> 最后更新：2026-11-13 凌晨
+> 最后更新：2026-12-21（v1.5.6：AH-64D 双座位 + 回中/配平复位 + LRF 两段 + FOV 2x2 + Long 位掩码；踩坑经验 13–21 条）
 
 ---
 
@@ -29,6 +29,7 @@
 | **iPad 操作 MFD** | ✅ 刚做完，待真机确认 | MFD 标签页：键上直接标出它此刻的功能，页面跟着按键自动跳 |
 | **机型选择（v1.4.4）** | ✅ 双端校准页 | JF-17 / AH-64D 预设：配平、油门/总距方向、手感；**不改 DCS 绑键**，见 `BINDING.md` |
 | **AH-64D HOTAS（v1.4.5/1.4.6）** | ✅ 双端战斗页 | 选阿帕奇后换组：力配平（含姿态/高度保持）+ WAS 三选 + 保险盖 + 两级扳机（BTN17–25） |
+| **AH-64D 双座位（v1.5.1–1.5.6）** | ✅ 战斗页炮手/驾驶员切换 | 炮手：WAS + 传感器 FCR/HMD/TADS + LRF/测距(BTN6) + 照射/第二段(BTN32 切换键) + TDC 菱形；驾驶员：退出/AT/AL + 瞄准；两座位各有 FOV 2x2（BTN29/30/33/34）；起降页「长按·配平复位」(BTN31)；两机型战斗页均有「长按·回中」 |
 
 **验证入口**：`curl http://127.0.0.1:8080/state` 能看到全部数据就说明主链路正常。
 
@@ -57,11 +58,11 @@
 |---|---|---|
 | `dcs/Export.lua` | DCS 侧全部逻辑 | **改了必须重启任务才生效** |
 | `tools/beacon.py` | HTTP 服务、UDP 收遥测、/cmd 转发 | 主入口，`/state` `/panel` `/cmd` `/input` |
-| `tools/vjoy_out.py` | 写 vJoy 轴和按钮 | `MAX_BTN = 30` |
+| `tools/vjoy_out.py` | 写 vJoy 轴和按钮 | `MAX_BTN = 40`（vJoy 设备已扩到 40 键） |
 | `tools/run-all.py` | 启动器（等设备、建隧道、拉服务） | 被 `start-usb.bat` 调用 |
 | `tools/panel.html` | iPad 页面：仪表三栏 + MFD 标签页 | 按 mtime 缓存，**改完刷新即生效** |
-| `android/.../YokeController.kt` | 手机端核心：倾斜→轴、按钮、配平 | `BUTTON_COUNT = 30` |
-| `android/.../ui/YokeScreen.kt` | 起降页 + 按钮编号常量 `YokeBtn` | |
+| `android/.../YokeController.kt` | 手机端核心：倾斜→轴、按钮、配平 | `BUTTON_COUNT = 34`，位掩码 **Long**（v1.5.5 起） |
+| `android/.../ui/YokeScreen.kt` | 起降页 + 按钮编号常量 `YokeBtn` | 已用到 BTN34（照射/FOV M/Z） |
 | `android/.../ui/CombatScreen.kt` | 战斗页 | |
 | `android/.../ui/Controls.kt` | `LockChip` / `GuardButton` / `TrimButton` | 防误触组件都在这 |
 | `tools/install-apk.py` `.bat` | 装 APK 到手机 | 双击 .bat |
@@ -96,6 +97,32 @@
 11. **vJoy 按钮数改了必须重启 DCS**。它只在启动时枚举设备，否则新按钮在绑定界面里根本不出现。
 
 12. **`clickabledata.lua` 里没有键名，`command_defs.lua` 里才有**。MFD 那 99 条定义在 clickabledata 里长得一模一样（只有 ID 不同），照它只能靠猜；翻到 `command_defs.lua` 的 `cmd_names`，`"Left MFCD D3"` 这种名字是明写的。**以后找任何座舱控件的语义，先去 cmd_names 搜**。
+
+13. **两机型的 UI 参数绝对不能共用**（2026-12-05 用户事故后立规）。`CombatScreen` 顶部按机型取值：`fireRowH = if (apache) 56.dp else 44.dp`、`rudderH = if (apache) 60.dp else 90.dp`，座位行高另有 `cpgRowH = 48.dp`。改任何视觉参数前先确认只影响目标机型；发现 `if (apache)` 之外的共用值必须拆。改完真机逐页截图验证两机型。
+
+14. **手感数据也按机型分开存**（2026-12-06 事故后立规）。Android `yk_JF17_*` / `yk_AH64D_*`、iPad `yoke.JF17.*` / `yoke.AH64D.*`，切换机型时先存旧再读新。**加任何新手感参数都要同时**：进机型预设、按机型读写、切换时存旧读新，别写成全局单值。
+
+15. **桥接改常量必须重启进程**。`beacon.py` 的 `MAX_BUTTONS`、`vjoy_out.py` 的 `MAX_BTN` 只在启动时读——改了文件但进程还跑旧代码，高位按钮会在掩码处被静默砍掉（BTN31 检测不到就是这么来的）。`taskkill` 掉旧进程后 `run-all.py` 会自动重拉新代码。
+
+16. **adb 僵死分两种，先分清是哪侧**。① PC 侧：`adb devices` 卡住/exit 1 无输出 → `taskkill /F /IM adb.exe` 重启 server。② **手机侧**（更隐蔽）：`adb shell` / `install` 全挂起，但 `devices` / `reverse` 秒回——adbd 在手机上卡死了，软件救不了，**拔插 USB**。根因（2026-12-21 实锤）：**reverse 隧道建了但 beacon 没跑**时，App 高频重连 127.0.0.1:8080，连接请求全走 USB 把 adbd 冲垮。正确顺序：**先起 beacon（run-all），再启动 App**。
+
+17. **App「发送失败自动上锁」会让战斗页全部按钮变灰**。桥接断了连续失败 3 次 → `armed=false`，所有 `GuardButton(enabled=st.armed)` 禁用。别当成 bug 排；恢复链路后要手动点解锁。判断按钮是禁用还是正常：像素采样背景色（禁用灰 ≈ RGB(139,148,158)，正常 ≈ (230,237,243)），17sp 亮字会让人眼误判。
+
+18. **Compose 左列加行会静默溢出屏幕**。`Column` 里塞固定高度行塞太多，Compose 不裁剪、直接画出屏幕外（2026-12-21 FOV 2x2 第一版底部一行被裁半）。要加行改用 `Modifier.weight(1f)` 让新块吃剩余高度；同一列里已有 `Spacer(weight)` 的先把它的 weight 挪给新块，否则对半分。
+
+19. **按钮位掩码必须用 Long**。Int 版 bit31（BTN32）置位后变负数，Python 端解出假高位按钮。v1.5.5 已全链路改 Long（`btnHeld`/`btnPulse`/`post`/`YokeState.buttons`）。再往 Long 加按钮时别忘了 Kotlin 陷阱：`x and bit != 0` 里字面量要写 `0L`，`Long != Int` 编不过。
+
+20. **Windows 工具链三个坑**：① PowerShell 里 `curl.exe` 的 JSON 转义会坏（"bad json"），改用 `Invoke-WebRequest -Body '...'`。② PowerShell `>` 重定向破坏二进制（截图 PNG 变废文件），正确做法：`adb shell screencap -p /sdcard/x.png` + `adb pull`。③ Git Bash 会转换 `adb shell` 里的 `/data/...` 路径，带设备路径的 adb 命令用 PowerShell 跑。
+
+21. **Android 编译**：`JAVA_HOME = D:\Android Studio\jbr`，PowerShell 跑 `.\gradlew.bat :app:assembleDebug --rerun-tasks`；APK 出在 `android/app/build/outputs/apk/debug/`。Git 协议被代理挡（502 CONNECT tunnel）时用 `gh api` 传 blob/建树/建提交/更新 ref，blob 必须读原始字节（`git cat-file blob`），文本模式会 CRLF→LF 制造假冲突。
+
+---
+
+### 机型/座位语义速记（详见 [KEY-MEANINGS.md](KEY-MEANINGS.md)）
+
+- **回中三层**：倾斜体感杆 → 战斗页「长按·回中」（captureNeutral）；箭头键盘飞行的 DCS 内部杆量 → 起降页「长按·配平复位」（BTN31）；摇摆零漂 → 校准页「校零」。箭头是双重的：绑 MAN TRK 是推光标，绑键盘飞行命令是飞杆（AH-64D 松手保持、JF-17 松手回中）。
+- **发射链**：LHG 武器扳机两段 = 开火；RHG LRF 两段 = 激光（一 段测距脉冲 / 二段持续照射，照射已做成 BTN32 切换键）；保险盖 BTN21 是扳机物理护盖。
+- **瞄具选择两座位两开关**：炮手 = RHG 频道选择，驾驶员 = 总距杆雷泉直选；同一组 BTN26/27/28 两座位各绑各的命令。
 
 ---
 
