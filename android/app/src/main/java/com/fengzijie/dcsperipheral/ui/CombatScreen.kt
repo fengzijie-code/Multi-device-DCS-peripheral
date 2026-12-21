@@ -90,6 +90,10 @@ fun CombatScreen(
     // 共用（机型/座位参数隔离，2026-12-05 教训）。
     var cpg by rememberSaveable { mutableStateOf(false) }
     val cpgRowH = 48.dp
+    // 激光照射状态（v1.5.5）：切换式「照射」键把 vJoy BTN32 保持按下。
+    // 切座位时重置 —— 两个座位的激光是同一条链路，换座位还挂着照射多半
+    // 不是本意；解锁被断链自动上锁打断时 vJoy 侧本来就不发按钮（b=0），安全。
+    var lasing by rememberSaveable(cpg) { mutableStateOf(false) }
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -260,14 +264,24 @@ fun CombatScreen(
                     if (cpg) {
                         // 炮手发射：保险盖 + 两级扳机（LHG 武器操作开关）
                         ApacheTriggerRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        // 跟踪瞄准锁定：锁定 = LRF 激光测距（BTN6，绑 RHG LRF 按钮），
+                        // 跟踪瞄准锁定：LRF（第一段）= 激光测距，点一下等于"锁定"
+                        // 目标；照射（第二段）= 切换式持续激光，地狱火末段导引；
                         // 四向菱形 = RHG 手动跟踪 (MAN TRK) 光标，按住持续移动。
                         // 驾驶员页不放：驾驶员靠头瞄看、不手动推光标
                         //（v1.5.2 用户指定删除）。
+                        // v1.5.5 改名：「锁定」→ 原名 LRF（DCS 命令里没有"锁定"
+                        // 字样，避免绑键时对不上）。
                         TdcCluster(
                             st = st,
-                            lockText = "锁定",
-                            lockSub = "LRF",
+                            lockText = "LRF",
+                            lockSub = "测距",
+                            laseText = "照射",
+                            laseSub = "第二段",
+                            laseOn = lasing,
+                            onLaseToggle = {
+                                lasing = !lasing
+                                if (lasing) onButtonDown(YokeBtn.LASE) else onButtonUp(YokeBtn.LASE)
+                            },
                             onButtonDown = onButtonDown,
                             onButtonUp = onButtonUp,
                             modifier = Modifier.fillMaxWidth().height(130.dp),
@@ -392,9 +406,13 @@ fun CombatScreen(
  *
  * v1.51 从 JF-17 分支抽出来的公共组件：
  *   - JF-17：锁定 = T5_Press（雷达锁定），四向 = TDC Slew，高 130dp；
- *   - AH-64D（v1.5.2）：右列的「武器跟踪瞄准锁定」组 —— 锁定 = LRF/目标捕获
- *     （BTN6，两边 DCS 里各绑各的），四向 = RHG 手动跟踪光标（TDC 四向编号）。
- * 四向按钮按住即持续移动光标（guardMs=0）。
+ *   - AH-64D（v1.5.2）：右列的「武器跟踪瞄准锁定」组 —— 左侧两个键（v1.5.5）：
+ *     · LRF（第一段）= 激光测距，点一下 = "锁定"目标（得到距离、TADS 转跟踪）；
+ *     · 照射（第二段）= 切换式持续照射，地狱火末段导引靠它（发射前和飞行
+ *       全程都要开着）——按住几十秒不现实，所以做成点一下开/再点一下关；
+ *     四向 = RHG 手动跟踪 (MAN TRK) 光标，按住持续移动。
+ * 四向按钮按住即持续移动光标（guardMs=0）。laseText == null 时不显示照射键
+ *（JF-17 没有激光照射，只有单键锁定）。
  */
 @Composable
 private fun TdcCluster(
@@ -404,22 +422,51 @@ private fun TdcCluster(
     onButtonDown: (Int) -> Unit,
     onButtonUp: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    laseText: String? = null,
+    laseSub: String? = null,
+    laseOn: Boolean = false,
+    onLaseToggle: () -> Unit = {},
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 锁定：贴着菱形左侧，瞬时触发。
-        GuardButton(
-            text = lockText,
-            sub = lockSub,
-            enabled = st.armed,
-            guardMs = 0,
-            onDown = { onButtonDown(YokeBtn.LOCK) },
-            onUp = { onButtonUp(YokeBtn.LOCK) },
-            modifier = Modifier.width(60.dp).fillMaxHeight(),
-        )
+        // 左列：锁定键；炮手页加一颗切换式「照射」键（LRF 第二段）叠在下面。
+        if (laseText == null) {
+            GuardButton(
+                text = lockText,
+                sub = lockSub,
+                enabled = st.armed,
+                guardMs = 0,
+                onDown = { onButtonDown(YokeBtn.LOCK) },
+                onUp = { onButtonUp(YokeBtn.LOCK) },
+                modifier = Modifier.width(60.dp).fillMaxHeight(),
+            )
+        } else {
+            Column(
+                modifier = Modifier.width(60.dp).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                GuardButton(
+                    text = lockText,
+                    sub = lockSub,
+                    enabled = st.armed,
+                    guardMs = 0,
+                    onDown = { onButtonDown(YokeBtn.LOCK) },
+                    onUp = { onButtonUp(YokeBtn.LOCK) },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+                ToggleButton(
+                    text = laseText,
+                    sub = laseSub,
+                    on = laseOn,
+                    enabled = st.armed,
+                    onToggle = onLaseToggle,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
+            }
+        }
         // 方框 + 菱形四向：上 / 左 右 / 下。
         Box(
             modifier = Modifier
@@ -544,7 +591,7 @@ private fun ApacheSensorRow(rowH: Dp, label: String, armed: Boolean, onButtonDow
     }
 }
 
-/** TADS 视场：FOV 宽(W)/窄(N)（脉冲）。中(M)/变焦(Z) 未占键位（vJoy 编号用满 30）。 */
+/** TADS 视场：宽 W/窄 N/中 M/变焦 Z（脉冲）。M/Z 为 v1.5.5 新增（BTN33/34）。 */
 @Composable
 private fun ApacheFovRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, onButtonUp: (Int) -> Unit) {
     Row(
@@ -558,9 +605,21 @@ private fun ApacheFovRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, 
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         GuardButton(
+            text = "FOV", sub = "中 M", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.FOV_M) },
+            onUp = { onButtonUp(YokeBtn.FOV_M) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
             text = "FOV", sub = "窄 N", enabled = armed, guardMs = 0,
             onDown = { onButtonDown(YokeBtn.FOV_NARROW) },
             onUp = { onButtonUp(YokeBtn.FOV_NARROW) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "FOV", sub = "变焦 Z", enabled = armed, guardMs = 0,
+            onDown = { onButtonDown(YokeBtn.FOV_ZOOM) },
+            onUp = { onButtonUp(YokeBtn.FOV_ZOOM) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
     }
