@@ -100,6 +100,18 @@ object YokeBtn {
     // （D/后 取消保持暂时不做：一次键位预算换一个用得少的动作，不划算）。
     const val ATTITUDE_HOLD = 23       // 姿态保持 AT/左：Force Trim/Hold - Attitude Hold（脉冲切换）
     const val ALTITUDE_HOLD = 24       // 高度保持 AL/右：Force Trim/Hold - Altitude Hold（脉冲切换）
+
+    // ---- AH-64D 炮手（CPG/TEDAC，v1.5.1 新增，2026-12-21）----
+    // 依据 2026-12-21 用户提供的 DCS 控制配置截图（AH64D控制/，已逐条核对命令存在），
+    // 命令在 DCS「AH-64D 副驾驶炮手」分类里搜括号里的名。
+    // 一个 vJoy 按钮只能绑一条命令（用户确认），所以每个键独占一个编号；
+    // 光标四向复用 TDC_*（DCS 里按炮手配置绑到 RHG 手动跟踪开关），
+    // LRF 复用 LOCK（BTN6），WAS/扳机复用 17..22 —— 编号不新增、只加 25..29。
+    const val SENSOR_FCR = 25          // 炮手：RHG 频道选择开关 - FCR（脉冲）
+    const val SENSOR_HMD = 26          // 炮手：RHG 频道选择开关 - HMD（脉冲）
+    const val SENSOR_TADS = 27         // 炮手：RHG 频道选择开关 - TADS（脉冲）
+    const val FOV_WIDE = 28            // 炮手：LHG TADS FOV 开关 - W(宽)（脉冲）
+    const val FOV_NARROW = 29          // 炮手：LHG TADS FOV 开关 - N(窄)（脉冲）
 }
 
 /**
