@@ -567,6 +567,63 @@ fun TrimButton(
 }
 
 /**
+ * 切换式按钮（点一下开、再点一下关）。
+ *
+ * 为什么不用 GuardButton 的按住语义：LRF 照射（第二段）要按住几十秒直到
+ * 导弹命中，手指一直压着屏幕不现实。切换式点一下 = App 把 vJoy 按钮保持
+ * 在按下状态（发 onDown），再点一下才发 onUp —— 用户手指可以解放出来
+ * 微调光标跟住目标。
+ *
+ * 开着时整体染成青色：照射期间激光是活的，必须一眼能看出来。
+ */
+@Composable
+fun ToggleButton(
+    text: String,
+    sub: String?,
+    on: Boolean,
+    enabled: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (on) Ink.Teal.copy(alpha = 0.18f) else Ink.Surface)
+            .border(
+                1.dp,
+                if (on) Ink.Teal.copy(alpha = 0.7f) else Ink.Line,
+                RoundedCornerShape(10.dp),
+            )
+            .clickable(enabled = enabled) { onToggle() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = text,
+                color = when {
+                    on -> Ink.Teal
+                    enabled -> Ink.Fg
+                    else -> Ink.Dim
+                },
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
+            if (sub != null) {
+                Text(
+                    text = sub,
+                    color = if (on) Ink.Teal else Ink.Dim,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
+}
+
+/**
  * 长按才生效的按钮（校零 / 调参）。**防误触专用。**
  *
  * 为什么需要它：这两个按钮紧贴在视角 pad 下面，手指在 pad 上滑动很容易划出

@@ -119,11 +119,18 @@ object YokeBtn {
     // ---- 通用（v1.5.4 新增，2026-12-21）----
     // 30 号起超出原 30 键预算。vJoy 设备已由用户在 Configure vJoy 里扩到
     // 40 键；tools/beacon.py 与 tools/vjoy_out.py 的位掩码上限同步放宽到 40。
-    // 注意 Kotlin 侧按钮位是 Int，BTN32（bit31 符号位）起必须先把
-    // YokeController 的 btnHeld/btnPulse 改 Long，见 BUTTON_COUNT 注释。
+    // v1.5.5：App 侧按钮位掩码已从 Int 改 Long（YokeController），BTN32 起不再受限。
     const val TRIM_RESET = 30          // BTN31：DCS「配平 - 复位」（脉冲）——
                                        // 关陀螺仪用箭头（键盘飞行命令）飞时，
                                        // 被 ramp 出去的杆量靠它一键回中
+
+    // ---- AH-64D 炮手（v1.5.5 新增，2026-12-21）----
+    // 依据 DCS 官方手册：LRFD 触发器第一段 = 测距（3 个脉冲），第二段 =
+    // 持续照射（地狱火末段导引 + 启动 TSE 提前量）。两条命令各占一键。
+    const val LASE = 31                // BTN32：RHG LRF 按钮 - 第二段（切换保持：
+                                       // 点一下开始照射，再点一下停止）
+    const val FOV_M = 32               // BTN33：LHG TADS FOV 开关 - M (中)（脉冲）
+    const val FOV_ZOOM = 33            // BTN34：LHG TADS FOV 开关 - Z (变焦)（脉冲）
 }
 
 /**

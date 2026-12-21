@@ -156,7 +156,7 @@ data class YokeState(
     /** 0..1；`throttleTaken` 为 false 时这个值不发给飞机 */
     val throttle: Float = 0f,
     val throttleTaken: Boolean = false,
-    val buttons: Int = 0,
+    val buttons: Long = 0L,
     val sent: Long = 0L,
     val hz: Float = 0f,
     val rttMs: Long = 0L,
@@ -251,9 +251,12 @@ class YokeController(
     @Volatile private var rudderTouch: Float? = null
 
     // ---- 按钮 ----
+    // 位掩码用 Long（v1.5.5，2026-12-21）：vJoy 设备扩到 40 键后，BTN32 = bit31
+    // 正好撞上 Int 的符号位 —— 置位后整个掩码变负数，发给 Python 会带出一串
+    // 假的高位按钮。改 Long 后加键不再受 31 号限制（Python 侧本来就是任意精度）。
     private val btnLock = Any()
-    private var btnHeld = 0
-    private var btnPulse = 0
+    private var btnHeld = 0L
+    private var btnPulse = 0L
     private val btnDeadline = LongArray(BUTTON_COUNT)
 
     fun start() {
@@ -268,7 +271,7 @@ class YokeController(
         armed = false
         rudderTouch = null
         synchronized(btnLock) { btnHeld = 0; btnPulse = 0 }
-        runCatching { post(0f, 0f, 0f, null, 0) }
+        runCatching { post(0f, 0f, 0f, null, 0L) }
         saveThrottle(force = true)
         job?.cancel()
         job = null
@@ -376,24 +379,24 @@ class YokeController(
     fun pressButton(index: Int) {
         if (index !in 0 until BUTTON_COUNT) return
         synchronized(btnLock) {
-            btnHeld = btnHeld or (1 shl index)
-            btnPulse = btnPulse or (1 shl index)
+            btnHeld = btnHeld or (1L shl index)
+            btnPulse = btnPulse or (1L shl index)
             btnDeadline[index] = SystemClock.elapsedRealtime() + MIN_PULSE_MS
         }
     }
 
     fun releaseButton(index: Int) {
         if (index !in 0 until BUTTON_COUNT) return
-        synchronized(btnLock) { btnHeld = btnHeld and (1 shl index).inv() }
+        synchronized(btnLock) { btnHeld = btnHeld and (1L shl index).inv() }
     }
 
-    private fun effectiveButtons(now: Long): Int {
+    private fun effectiveButtons(now: Long): Long {
         synchronized(btnLock) {
             var v = btnHeld
             var i = 0
             while (i < BUTTON_COUNT) {
-                val bit = 1 shl i
-                if (btnPulse and bit != 0) {
+                val bit = 1L shl i
+                if (btnPulse and bit != 0L) {
                     if (now < btnDeadline[i]) v = v or bit
                     else btnPulse = btnPulse and bit.inv()
                 }
@@ -532,7 +535,7 @@ class YokeController(
             val sendX = if (armed) x else 0f
             val sendY = if (armed) y else 0f
             val sendR = if (armed) r else 0f
-            val sendB = if (armed) btnNow else 0
+            val sendB = if (armed) btnNow else 0L
             val sendT = if (armed && throttleTaken) thrNow else null
 
             // --- 发 ---
@@ -631,7 +634,7 @@ class YokeController(
     /** 见 HttpChannel 的注释：走裸 socket 是为了能设 TCP_NODELAY。 */
     private fun post(
         x: Float, y: Float, r: Float,
-        t: Float?, b: Int,
+        t: Float?, b: Long,
     ): Int {
         val sb = StringBuilder(96)
         sb.append("{\"x\":").append(f(x))
@@ -649,11 +652,9 @@ class YokeController(
 
     private companion object {
         const val TAG = "DcsPeripheral"
-        // 31（2026-12-21）：vJoy 设备已扩到 40 键，新增 BTN31（配平复位）。
-        // 只敢到 31 不能更多：按钮位掩码用的是 Kotlin Int（32 位），
-        // BTN32 = bit31 = 符号位，置位后整个掩码变负数，发给 Python 会
-        // 带出一串假的高位按钮。要加 BTN32 得先把 btnHeld/btnPulse 改 Long。
-        const val BUTTON_COUNT = 31
+        // 34（2026-12-21）：vJoy 设备已扩到 40 键，位掩码已改 Long（BTN32 不再
+        // 撞 Int 符号位）。新增：BTN31 配平复位 / BTN32 LRF 照射 / BTN33-34 FOV 中·变焦。
+        const val BUTTON_COUNT = 34
         const val MIN_PULSE_MS = 120L
 
         /**
