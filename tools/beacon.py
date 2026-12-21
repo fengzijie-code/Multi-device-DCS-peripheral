@@ -615,7 +615,9 @@ class InputHub:
     INPUT_FRESH_S = 1.5
     SPRING = ("x", "y", "r")     # 松手回零的轴（视角移除后只剩这三根）
     HOLD = ("t",)                            # 松手保持的轴
-    MAX_BUTTONS = 30
+    # 2026-12-21：用户在 Configure vJoy 里把 Device 1 按钮数调到 40，
+    # 掩码跟着放宽 —— 否则 BTN31 起的按钮位在这里就被静默砍掉。
+    MAX_BUTTONS = 40
     GAP_WINDOW = 100             # 到达间隔的滑动窗口（帧）
 
     def __init__(self):

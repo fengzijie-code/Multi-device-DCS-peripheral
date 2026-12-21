@@ -649,7 +649,11 @@ class YokeController(
 
     private companion object {
         const val TAG = "DcsPeripheral"
-        const val BUTTON_COUNT = 30
+        // 31（2026-12-21）：vJoy 设备已扩到 40 键，新增 BTN31（配平复位）。
+        // 只敢到 31 不能更多：按钮位掩码用的是 Kotlin Int（32 位），
+        // BTN32 = bit31 = 符号位，置位后整个掩码变负数，发给 Python 会
+        // 带出一串假的高位按钮。要加 BTN32 得先把 btnHeld/btnPulse 改 Long。
+        const val BUTTON_COUNT = 31
         const val MIN_PULSE_MS = 120L
 
         /**

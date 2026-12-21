@@ -115,6 +115,15 @@ object YokeBtn {
     const val SENSOR_TADS = 27         // 炮手：RHG 频道选择开关 - TADS（脉冲）
     const val FOV_WIDE = 28            // 炮手：LHG TADS FOV 开关 - W(宽)（脉冲）
     const val FOV_NARROW = 29          // 炮手：LHG TADS FOV 开关 - N(窄)（脉冲）
+
+    // ---- 通用（v1.5.4 新增，2026-12-21）----
+    // 30 号起超出原 30 键预算。vJoy 设备已由用户在 Configure vJoy 里扩到
+    // 40 键；tools/beacon.py 与 tools/vjoy_out.py 的位掩码上限同步放宽到 40。
+    // 注意 Kotlin 侧按钮位是 Int，BTN32（bit31 符号位）起必须先把
+    // YokeController 的 btnHeld/btnPulse 改 Long，见 BUTTON_COUNT 注释。
+    const val TRIM_RESET = 30          // BTN31：DCS「配平 - 复位」（脉冲）——
+                                       // 关陀螺仪用箭头（键盘飞行命令）飞时，
+                                       // 被 ramp 出去的杆量靠它一键回中
 }
 
 /**
@@ -305,12 +314,31 @@ fun YokeScreen(
                     onRun = onCalibrate,
                     modifier = Modifier.weight(1f),
                 )
-                LockChip(
-                    text = "长按·调参",
-                    on = false,
-                    onRun = onSettings,
-                    modifier = Modifier.weight(1f),
-                )
+                if (set.aircraft == Aircraft.AH64D) {
+                    // 配平复位（v1.5.4，用户指定替代「调参」——从没用过）：
+                    // 长按发 BTN31 脉冲 → DCS「配平 - 复位」（控制列表里
+                    // LCtrl+T，类别"配平，飞行操纵"），把 DCS 内部杆量与
+                    // 物理摇杆重新同步。关陀螺仪用箭头（键盘飞行命令）飞时，
+                    // 被 ramp 出去的杆量在 DCS 侧，App 的校零管不到，
+                    // 只有这条命令能让它一键回中。
+                    // 调参入口不丢：顶栏「校准」页仍在。
+                    LockChip(
+                        text = "长按·配平复位",
+                        on = false,
+                        onRun = {
+                            onButtonDown(YokeBtn.TRIM_RESET)
+                            onButtonUp(YokeBtn.TRIM_RESET)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    LockChip(
+                        text = "长按·调参",
+                        on = false,
+                        onRun = onSettings,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
             Spacer(Modifier.weight(1f))
