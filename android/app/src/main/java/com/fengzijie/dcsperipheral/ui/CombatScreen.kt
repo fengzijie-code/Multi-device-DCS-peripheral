@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fengzijie.dcsperipheral.input.Aircraft
 import com.fengzijie.dcsperipheral.input.YokeState
 
 /**
@@ -62,7 +63,7 @@ import com.fengzijie.dcsperipheral.input.YokeState
 fun CombatScreen(
     st: YokeState,
     rangeDeg: Float,
-    apache: Boolean = false,
+    aircraft: String = Aircraft.JF17,
     onThrottle: (Float) -> Unit,
     onRudder: (Float) -> Unit,
     onRudderRelease: () -> Unit,
@@ -76,13 +77,30 @@ fun CombatScreen(
     onRecenter: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    // ---- 两机型尺寸必须独立！(2026-12-05 事故教训) ----
+    val apache = aircraft == Aircraft.AH64D
+    val f16 = aircraft == Aircraft.F16C
+    val f18 = aircraft == Aircraft.FA18C
+
+    // ---- 每机型尺寸必须独立！(2026-12-05 事故教训) ----
     // 之前用同一个硬编码值，调阿帕奇把 JF-17 一起改了，用户明确骂过。
-    // 现在按机型各自取值，改一边绝不影响另一边。
-    //   JF-17  : 发射行 44dp / 脚舵 90dp（用户 v1.4.7 认可）
-    //   AH-64D : 发射行 56dp / 脚舵 60dp（用户 v1.4.8 认可）
-    val fireRowH = if (apache) 56.dp else 44.dp
-    val rudderH = if (apache) 60.dp else 90.dp
+    // 四机各自取值，改一边绝不影响另一边。
+    //   JF-17  : 发射行 44dp / 脚舵 90dp（用户 v1.4.7 认可，原样不动）
+    //   AH-64D : 发射行 56dp / 脚舵 60dp（用户 v1.4.8 认可，原样不动）
+    //   F-16C  : 发射行 42dp / 脚舵 60dp（多一行 CMS 四向，行高独立）
+    //   F/A-18C: 发射行 42dp / 脚舵 60dp（多一行武器四选，行高独立）
+    val fireRowH = when (aircraft) {
+        Aircraft.AH64D -> 56.dp
+        Aircraft.F16C -> 42.dp
+        Aircraft.FA18C -> 42.dp
+        else -> 44.dp
+    }
+    val rudderH = when (aircraft) {
+        Aircraft.AH64D -> 60.dp
+        Aircraft.F16C -> 60.dp
+        Aircraft.FA18C -> 60.dp
+        else -> 90.dp
+    }
+    val selectRowH = 36.dp
 
     // ---- 座位切换（v1.5.1）：只在 AH-64D 出现 ----
     // DCS 里 AH-64D 驾驶员和副驾驶炮手是两套独立键位配置，同一编号在两个
@@ -214,6 +232,99 @@ fun CombatScreen(
                     )
                     StatusLine(st = st, modifier = Modifier.align(Alignment.CenterHorizontally))
                 }
+            } else if (f16) {
+                // ---- F-16C 中间：解锁 + 侧杆上真正管用的三个 HOTAS 开关 ----
+                // 依据 Chuck's Guide Part 9 HOTAS（p.158/160）与 DCS 控制导出：
+                //   NWS A/R DISC MSL STEP：地面前轮转向 / 空中武器站步进（BTN4）；
+                //   格斗/导弹超控开关 - 格斗：HUD 同时给出机炮与空空导弹符号（BTN39）；
+                //   闸式开关（桨形开关）：按下解除自动驾驶（BTN40）。
+                // 注意 F-16 的「解锁开关」是 AIM-9 导引头解锁，不是本 App 的解锁，
+                // 不放在这里以免混淆（见 BINDING.md）。
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        ArmButton(
+                            armed = st.armed,
+                            ready = st.ready,
+                            onClick = onToggleArm,
+                            modifier = Modifier.width(220.dp),
+                            height = 42.dp,
+                        )
+                        GuardButton(
+                            text = "MSL 步进", sub = "NWS·A/R DISC", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.WEAPON_SWITCH) },
+                            onUp = { onButtonUp(YokeBtn.WEAPON_SWITCH) },
+                            modifier = Modifier.width(270.dp).height(46.dp),
+                        )
+                        GuardButton(
+                            text = "格斗", sub = "DOGFIGHT", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.F16_DOGFIGHT) },
+                            onUp = { onButtonUp(YokeBtn.F16_DOGFIGHT) },
+                            modifier = Modifier.width(270.dp).height(46.dp),
+                        )
+                        GuardButton(
+                            text = "桨形开关", sub = "自动驾驶解除", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.F16_PADDLE) },
+                            onUp = { onButtonUp(YokeBtn.F16_PADDLE) },
+                            modifier = Modifier.width(270.dp).height(40.dp),
+                        )
+                        LockChip(
+                            text = "长按·回中", on = false, onRun = onRecenter,
+                            modifier = Modifier.width(270.dp),
+                        )
+                    }
+                    StatusLine(st = st, modifier = Modifier.align(Alignment.BottomCenter))
+                }
+            } else if (f18) {
+                // ---- F/A-18C 中间：解锁 + 三个原有侧杆开关 + 回中 ----
+                //  上锁/解锁（Cage/Uncage）：AIM-9 导引头解锁/锁定（BTN39）；
+                //  解除锁定/NWS：取消目标指定、地面前轮转向（BTN40）；
+                //  自动驾驶/前轮转向断开（桨形开关，BTN4）。
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        ArmButton(
+                            armed = st.armed,
+                            ready = st.ready,
+                            onClick = onToggleArm,
+                            modifier = Modifier.width(220.dp),
+                            height = 42.dp,
+                        )
+                        GuardButton(
+                            text = "上锁/解锁", sub = "CAGE/UNCAGE", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.F18_UNCAGE) },
+                            onUp = { onButtonUp(YokeBtn.F18_UNCAGE) },
+                            modifier = Modifier.width(270.dp).height(46.dp),
+                        )
+                        GuardButton(
+                            text = "解除锁定", sub = "UNDESIGNATE·NWS", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.F18_UNDESIGNATE) },
+                            onUp = { onButtonUp(YokeBtn.F18_UNDESIGNATE) },
+                            modifier = Modifier.width(270.dp).height(46.dp),
+                        )
+                        GuardButton(
+                            text = "桨形开关", sub = "自动驾驶断开", enabled = st.armed, guardMs = 0,
+                            onDown = { onButtonDown(YokeBtn.WEAPON_SWITCH) },
+                            onUp = { onButtonUp(YokeBtn.WEAPON_SWITCH) },
+                            modifier = Modifier.width(270.dp).height(40.dp),
+                        )
+                        LockChip(
+                            text = "长按·回中", on = false, onRun = onRecenter,
+                            modifier = Modifier.width(270.dp),
+                        )
+                    }
+                    StatusLine(st = st, modifier = Modifier.align(Alignment.BottomCenter))
+                }
             } else {
                 // ---- JF-17 中间：解锁 + 武器切换 + 状态条（原样保留）----
                 Box(
@@ -299,6 +410,46 @@ fun CombatScreen(
                         ApacheCmRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheTriggerRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                     }
+                } else if (f16) {
+                    // ---- F-16C 右列：发射四键 + CMS 对抗管理四向 + TMS/雷达光标簇 ----
+                    // F-16 与 JF-17 的关键区别：
+                    //  ① 箔条/热诱只有一条「箔条/红外干扰释放按钮」(Slap Switch，BTN11/BTN16
+                    //     同绑)，投什么由 CMS 管理开关的程序档位决定 —— 所以多放一排 CMS 四向；
+                    //  ② 机炮是「照相枪/机炮扳机 - 第二级」(BTN12)，投放是「武器投放按钮」(BTN7)，
+                    //     两条独立命令；
+                    //  ③ 锁定用 TMS 上(目标管理开关 - 上，BTN6)，光标四向用「雷达光标开关」
+                    //     (BTN8/9/10/5) —— 与 JF-17 的 T5/TDC 不同名，位号一致。
+                    F16CmsFireRows(st = st, rowH = fireRowH, selectRowH = selectRowH,
+                        onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                    TdcCluster(
+                        st = st,
+                        lockText = "锁定",
+                        lockSub = "TMS↑",
+                        tdcSize = 34.dp,
+                        onButtonDown = onButtonDown,
+                        onButtonUp = onButtonUp,
+                        modifier = Modifier.fillMaxWidth().height(122.dp),
+                    )
+                } else if (f18) {
+                    // ---- F/A-18C 右列：发射四键 + 武器四选 + TDC 簇 ----
+                    // F/A-18C 与 JF-17 的关键区别：
+                    //  ① 箔条/热诱是**两条独立命令**（布撒按钮 - 前箔条 / - 后红外干扰弹），
+                    //     BTN11 与 BTN16 各绑各的，不像 JF-17/F-16 共用一条投放命令；
+                    //  ② 没有 S8 单向循环，武器靠四颗直选键（AIM-120 / AIM-7 / 响尾蛇 / 机炮，
+                    //     BTN35-38）直接选；
+                    //  ③ 机炮是「机炮扳机 - 第二级」(BTN12)，投放是「武器释放按钮」(BTN7)；
+                    //  ④ 锁定用 TDC 按下(BTN6)，光标用「油门杆目标指定控制器」四向(BTN8/9/10/5)。
+                    F18FireRows(st = st, rowH = fireRowH, selectRowH = selectRowH,
+                        onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                    TdcCluster(
+                        st = st,
+                        lockText = "锁定",
+                        lockSub = "TDC按下",
+                        tdcSize = 34.dp,
+                        onButtonDown = onButtonDown,
+                        onButtonUp = onButtonUp,
+                        modifier = Modifier.fillMaxWidth().height(122.dp),
+                    )
                 } else {
                 // 发射四键分两行：上行 箔条 | 热诱（琥珀，对抗措施），下行 机炮 | 武器（红）。
                 // 2026-12-05 按用户要求把箔条和热诱区分开 —— 原来单个「干扰弹」键
@@ -433,6 +584,8 @@ private fun TdcCluster(
     laseSub: String? = null,
     laseOn: Boolean = false,
     onLaseToggle: () -> Unit = {},
+    /** 四向箭头边长：JF-17 / AH-64D 沿用原 40dp；F-16C / F/A-18C 多一排按钮，独立取 34dp。 */
+    tdcSize: Dp = 40.dp,
 ) {
     Row(
         modifier = modifier,
@@ -495,7 +648,7 @@ private fun TdcCluster(
                         onDown = { onButtonDown(YokeBtn.TDC_UP) },
                         onUp = { onButtonUp(YokeBtn.TDC_UP) },
                         textSp = 18f,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(tdcSize),
                     )
                 }
                 Row(
@@ -507,14 +660,14 @@ private fun TdcCluster(
                         onDown = { onButtonDown(YokeBtn.TDC_LEFT) },
                         onUp = { onButtonUp(YokeBtn.TDC_LEFT) },
                         textSp = 18f,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(tdcSize),
                     )
                     GuardButton(
                         text = "→", sub = null, enabled = st.armed, guardMs = 0,
                         onDown = { onButtonDown(YokeBtn.TDC_RIGHT) },
                         onUp = { onButtonUp(YokeBtn.TDC_RIGHT) },
                         textSp = 18f,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(tdcSize),
                     )
                 }
                 Row(
@@ -526,7 +679,7 @@ private fun TdcCluster(
                         onDown = { onButtonDown(YokeBtn.TDC_DOWN) },
                         onUp = { onButtonUp(YokeBtn.TDC_DOWN) },
                         textSp = 18f,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(tdcSize),
                     )
                 }
             }
@@ -717,6 +870,120 @@ private fun ApacheCmRow(rowH: Dp, armed: Boolean, onButtonDown: (Int) -> Unit, o
             onUp = { onButtonUp(YokeBtn.FLARE) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
+    }
+}
+
+// ============================ F-16C / F/A-18C 按钮行组件 ============================
+
+/** 发射四键（两机共用版式，位号一致，DCS 命令名不同）：箔条/热诱 + 机炮/武器投放。 */
+@Composable
+private fun FixedWingFireRows(
+    st: YokeState,
+    rowH: Dp,
+    onButtonDown: (Int) -> Unit,
+    onButtonUp: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "箔条", sub = "投放", enabled = st.armed, guardMs = 0,
+            textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.COUNTERMEASURE) },
+            onUp = { onButtonUp(YokeBtn.COUNTERMEASURE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "热诱", sub = "投放", enabled = st.armed, guardMs = 0,
+            textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.FLARE) },
+            onUp = { onButtonUp(YokeBtn.FLARE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(rowH),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        GuardButton(
+            text = "机炮", sub = "扳机", enabled = st.armed, guardMs = 0,
+            danger = true, textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.GUN_FIRE) },
+            onUp = { onButtonUp(YokeBtn.GUN_FIRE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        GuardButton(
+            text = "武器", sub = "投放", enabled = st.armed, guardMs = 0,
+            danger = true, textSp = 17f, subSp = 12f,
+            onDown = { onButtonDown(YokeBtn.FIRE) },
+            onUp = { onButtonUp(YokeBtn.FIRE) },
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+/** F-16C 右列：发射四键 + CMS 对抗管理四向（决定 Slap Switch 投箔条还是热诱）。 */
+@Composable
+private fun F16CmsFireRows(
+    st: YokeState,
+    rowH: Dp,
+    selectRowH: Dp,
+    onButtonDown: (Int) -> Unit,
+    onButtonUp: (Int) -> Unit,
+) {
+    FixedWingFireRows(st, rowH, onButtonDown, onButtonUp)
+    val cms = listOf(
+        "CMS 前" to YokeBtn.F16_CMS_FWD,
+        "CMS 后" to YokeBtn.F16_CMS_AFT,
+        "CMS 左" to YokeBtn.F16_CMS_LEFT,
+        "CMS 右" to YokeBtn.F16_CMS_RIGHT,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().height(selectRowH),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        cms.forEach { (text, btn) ->
+            GuardButton(
+                text = text, sub = null, enabled = st.armed, guardMs = 0,
+                textSp = 11f,
+                onDown = { onButtonDown(btn) },
+                onUp = { onButtonUp(btn) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
+    }
+}
+
+/** F/A-18C 右列：发射四键 + 武器四选（AIM-120 / AIM-7 / 响尾蛇 / 机炮）。 */
+@Composable
+private fun F18FireRows(
+    st: YokeState,
+    rowH: Dp,
+    selectRowH: Dp,
+    onButtonDown: (Int) -> Unit,
+    onButtonUp: (Int) -> Unit,
+) {
+    FixedWingFireRows(st, rowH, onButtonDown, onButtonUp)
+    val weapons = listOf(
+        "AIM-120" to YokeBtn.F18_SEL_AIM120,
+        "AIM-7" to YokeBtn.F18_SEL_AIM7,
+        "响尾蛇" to YokeBtn.F18_SEL_AIM9,
+        "机炮" to YokeBtn.F18_SEL_GUN,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth().height(selectRowH),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        weapons.forEach { (text, btn) ->
+            GuardButton(
+                text = text, sub = null, enabled = st.armed, guardMs = 0,
+                textSp = 11f,
+                onDown = { onButtonDown(btn) },
+                onUp = { onButtonUp(btn) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
     }
 }
 

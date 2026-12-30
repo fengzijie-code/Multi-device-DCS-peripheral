@@ -1,7 +1,7 @@
 # 交接文档
 
 > 给接手这个项目的 AI。读完之后你应该能直接干活，不需要再问用户任何背景问题。
-> 最后更新：2026-12-21（v1.5.6：AH-64D 双座位 + 回中/配平复位 + LRF 两段 + FOV 2x2 + Long 位掩码；踩坑经验 13–21 条）
+> 最后更新：2026-12-31（v1.6.0：F-16C / F/A-18C 双端操作界面 + 40 键位；踩坑经验 13–23 条）
 
 ---
 
@@ -30,6 +30,7 @@
 | **机型选择（v1.4.4）** | ✅ 双端校准页 | JF-17 / AH-64D 预设：配平、油门/总距方向、手感；**不改 DCS 绑键**，见 `BINDING.md` |
 | **AH-64D HOTAS（v1.4.5/1.4.6）** | ✅ 双端战斗页 | 选阿帕奇后换组：力配平（含姿态/高度保持）+ WAS 三选 + 保险盖 + 两级扳机（BTN17–25） |
 | **AH-64D 双座位（v1.5.1–1.5.6）** | ✅ 战斗页炮手/驾驶员切换 | 炮手：WAS + 传感器 FCR/HMD/TADS + LRF/测距(BTN6) + 照射/第二段(BTN32 切换键) + TDC 菱形；驾驶员：退出/AT/AL + 瞄准；两座位各有 FOV 2x2（BTN29/30/33/34）；起降页「长按·配平复位」(BTN31)；两机型战斗页均有「长按·回中」 |
+| **F-16C / F/A-18C（v1.6.0）** | ✅ 双端操作界面 | 校准页四机型选择、手感各自独立存；F-16C 起降页无襟翼（换 NWS/步进 + 桨形开关），战斗页 CMS 四向 + TMS/雷达光标；F/A-18C 武器四选（AIM-120/7/9/机炮）+ 独立箔条/热诱 + Cage/Uncage + Undesignate/NWS；新增 BTN35–40（bit34–39），见 `BINDING.md` §10 |
 
 **验证入口**：`curl http://127.0.0.1:8080/state` 能看到全部数据就说明主链路正常。
 
@@ -114,7 +115,11 @@
 
 20. **Windows 工具链三个坑**：① PowerShell 里 `curl.exe` 的 JSON 转义会坏（"bad json"），改用 `Invoke-WebRequest -Body '...'`。② PowerShell `>` 重定向破坏二进制（截图 PNG 变废文件），正确做法：`adb shell screencap -p /sdcard/x.png` + `adb pull`。③ Git Bash 会转换 `adb shell` 里的 `/data/...` 路径，带设备路径的 adb 命令用 PowerShell 跑。
 
-21. **Android 编译**：`JAVA_HOME = D:\Android Studio\jbr`，PowerShell 跑 `.\gradlew.bat :app:assembleDebug --rerun-tasks`；APK 出在 `android/app/build/outputs/apk/debug/`。Git 协议被代理挡（502 CONNECT tunnel）时用 `gh api` 传 blob/建树/建提交/更新 ref，blob 必须读原始字节（`git cat-file blob`），文本模式会 CRLF→LF 制造假冲突。
+21. **Android 编译**：`JAVA_HOME = D:\Android Studio\jbr`，PowerShell 跑 `.\gradlew.bat :app:assembleDebug --rerun-tasks`；APK 出在 `android/app/build/outputs/apk/debug/`。`--offline` 可能缺 AGP 插件缓存，去掉 `--offline` 即可。Git 协议被代理挡（502 CONNECT tunnel）时用 `gh api` 传 blob/建树/建提交/更新 ref，blob 必须读原始字节（`git cat-file blob`），文本模式会 CRLF→LF 制造假冲突。
+
+22. **iPad 网页端按钮位掩码不能用 `(1 << bit)`**（2026-12-31 修）：JS 位运算是 32 位有符号整数，BTN32（bit31）起会变负、BTN35–40 直接被截断。已改 `Math.pow(2, bit)` 重算位掩码（`recomputeBits()`），JSON 双精度可安全表示到 bit53。`tools/check-yoke.py` 需要 https 才能全绿（`window.isSecureContext` 在 http 127.0.0.1 也是 true，跑 http 会有一条假失败）。
+
+23. **伸机型必须逐条核对命令是否真实存在**（2026-12-31 立规）：F-16C 没有手动襟翼命令、没有 S8 单向循环，F/A-18C 的箔条与热诱是两条独立命令而 JF-17/F-16 只有一条。每加一个机型，先读 `飞行控制HTML/<机型>/`（已绑定行 + 全命令表）和随仓库的 Chuck's Guide HOTAS 章节，再决定起降/战斗页放哪些键；按钮位号顺排不重排，DCS 按机型各绑各的。
 
 ---
 

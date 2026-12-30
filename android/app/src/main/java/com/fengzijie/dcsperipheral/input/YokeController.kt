@@ -67,27 +67,38 @@ data class YokeSettings(
 )
 
 /**
- * 机型预设（2026-12-05 用户要飞 AH-64D 后加）。
+ * 机型预设（2026-12-05 AH-64D 后加；2026-12-31 补 F-16C / F/A-18C）。
  *
  * 重要：**这里不改 DCS 绑键**。vJoy 的轴/按钮编号和机型无关，DCS 里每个机型的
  * 绑定本来就是分开存的；机型选择只把这台设备调成「能飞这架飞机的起点」：
- *  - JF-17（固定翼）：配平关、油门轴反转（DCS 里方向相反）；
+ *  - JF-17 / F-16C / F/A-18C（固定翼）：配平关、油门轴反转（DCS 里 Z 轴推力方向相反）；
  *  - AH-64D（直升机）：配平开（力配平 = 保持当前杆位，松手不回中）、
  *    总距不反转（触条顶端 = 满总距）。
  * 两端方向默认值各自沿用实飞调出来的那一组（Android 俯仰反、iPad 俯仰不反），
  * 不做统一 —— 统一会翻掉一端已经飞顺手的轴。方向不对就在校准页用现有开关翻。
+ *
+ * 固定翼三机手感起点相同，但**存储键按机型分开**（yk_F16C_* / yk_FA18C_*），
+ * 手调的参数不会互相污染（2026-12-06 事故教训）。
  */
 object Aircraft {
     const val JF17 = "JF17"
+    const val F16C = "F16C"
+    const val FA18C = "FA18C"
     const val AH64D = "AH64D"
+
+    val ALL = listOf(JF17, F16C, FA18C, AH64D)
 
     fun label(id: String): String = when (id) {
         AH64D -> "AH-64D 阿帕奇"
+        F16C -> "F-16C 蝰蛇"
+        FA18C -> "F/A-18C 大黄蜂"
         else -> "JF-17 枭龙"
     }
 
     fun hint(id: String): String = when (id) {
         AH64D -> "直升机：配平已开（松手保持杆位）。DCS 里把 Z 轴绑到 Collective、X/Y 绑周期变距；总距方向不对翻下面的「油门」开关。"
+        F16C -> "固定翼：配平关、油门轴反转。DCS 里把 Z 轴绑 Thrust、X/Y 绑俯仰/横滚；F-16 无手动襟翼，起降页不显示襟翼键。"
+        FA18C -> "固定翼：配平关、油门轴反转。DCS 里把 Z 轴绑 Thrust、X/Y 绑俯仰/横滚；箔条与热诱是两条独立命令。"
         else -> "固定翼：配平关闭、油门轴反转。DCS 里把 Z 轴绑 Throttle、X/Y 绑杆量。"
     }
 
@@ -102,6 +113,26 @@ object Aircraft {
             invertY = true,
             throttleInvert = false,
             trimOn = true,
+        )
+        F16C -> base.copy(
+            aircraft = F16C,
+            deadbandDeg = 2.5f,
+            rangeDeg = 22f,
+            expo = 0.35f,
+            invertX = false,
+            invertY = true,
+            throttleInvert = true,
+            trimOn = false,
+        )
+        FA18C -> base.copy(
+            aircraft = FA18C,
+            deadbandDeg = 2.5f,
+            rangeDeg = 22f,
+            expo = 0.35f,
+            invertX = false,
+            invertY = true,
+            throttleInvert = true,
+            trimOn = false,
         )
         else -> base.copy(
             aircraft = JF17,
@@ -652,9 +683,10 @@ class YokeController(
 
     private companion object {
         const val TAG = "DcsPeripheral"
-        // 34（2026-12-21）：vJoy 设备已扩到 40 键，位掩码已改 Long（BTN32 不再
-        // 撞 Int 符号位）。新增：BTN31 配平复位 / BTN32 LRF 照射 / BTN33-34 FOV 中·变焦。
-        const val BUTTON_COUNT = 34
+        // 40（2026-12-31）：与 vJoy 设备 40 键、beacon.MAX_BUTTONS=40、vjoy_out.MAX_BTN=40 对齐。
+        // BTN35-40（bit34-39）分配给 F-16C / F/A-18C 的机型专属 HOTAS（DCS 按机型分开存绑定，
+        // 同一编号在两架飞机上绑不同命令，不重排已有 1-34 号）。
+        const val BUTTON_COUNT = 40
         const val MIN_PULSE_MS = 120L
 
         /**

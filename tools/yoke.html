@@ -231,10 +231,18 @@ body{ touch-action:none; }
 .row{ display:flex; align-items:center; gap:16px; }
 /* 对抗措施一行两颗圆：两颗圆并排，间距用 gap，视觉上仍是一组 */
 .kpair{ display:flex; gap:10px; }
-/* AH-64D HOTAS：按机型显示，JF-17 的一组在换机型后藏起来（不占空间、不接收触摸） */
-.apache-only{ display:none !important; }
+/* 机型专属按钮组：按 data-aircraft 显隐，不占空间、不接收触摸。
+   JF-17 / AH-64D / F-16C / F/A-18C 各自独立，切换时杆盘不挪位。 */
+.apache-only, .f16c-only, .f18c-only{ display:none !important; }
+#app[data-aircraft="JF17"] .jf17-only{ display:flex !important; }
 #app[data-aircraft="AH64D"] .jf17-only{ display:none !important; }
 #app[data-aircraft="AH64D"] .apache-only{ display:flex !important; }
+#app[data-aircraft="F16C"] .jf17-only{ display:none !important; }
+#app[data-aircraft="F16C"] .f16c-only{ display:flex !important; }
+#app[data-aircraft="FA18C"] .jf17-only{ display:none !important; }
+#app[data-aircraft="FA18C"] .f18c-only{ display:flex !important; }
+/* F-16C 没有手动襟翼（前缘襟翼由 FCS 自动控），起降页藏掉襟翼两行 */
+#app[data-aircraft="F16C"] .no-flaps{ display:none !important; }
 .lb{ text-align:right; line-height:1.3; }
 .lb b{ display:block; font-weight:400; font-size:13px; color:var(--ink); letter-spacing:.05em; }
 .lb i{ display:block; font-style:normal; font-size:9.5px; color:var(--ink3); letter-spacing:.1em; }
@@ -258,12 +266,12 @@ body{ touch-action:none; }
 .k.hold.on::after{ background:var(--cyan); box-shadow:0 0 8px rgba(111,227,203,.9); }
 
 /* TDC 四向：一个 3×3 的小圆阵，只用上下左右四格 */
-#tdc{ display:grid; grid-template-columns:repeat(3,42px); grid-template-rows:repeat(3,42px);
+#tdc, #tdcF16, #tdcF18{ display:grid; grid-template-columns:repeat(3,42px); grid-template-rows:repeat(3,42px);
       gap:6px; }
-#tdc .k{ margin:0; }
-#tdc .k i{ position:absolute; inset:0; display:grid; place-items:center;
+#tdc .k, #tdcF16 .k, #tdcF18 .k{ margin:0; }
+#tdc .k i, #tdcF16 .k i, #tdcF18 .k i{ position:absolute; inset:0; display:grid; place-items:center;
            font-style:normal; font-size:11px; color:var(--ink2); }
-#tdc .mid{ display:grid; place-items:center; font-size:9px; letter-spacing:.12em;
+#tdc .mid, #tdcF16 .mid, #tdcF18 .mid{ display:grid; place-items:center; font-size:9px; letter-spacing:.12em;
            color:var(--ink3); }
 
 /* ---------- 整页：仪表 / 校准 ---------- */
@@ -410,10 +418,15 @@ body{ touch-action:none; }
 
     <!-- 起降页与战斗页在右列互相顶替；宽度固定，换页时杆盘不挪位 -->
     <div id="colTakeoff">
-      <div class="row"><div class="lb"><b>襟翼</b><i>收 · BTN1</i></div>
+      <div class="row no-flaps"><div class="lb"><b>襟翼</b><i>收 · BTN1</i></div>
         <div class="k" data-bit="0"></div></div>
-      <div class="row"><div class="lb"><b>襟翼</b><i>放 · BTN2</i></div>
+      <div class="row no-flaps"><div class="lb"><b>襟翼</b><i>放 · BTN2</i></div>
         <div class="k" data-bit="1"></div></div>
+      <!-- F-16C 无手动襟翼：换成侧杆上的前轮转向/导弹步进与桨形开关（自动驾驶解除） -->
+      <div class="row f16c-only"><div class="lb"><b>NWS/步进</b><i>A/R DISC · BTN4</i></div>
+        <div class="k" data-bit="3"></div></div>
+      <div class="row f16c-only"><div class="lb"><b>桨形开关</b><i>自动驾驶解除 · BTN40</i></div>
+        <div class="k" data-bit="39"></div></div>
       <div class="row"><div class="lb"><b>起落架</b><i>BTN3</i></div>
         <div class="k" data-bit="2"></div></div>
       <div class="row"><div class="lb"><b>减速板</b><i>开 · BTN13</i></div>
@@ -473,6 +486,79 @@ body{ touch-action:none; }
         <div class="k red hold" data-bit="21"></div></div>
       <div class="row apache-only"><div class="lb"><b>扳机</b><i>二档 · BTN23</i></div>
         <div class="k red hold" data-bit="22"></div></div>
+
+      <!-- ===== F-16C HOTAS（2026-12-31）=====
+           六行封顶，与 JF-17 / AH-64D 同一高度预算：
+           箔条·热诱 / 机炮·投放 / CMS 四向 / 步进·格斗·桨形 / 锁定 TMS↑ / 雷达光标四向。
+           F-16 只有一条 Slap Switch 投放命令（BTN11/BTN16 同绑），投什么由 CMS 决定。 -->
+      <div class="row f16c-only"><div class="lb"><b>箔条 · 热诱</b><i>Slap · BTN11/16</i></div>
+        <div class="kpair">
+          <div class="k amber" data-bit="10"></div>
+          <div class="k amber" data-bit="15"></div>
+        </div></div>
+      <div class="row f16c-only"><div class="lb"><b>机炮 · 投放</b><i>BTN12 · BTN7</i></div>
+        <div class="kpair">
+          <div class="k red hold" data-bit="11"></div>
+          <div class="k red hold" data-bit="6"></div>
+        </div></div>
+      <div class="row f16c-only"><div class="lb"><b>CMS 管理</b><i>前·后·左·右 · BTN35-38</i></div>
+        <div class="kpair">
+          <div class="k sm" data-bit="34"></div>
+          <div class="k sm" data-bit="35"></div>
+          <div class="k sm" data-bit="36"></div>
+          <div class="k sm" data-bit="37"></div>
+        </div></div>
+      <div class="row f16c-only"><div class="lb"><b>步进 · 格斗 · 桨形</b><i>BTN4/39/40</i></div>
+        <div class="kpair">
+          <div class="k sm" data-bit="3"></div>
+          <div class="k sm" data-bit="38"></div>
+          <div class="k sm" data-bit="39"></div>
+        </div></div>
+      <div class="row f16c-only"><div class="lb"><b>锁定</b><i>TMS↑ · BTN6</i></div>
+        <div class="k hold" data-bit="5"></div></div>
+      <div class="row f16c-only"><div class="lb"><b>雷达光标</b><i>BTN8/9/10/5</i></div>
+        <div id="tdcF16">
+          <div class="mid"></div><div class="k sm" data-bit="7"><i>▲</i></div><div class="mid"></div>
+          <div class="k sm" data-bit="9"><i>◀</i></div><div class="mid"></div>
+          <div class="k sm" data-bit="4"><i>▶</i></div>
+          <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
+        </div></div>
+
+      <!-- ===== F/A-18C HOTAS（2026-12-31）=====
+           与 JF-17/F-16 的区别：箔条/热诱是两条独立命令（布撒前/后）；
+           武器靠四颗直选键（AIM-120 / AIM-7 / 响尾蛇 / 机炮），无 S8 循环。 -->
+      <div class="row f18c-only"><div class="lb"><b>箔条 · 热诱</b><i>布撒前/后 · BTN11/16</i></div>
+        <div class="kpair">
+          <div class="k amber" data-bit="10"></div>
+          <div class="k amber" data-bit="15"></div>
+        </div></div>
+      <div class="row f18c-only"><div class="lb"><b>机炮 · 释放</b><i>BTN12 · BTN7</i></div>
+        <div class="kpair">
+          <div class="k red hold" data-bit="11"></div>
+          <div class="k red hold" data-bit="6"></div>
+        </div></div>
+      <div class="row f18c-only"><div class="lb"><b>武器选择</b><i>120/7/9/枪 · BTN35-38</i></div>
+        <div class="kpair">
+          <div class="k sm" data-bit="34"></div>
+          <div class="k sm" data-bit="35"></div>
+          <div class="k sm" data-bit="36"></div>
+          <div class="k sm" data-bit="37"></div>
+        </div></div>
+      <div class="row f18c-only"><div class="lb"><b>解锁 · 取消 · 桨形</b><i>BTN39/40/4</i></div>
+        <div class="kpair">
+          <div class="k sm" data-bit="38"></div>
+          <div class="k sm" data-bit="39"></div>
+          <div class="k sm" data-bit="3"></div>
+        </div></div>
+      <div class="row f18c-only"><div class="lb"><b>锁定</b><i>TDC 按下 · BTN6</i></div>
+        <div class="k hold" data-bit="5"></div></div>
+      <div class="row f18c-only"><div class="lb"><b>TDC 四向</b><i>BTN8/9/10/5</i></div>
+        <div id="tdcF18">
+          <div class="mid"></div><div class="k sm" data-bit="7"><i>▲</i></div><div class="mid"></div>
+          <div class="k sm" data-bit="9"><i>◀</i></div><div class="mid"></div>
+          <div class="k sm" data-bit="4"><i>▶</i></div>
+          <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
+        </div></div>
     </div>
   </div>
 
@@ -532,8 +618,12 @@ body{ touch-action:none; }
       <div class="ts-step ts-full">
         <h2><i>0</i>机型</h2>
         <div class="setRow"><label>当前机型</label>
-          <button class="ts-btn ac" id="acJf17">JF-17 枭龙</button>
-          <button class="ts-btn ac" id="acApache">AH-64D 阿帕奇</button></div>
+          <div class="ts-row" style="margin:0">
+            <button class="ts-btn ac" id="acJf17">JF-17 枭龙</button>
+            <button class="ts-btn ac" id="acF16">F-16C 蝰蛇</button>
+            <button class="ts-btn ac" id="acF18">F/A-18C 大黄蜂</button>
+            <button class="ts-btn ac" id="acApache">AH-64D 阿帕奇</button>
+          </div></div>
         <p class="ts-p" id="acHint" style="font-size:12px;margin-bottom:0">—</p>
       </div>
 
@@ -688,7 +778,8 @@ body{ touch-action:none; }
   // applyAircraft 直接覆盖 —— 用户在 JF-17 手调的配平/油门反转，切到 AH-64D
   // 再切回来就没了。现在每个机型各存一套，切机型先存旧再读新。
   var aircraft = store.get("aircraft", "JF17");
-  if (aircraft !== "JF17" && aircraft !== "AH64D") aircraft = "JF17";
+  if (aircraft !== "JF17" && aircraft !== "AH64D" &&
+      aircraft !== "F16C" && aircraft !== "FA18C") aircraft = "JF17";
   // 兼容老用户：老的无前缀键（yoke.tune 等）属于「升级前最后停留的机型」，
   // 迁到 yoke.<机型>.* —— 不能固定迁到 JF17，否则上次停在阿帕奇的人
   // 一上来固定翼就带着直升机的配平/油门设置。
@@ -759,6 +850,16 @@ body{ touch-action:none; }
     JF17: {
       label: "JF-17 枭龙",
       hint: "固定翼：配平关、油门反转（DCS 油门轴方向相反）。DCS 里把 Z 轴绑 Throttle、X/Y 绑杆量。",
+      invX: false, invY: false, invT: true, trimOn: false
+    },
+    F16C: {
+      label: "F-16C 蝰蛇",
+      hint: "固定翼：配平关、油门轴反转。DCS 里把 Z 轴绑 Thrust、X/Y 绑俯仰/横滚；F-16 无手动襟翼，起降页不显示襟翼键。",
+      invX: false, invY: false, invT: true, trimOn: false
+    },
+    FA18C: {
+      label: "F/A-18C 大黄蜂",
+      hint: "固定翼：配平关、油门轴反转。DCS 里把 Z 轴绑 Thrust、X/Y 绑俯仰/横滚；箔条与热诱是两条独立命令。",
       invX: false, invY: false, invT: true, trimOn: false
     },
     AH64D: {
@@ -968,10 +1069,20 @@ body{ touch-action:none; }
   drawRud();
 
   // ---------------------------------------------------------------- 按钮
+  // 位掩码必须用 Math.pow(2, bit) 而不是 (1 << bit)：JS 位运算是 32 位有符号整数，
+  // BTN32 起（bit31+，AH-64D 照射/FOV、F-16C/F-18C 的 BTN35-40）会被截断或变负，
+  // 导致高位按钮在 DCS 里根本不出现。JSON 数字用 IEEE754 双精度，可安全表示到 bit53。
+  function recomputeBits(){
+    var b = 0;
+    for (var k in bitCount){
+      if (bitCount[k] > 0) b += Math.pow(2, parseInt(k, 10));
+    }
+    st.b = b;
+  }
   function press(el){
     var bit = parseInt(el.dataset.bit, 10);
     bitCount[bit] = (bitCount[bit] || 0) + 1;
-    st.b |= (1 << bit);
+    recomputeBits();
     // 记一个「最少按到什么时候」。见 release()。
     pulseUntil[bit] = performance.now() + MIN_PULSE_MS;
     el.classList.add("on");
@@ -986,10 +1097,10 @@ body{ touch-action:none; }
       var left = (pulseUntil[bit] || 0) - performance.now();
       if (left > 0){
         setTimeout(function(){
-          if (!bitCount[bit]) st.b &= ~(1 << bit);
+          if (!bitCount[bit]) recomputeBits();
         }, left);
       } else {
-        st.b &= ~(1 << bit);
+        recomputeBits();
       }
     }
     el.classList.remove("on");
@@ -1069,9 +1180,11 @@ body{ touch-action:none; }
 
   function paintAircraft(){
     $("#acJf17").classList.toggle("on", aircraft === "JF17");
+    $("#acF16").classList.toggle("on", aircraft === "F16C");
+    $("#acF18").classList.toggle("on", aircraft === "FA18C");
     $("#acApache").classList.toggle("on", aircraft === "AH64D");
     $("#acHint").textContent = AIRCRAFT[aircraft].hint;
-    // 战斗页按机型切换按钮组：JF-17 六行 ↔ AH-64D HOTAS 五行。
+    // 战斗页按机型切换按钮组：JF-17 / AH-64D / F-16C / F/A-18C 各一组，
     // 用 data 属性让 CSS 决定显隐，JS 不碰 DOM 尺寸（切页杆盘不挪位）。
     appEl.setAttribute("data-aircraft", aircraft);
   }
@@ -1129,6 +1242,8 @@ body{ touch-action:none; }
   }
 
   $("#acJf17").addEventListener("click", function(){ applyAircraft("JF17"); });
+  $("#acF16").addEventListener("click", function(){ applyAircraft("F16C"); });
+  $("#acF18").addEventListener("click", function(){ applyAircraft("FA18C"); });
   $("#acApache").addEventListener("click", function(){ applyAircraft("AH64D"); });
   paintAircraft();
 

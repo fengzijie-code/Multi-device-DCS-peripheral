@@ -131,6 +131,27 @@ object YokeBtn {
                                        // 点一下开始照射，再点一下停止）
     const val FOV_M = 32               // BTN33：LHG TADS FOV 开关 - M (中)（脉冲）
     const val FOV_ZOOM = 33            // BTN34：LHG TADS FOV 开关 - Z (变焦)（脉冲）
+
+    // ---- BTN35-40（bit34-39）：F-16C / F/A-18C 专属 HOTAS（2026-12-31）----
+    // DCS 的输入绑定按机型分开存，同一个 vJoy 编号在 F-16C 与 F/A-18C 里绑各自
+    // 的命令，互不覆盖；已有 BTN1-34 一个都不动（不重排、不废掉已绑好的键）。
+    // 以下两组常量是**同一批编号的语义别名**，不要同时在一架飞机上使用。
+    //
+    // F-16C（命令名核对自 飞行控制HTML/F-16C_50/ 与 Chuck's Guide Part 9 HOTAS）：
+    const val F16_CMS_FWD = 34         // BTN35：对抗管理开关 - 前（CMS 前，程序/箔条）
+    const val F16_CMS_AFT = 35         // BTN36：对抗管理开关 - 后（CMS 后，程序/热诱）
+    const val F16_CMS_LEFT = 36        // BTN37：对抗管理开关 - 左
+    const val F16_CMS_RIGHT = 37       // BTN38：对抗管理开关 - 右
+    const val F16_DOGFIGHT = 38        // BTN39：格斗/导弹超控开关 - 格斗
+    const val F16_PADDLE = 39          // BTN40：闸式开关 - 按下（桨形开关，自动驾驶解除）
+
+    // F/A-18C（命令名核对自 飞行控制HTML/FA-18C_hornet/ 与 Chuck's Guide Part 2 / 9）：
+    const val F18_SEL_AIM120 = 34      // BTN35：选择AIM-120
+    const val F18_SEL_AIM7 = 35        // BTN36：选择AIM-7
+    const val F18_SEL_AIM9 = 36        // BTN37：选择响尾蛇
+    const val F18_SEL_GUN = 37         // BTN38：选择机炮
+    const val F18_UNCAGE = 38          // BTN39：上锁/解锁按钮（Cage/Uncage，AIM-9 导引头）
+    const val F18_UNDESIGNATE = 39     // BTN40：解除锁定/前轮转向 开关（Undesignate/NWS）
 }
 
 /**
@@ -210,27 +231,50 @@ fun YokeScreen(
             }
 
             Spacer(Modifier.height(5.dp))
+            // F-16C 没有手动襟翼（前缘襟翼由 FCS 自动控制），DCS 里也没有
+            // 襟翼收/放命令 —— 起降页不显示襟翼键，换成 F-16 侧杆上真正
+            // 用于地面/起飞的「NWS/导弹步进」与「桨形开关（自动驾驶解除）」。
+            // 其余机型原有两键一行不动（JF-17 / F/A-18C 襟翼↑↓，AH-64D 沿用）。
             Row(
                 Modifier.fillMaxWidth().height(46.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                HoldButton(
-                    text = "襟翼↑",
-                    sub = "收起",
-                    enabled = st.armed,
-                    onDown = { onButtonDown(YokeBtn.FLAPS_UP) },
-                    onUp = { onButtonUp(YokeBtn.FLAPS_UP) },
-                    modifier = Modifier.weight(1f),
-                )
-                HoldButton(
-                    text = "襟翼↓",
-                    sub = "放下",
-                    enabled = st.armed,
-                    onDown = { onButtonDown(YokeBtn.FLAPS_DOWN) },
-                    onUp = { onButtonUp(YokeBtn.FLAPS_DOWN) },
-                    modifier = Modifier.weight(1f),
-                )
+                if (set.aircraft == Aircraft.F16C) {
+                    HoldButton(
+                        text = "NWS/步进",
+                        sub = "前轮转向·MSL STEP",
+                        enabled = st.armed,
+                        onDown = { onButtonDown(YokeBtn.WEAPON_SWITCH) },
+                        onUp = { onButtonUp(YokeBtn.WEAPON_SWITCH) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    HoldButton(
+                        text = "桨形开关",
+                        sub = "自动驾驶解除",
+                        enabled = st.armed,
+                        onDown = { onButtonDown(YokeBtn.F16_PADDLE) },
+                        onUp = { onButtonUp(YokeBtn.F16_PADDLE) },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    HoldButton(
+                        text = "襟翼↑",
+                        sub = "收起",
+                        enabled = st.armed,
+                        onDown = { onButtonDown(YokeBtn.FLAPS_UP) },
+                        onUp = { onButtonUp(YokeBtn.FLAPS_UP) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    HoldButton(
+                        text = "襟翼↓",
+                        sub = "放下",
+                        enabled = st.armed,
+                        onDown = { onButtonDown(YokeBtn.FLAPS_DOWN) },
+                        onUp = { onButtonUp(YokeBtn.FLAPS_DOWN) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
 
         }
@@ -477,14 +521,28 @@ fun CalibScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            // 机型选择（2026-12-05）：原来只有一个「配平 开/关（直升机/固定翼）」
-            // 开关，用户想飞 AH-64D 时得自己猜该翻哪几项。现在直接选机型，
-            // 一键套用该机型的手感预设；预设之外的握法/体感开关不动。
+            // 机型选择（2026-12-05 起，2026-12-31 扩到四机）：直接选机型套用
+            // 手感预设；每机型参数独立存，切换时先存旧再读新，互不污染。
+            // 两行两列，避免四颗挤成一行字被裁。
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Chip(
                     text = "JF-17 枭龙",
-                    on = set.aircraft != Aircraft.AH64D,
+                    on = set.aircraft == Aircraft.JF17,
                     onClick = { onSettings(Aircraft.apply(Aircraft.JF17, set)) },
+                    modifier = Modifier.weight(1f),
+                )
+                Chip(
+                    text = "F-16C 蝰蛇",
+                    on = set.aircraft == Aircraft.F16C,
+                    onClick = { onSettings(Aircraft.apply(Aircraft.F16C, set)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Chip(
+                    text = "F/A-18C 大黄蜂",
+                    on = set.aircraft == Aircraft.FA18C,
+                    onClick = { onSettings(Aircraft.apply(Aircraft.FA18C, set)) },
                     modifier = Modifier.weight(1f),
                 )
                 Chip(
