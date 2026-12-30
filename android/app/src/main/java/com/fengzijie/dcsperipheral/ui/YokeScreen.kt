@@ -105,7 +105,7 @@ object YokeBtn {
     const val ALTITUDE_HOLD = 24       // 高度保持 AL/右：Force Trim/Hold - Altitude Hold（脉冲切换）
 
     // ---- AH-64D 炮手（CPG/TEDAC，v1.5.1 新增，2026-12-21）----
-    // 依据 2026-12-21 用户提供的 DCS 控制配置截图（AH64D控制/，已逐条核对命令存在），
+    // 依据 2026-12-21 用户提供的 DCS 控制配置导出（飞行控制HTML/AH-64D_BLK_II_CPG/，已逐条核对命令存在），
     // 命令在 DCS「AH-64D 副驾驶炮手」分类里搜括号里的名。
     // 一个 vJoy 按钮只能绑一条命令（用户确认），所以每个键独占一个编号；
     // 光标四向复用 TDC_*（DCS 里按炮手配置绑到 RHG 手动跟踪开关），
