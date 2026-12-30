@@ -1,7 +1,7 @@
 # 交接文档
 
 > 给接手这个项目的 AI。读完之后你应该能直接干活，不需要再问用户任何背景问题。
-> 最后更新：2026-12-31（v1.6.0：F-16C / F/A-18C 双端操作界面 + 40 键位；踩坑经验 13–23 条）
+> 最后更新：2026-12-31（v1.6.1：AH-64D 准确数据双端联合 + iPad 阿帕奇双手 HOTAS 辅助面板；踩坑经验 13–23 条）
 
 ---
 
@@ -31,6 +31,7 @@
 | **AH-64D HOTAS（v1.4.5/1.4.6）** | ✅ 双端战斗页 | 选阿帕奇后换组：力配平（含姿态/高度保持）+ WAS 三选 + 保险盖 + 两级扳机（BTN17–25） |
 | **AH-64D 双座位（v1.5.1–1.5.6）** | ✅ 战斗页炮手/驾驶员切换 | 炮手：WAS + 传感器 FCR/HMD/TADS + LRF/测距(BTN6) + 照射/第二段(BTN32 切换键) + TDC 菱形；驾驶员：退出/AT/AL + 瞄准；两座位各有 FOV 2x2（BTN29/30/33/34）；起降页「长按·配平复位」(BTN31)；两机型战斗页均有「长按·回中」 |
 | **F-16C / F/A-18C（v1.6.0）** | ✅ 双端操作界面 | 校准页四机型选择、手感各自独立存；F-16C 起降页无襟翼（换 NWS/步进 + 桨形开关），战斗页 CMS 四向 + TMS/雷达光标；F/A-18C 武器四选（AIM-120/7/9/机炮）+ 独立箔条/热诱 + Cage/Uncage + Undesignate/NWS；新增 BTN35–40（bit34–39），见 `BINDING.md` §10 |
+| **AH-64D 双端联合（v1.6.1）** | ✅ 准确 DCS 数据 | 按 `飞行控制HTML/AH-64D_BLK_II_{PLT,CPG}/` 逐条核对；iPad 第 5 页「阿帕奇」按 LHG/RHG 双手分组，炮手可同时按全三十余键，补 BTN35–40；Android 去掉驾驶员位不存在的 FOV、补 WAS/释放R/CMDS/炮手对抗；切座位与上锁两端都清照射，见 `BINDING.md` §11 |
 
 **验证入口**：`curl http://127.0.0.1:8080/state` 能看到全部数据就说明主链路正常。
 
@@ -62,8 +63,9 @@
 | `tools/vjoy_out.py` | 写 vJoy 轴和按钮 | `MAX_BTN = 40`（vJoy 设备已扩到 40 键） |
 | `tools/run-all.py` | 启动器（等设备、建隧道、拉服务） | 被 `start-usb.bat` 调用 |
 | `tools/panel.html` | iPad 页面：仪表三栏 + MFD 标签页 | 按 mtime 缓存，**改完刷新即生效** |
-| `android/.../YokeController.kt` | 手机端核心：倾斜→轴、按钮、配平 | `BUTTON_COUNT = 34`，位掩码 **Long**（v1.5.5 起） |
-| `android/.../ui/YokeScreen.kt` | 起降页 + 按钮编号常量 `YokeBtn` | 已用到 BTN34（照射/FOV M/Z） |
+| `tools/yoke.html` | iPad 输入端：起降/战斗/阿帕奇/仪表/校准五页 | 第 5 页为 AH-64D 双手 HOTAS 辅助面板 |
+| `android/.../YokeController.kt` | 手机端核心：倾斜→轴、按钮、配平 | `BUTTON_COUNT = 40`，位掩码 **Long**（v1.5.5 起） |
+| `android/.../ui/YokeScreen.kt` | 起降页 + 按钮编号常量 `YokeBtn` | 已用到 BTN40（bit39），含 AH-64D 语义别名 |
 | `android/.../ui/CombatScreen.kt` | 战斗页 | |
 | `android/.../ui/Controls.kt` | `LockChip` / `GuardButton` / `TrimButton` | 防误触组件都在这 |
 | `tools/install-apk.py` `.bat` | 装 APK 到手机 | 双击 .bat |

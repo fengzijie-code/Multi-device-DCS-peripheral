@@ -152,6 +152,22 @@ object YokeBtn {
     const val F18_SEL_GUN = 37         // BTN38：选择机炮
     const val F18_UNCAGE = 38          // BTN39：上锁/解锁按钮（Cage/Uncage，AIM-9 导引头）
     const val F18_UNDESIGNATE = 39     // BTN40：解除锁定/前轮转向 开关（Undesignate/NWS）
+
+    // ---- BTN35-40（bit34-39）：AH-64D 辅助 HOTAS 语义别名（2026-12-31）----
+    // 依据 飞行控制HTML/AH-64D_BLK_II_{PLT,CPG}/ 准确导出。DCS 输入绑定按机型
+    // + 座位分开存，同一编号在 AH-64D / F-16C / F/A-18C 里各绑各的，互不覆盖；
+    // 已有 BTN1-34 一个都不动，iPad「阿帕奇」辅助面板用同一批位号。
+    const val AH_SIGHT_LINK = 34       // BTN35：炮手 RHG 瞄准具选择 - LINK / 驾驶员 瞄准具选择 - LINK/下
+    const val AH_WAS_A = 35            // BTN36：炮手 LHG WAS - A(空对空) / 驾驶员 武器动作开关 - A/下
+    const val AH_CURSOR_ENTER = 36     // BTN37：炮手 RHG 光标输入按钮 / 驾驶员 光标输入 - 按下
+    const val AH_REACT_SEARCH = 37     // BTN38：炮手 LHG 反应搜索按钮 / 驾驶员 反应搜索开关 - 按下
+    const val AH_FCR_GMT = 38          // BTN39：炮手 LHG 火控雷达模式 - GMT / 驾驶员 火控雷达模式 - GTM/上
+    const val AH_FCR_AMT = 39          // BTN40：炮手 LHG 火控雷达模式 - AMT / 驾驶员 火控雷达模式 - ATM/下
+
+    // 已用编号在 AH-64D 下的语义别名（AH-64D 导出里未绑定，不碰其他机型）
+    const val AH_HOLD_RELEASE = 3      // BTN4：杆力配平/保持模式开关 - R/上（释放并置新中位）
+    const val AH_CMDS_FWD = 11         // BTN12：CMDS 开关 - 向前/中立
+    const val AH_CMDS_AFT = 12         // BTN13：CMDS 开关 - 向后/中立
 }
 
 /**

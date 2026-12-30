@@ -301,7 +301,7 @@ class YokeController(
         // 看门狗才回中，白白多一段时间的满杆
         armed = false
         rudderTouch = null
-        synchronized(btnLock) { btnHeld = 0; btnPulse = 0 }
+        synchronized(btnLock) { btnHeld = 0L; btnPulse = 0L }
         runCatching { post(0f, 0f, 0f, null, 0L) }
         saveThrottle(force = true)
         job?.cancel()
@@ -338,6 +338,16 @@ class YokeController(
         }
     }
 
+    /** 清空所有按住/脉冲按钮位（上锁 / 断链自动上锁时调用）。
+     *  不清的话，重新解锁的瞬间会把上锁前的切换式保持（如 AH-64D 照射
+     *  BTN32）重放出去，和断线恢复不能重放杆量同一个道理。 */
+    private fun clearButtons() {
+        synchronized(btnLock) {
+            btnHeld = 0L
+            btnPulse = 0L
+        }
+    }
+
     fun setArmed(on: Boolean) {
         // 陀螺仪关着时没有杆输入可言，校零这道门直接放行；
         // 不然开关一关，连「解锁」都点不动，等于整个页面废了。
@@ -346,6 +356,7 @@ class YokeController(
             return
         }
         armed = on
+        if (!on) clearButtons()
         if (on) notice = null
         _state.value = _state.value.copy(armed = on, notice = notice)
     }
@@ -586,6 +597,7 @@ class YokeController(
                 // 但真断了必须立刻停手 —— 恢复瞬间满杆回弹会直接摔机
                 if (failStreak >= 3) {
                     armed = false
+                    clearButtons()
                     notice = "发送失败，已自动上锁。检查 USB / adb reverse"
                 }
             }

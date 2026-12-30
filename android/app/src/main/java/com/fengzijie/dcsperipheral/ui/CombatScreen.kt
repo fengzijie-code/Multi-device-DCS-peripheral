@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -101,6 +102,9 @@ fun CombatScreen(
         else -> 90.dp
     }
     val selectRowH = 36.dp
+    // AH-64D 驾驶员左列多一行 WAS + 一行辅助，行高独立取值（不动炮手 fireRowH / cpgRowH，
+    // 更不动 JF-17 / F-16C / F/A-18C）—— 2026-12-05 机型参数隔离规矩。
+    val ahPltRowH = 46.dp
 
     // ---- 座位切换（v1.5.1）：只在 AH-64D 出现 ----
     // DCS 里 AH-64D 驾驶员和副驾驶炮手是两套独立键位配置，同一编号在两个
@@ -112,6 +116,13 @@ fun CombatScreen(
     // 切座位时重置 —— 两个座位的激光是同一条链路，换座位还挂着照射多半
     // 不是本意；解锁被断链自动上锁打断时 vJoy 侧本来就不发按钮（b=0），安全。
     var lasing by rememberSaveable(cpg) { mutableStateOf(false) }
+    // 切座位或上锁/解锁时强制清掉切换式照射，并通知控制器松开 BTN32：
+    // 只重置 UI 状态不够，btnHeld 里还留着 bit31，重新解锁会直接开激光。
+    // 与 iPad「阿帕奇」页 setAhSeat / setArmed(false) 语义一致。
+    LaunchedEffect(cpg, st.armed) {
+        lasing = false
+        onButtonUp(YokeBtn.LASE)
+    }
     Column(
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -161,14 +172,14 @@ fun CombatScreen(
                             armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp,
                         )
                     } else {
-                        // 驾驶员：保持开关放左边（退出/AT/AL）+ 瞄准方式/FOV。
-                        // 不放 WAS —— 武器动作开关是 TEDAC 左手柄硬件，
-                        // DCS 里只有炮手分类有这条命令，驾驶员位没有
-                        //（v1.5.2 用户指正）；驾驶员扳机二档打的是
-                        // 炮手/George 已选好的武器，本身不选武器。
-                        ApacheTrimRow(rowH = fireRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        ApacheSensorRow(rowH = fireRowH, label = "瞄准", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
-                        ApacheFovRow(
+                        // 驾驶员（2026-12-31 按准确 DCS 导出更正）：
+                        // 驾驶员位没有 TEDAC 左手柄，所以没有 FOV 四档；
+                        // 但周期变距杆上有「武器动作开关 G/R/M/A」和
+                        // 「CMDS 前/后」「保持模式 R/释放」「配平复位」。
+                        ApacheTrimRow(rowH = ahPltRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheWasRow(rowH = ahPltRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApacheSensorRow(rowH = ahPltRowH, label = "瞄准", armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
+                        ApachePltAuxRow(
                             modifier = Modifier.weight(1f),
                             armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp,
                         )
@@ -380,7 +391,10 @@ fun CombatScreen(
                     // ---- 右列（v1.5.2 布局改版，用户标注）：武器发射 +
                     // 武器跟踪瞄准锁定。座位切换挪到了左列顶部（见上）。
                     if (cpg) {
-                        // 炮手发射：保险盖 + 两级扳机（LHG 武器操作开关）
+                        // 炮手发射（2026-12-31）：对抗措施 + 保险盖 + 两级扳机（LHG 武器操作开关）
+                        // CPG 导出里有独立的「箔条布撒按钮 - 按下」「红外干扰布撒按钮 - 按下」，
+                        // 与驾驶员编号相同但 DCS 两座位各绑各的。
+                        ApacheCmRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         ApacheTriggerRow(rowH = cpgRowH, armed = st.armed, onButtonDown = onButtonDown, onButtonUp = onButtonUp)
                         // 跟踪瞄准锁定：LRF（第一段）= 激光测距，点一下等于"锁定"
                         // 目标；照射（第二段）= 切换式持续激光，地狱火末段导引；
@@ -785,6 +799,38 @@ private fun ApacheFovRow(
                     )
                 }
             }
+        }
+    }
+}
+
+/** 驾驶员专属辅助一行四键（2026-12-31）：保持释放 R / 配平复位 / CMDS 前 / CMDS 后。
+ *  命令名核对自 飞行控制HTML/AH-64D_BLK_II_PLT/。用 weight 吃掉左列剩余高度，
+ *  一行而不是 2×2 —— Pixel 6a 左列已经堆了 4 行，2×2 会把最下面一行挤出屏幕。 */
+@Composable
+private fun ApachePltAuxRow(
+    modifier: Modifier = Modifier,
+    armed: Boolean,
+    onButtonDown: (Int) -> Unit,
+    onButtonUp: (Int) -> Unit,
+) {
+    val items = listOf(
+        "释放 R" to YokeBtn.AH_HOLD_RELEASE,
+        "配平复位" to YokeBtn.TRIM_RESET,
+        "CMDS 前" to YokeBtn.AH_CMDS_FWD,
+        "CMDS 后" to YokeBtn.AH_CMDS_AFT,
+    )
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items.forEach { (text, btn) ->
+            GuardButton(
+                text = text, sub = null, enabled = armed, guardMs = 0,
+                textSp = 11f,
+                onDown = { onButtonDown(btn) },
+                onUp = { onButtonUp(btn) },
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            )
         }
     }
 }

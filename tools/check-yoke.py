@@ -148,7 +148,8 @@ with sync_playwright() as p:
 
     tabs = pg.eval_on_selector_all(
         "#tabs .tb", "els=>els.map(e=>e.getAttribute('data-page'))")
-    check("四个页签齐全", tabs == ["pfd", "takeoff", "combat", "calib"], str(tabs))
+    check("五个页签齐全（含阿帕奇面板）",
+          tabs == ["pfd", "takeoff", "combat", "ah64", "calib"], str(tabs))
 
     r_to = pad_rect()
     pg.click('#tabs .tb[data-page="combat"]')
@@ -285,6 +286,111 @@ with sync_playwright() as p:
               f"b={snap()['buttons']}")
         touch("end", 0, 0, tid=7)
         time.sleep(0.25)
+
+    # ---- AH-64D 专用双手 HOTAS 辅助面板（第 5 页，2026-12-31）----
+    # 炮手位 TEDAC 左右手柄键多，手机 6" 放不下；iPad 双手分工按全。
+    pg.click('#tabs .tb[data-page="ah64"]')
+    time.sleep(0.3)
+    check("阿帕奇面板已显示、杆盘页收起",
+          page_of() == "ah64" and pg.is_visible("#pageAh64")
+          and pg.eval_on_selector("#deck", "el=>getComputedStyle(el).display") == "none",
+          page_of())
+    check("默认炮手 CPG 双手分组",
+          pg.get_attribute("#app", "data-ahseat") == "CPG"
+          and pg.is_visible("#ahCpgGrid") and not pg.is_visible("#ahPltGrid"),
+          pg.get_attribute("#app", "data-ahseat"))
+    ah_geo = pg.evaluate("""() => {
+      const sr = document.querySelector('#strip').getBoundingClientRect();
+      const els = [...document.querySelectorAll('#ahHead *, #ahCpgGrid .k')];
+      let maxB = 0, minT = 9999, out = 0;
+      els.forEach(el => { const r = el.getBoundingClientRect();
+        if (r.width < 1) return;
+        maxB = Math.max(maxB, r.bottom); minT = Math.min(minT, r.top);
+        if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1
+            || r.left < -1 || r.top < -1) out++; });
+      return {maxB: Math.round(maxB), minT: Math.round(minT),
+              stripTop: Math.round(sr.top), out};
+    }""")
+    check("阿帕奇面板不压读数条、不溢出",
+          ah_geo["maxB"] <= ah_geo["stripTop"] + 1 and ah_geo["minT"] >= 90
+          and ah_geo["out"] == 0, str(ah_geo))
+    pg.screenshot(path=".tmp/yoke-ah64-cpg.png")
+
+    # 左右手同时按：左手柄 WAS 机炮(bit17) + 右手柄 LRF(bit5) 同时置位
+    def ah_pt(bit):
+        return pg.eval_on_selector(f'#ahCpgGrid [data-bit="{bit}"]',
+                                   "el=>{const r=el.getBoundingClientRect();"
+                                   "return {x:r.x+r.width/2,y:r.y+r.height/2}}")
+
+    lh, rh = ah_pt(17), ah_pt(5)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [
+        {"x": lh["x"], "y": lh["y"], "id": 21, "radiusX": 12, "radiusY": 12, "force": 1},
+        {"x": rh["x"], "y": rh["y"], "id": 22, "radiusX": 12, "radiusY": 12, "force": 1}]})
+    time.sleep(0.16)
+    both = snap()["buttons"]
+    check("炮手左右手同时按 = bit17 + bit5",
+          bool(both & (1 << 17)) and bool(both & (1 << 5)), f"b={both}")
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    time.sleep(0.25)
+    check("双手松开清零", snap()["buttons"] == 0, f"b={snap()['buttons']}")
+
+    # 高位辅助键（BTN35–40 / bit34–39）：iPad 端补手机放不下的辅助 HOTAS
+    for bit, name in [(34, "瞄准 LINK"), (35, "WAS 空对空 A"), (39, "FCR AMT")]:
+        pt = ah_pt(bit)
+        touch("start", pt["x"], pt["y"], tid=27)
+        time.sleep(0.14)
+        check(f"阿帕奇辅助 {name} = bit{bit}", bool(snap()["buttons"] & (1 << bit)),
+              f"b={snap()['buttons']}")
+        touch("end", 0, 0, tid=27)
+        time.sleep(0.25)
+    check("高位辅助键松开清零", snap()["buttons"] == 0, f"b={snap()['buttons']}")
+
+    # 照射（BTN32 / bit31）切换式：点一下保持，再点一下停
+    ls = ah_pt(31)
+    touch("start", ls["x"], ls["y"], tid=23)
+    touch("end", 0, 0, tid=23)
+    time.sleep(0.18)
+    check("照射切换开 = bit31 保持", bool(snap()["buttons"] & (1 << 31)),
+          f"b={snap()['buttons']}")
+    touch("start", ls["x"], ls["y"], tid=24)
+    touch("end", 0, 0, tid=24)
+    time.sleep(0.18)
+    check("再点照射 = bit31 清零", not (snap()["buttons"] & (1 << 31)),
+          f"b={snap()['buttons']}")
+
+    # 切驾驶员：照射若还开着必须清掉，且驾驶员页无 TEDAC 专属键
+    touch("start", ls["x"], ls["y"], tid=25)
+    touch("end", 0, 0, tid=25)
+    time.sleep(0.16)
+    pg.click("#ahPlt")
+    time.sleep(0.2)
+    check("切驾驶员位清掉炮手照射",
+          pg.get_attribute("#app", "data-ahseat") == "PLT"
+          and not (snap()["buttons"] & (1 << 31)), f"b={snap()['buttons']}")
+    check("驾驶员页隐藏 TEDAC 专属键",
+          pg.eval_on_selector('#ahCpgGrid [data-bit="31"]',
+                              "el=>getComputedStyle(el.closest('.ah-grid')).display === 'none'"),
+          "")
+    pg.screenshot(path=".tmp/yoke-ah64-plt.png")
+    plt_pt = pg.eval_on_selector('#ahPltGrid [data-bit="24"]',
+                                 "el=>{const r=el.getBoundingClientRect();"
+                                 "return {x:r.x+r.width/2,y:r.y+r.height/2}}")
+    touch("start", plt_pt["x"], plt_pt["y"], tid=26)
+    time.sleep(0.16)
+    check("驾驶员高度保持 = bit24", bool(snap()["buttons"] & (1 << 24)),
+          f"b={snap()['buttons']}")
+    touch("end", 0, 0, tid=26)
+    time.sleep(0.25)
+    # 上锁再解锁，不能残留任何按住或切换位
+    pg.click("#ahArm")
+    time.sleep(0.15)
+    pg.click("#ahArm")
+    time.sleep(0.15)
+    check("上锁/解锁后阿帕奇面板无残留位", snap()["buttons"] == 0,
+          f"b={snap()['buttons']}")
+    pg.click("#ahCpg")
+    time.sleep(0.15)
+
     pg.click('#tabs .tb[data-page="calib"]')
     time.sleep(0.25)
     # 保持解锁状态：后面油门用例需要 /input 真的发 t

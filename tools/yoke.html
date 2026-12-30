@@ -274,6 +274,53 @@ body{ touch-action:none; }
 #tdc .mid, #tdcF16 .mid, #tdcF18 .mid{ display:grid; place-items:center; font-size:9px; letter-spacing:.12em;
            color:var(--ink3); }
 
+/* ---------- AH-64D 双手 HOTAS 辅助面板（第 5 页） ----------
+   炮手位左右手各有一套 TEDAC 手柄，手机 6 寸放不下，iPad 11 寸按
+   「左手柄 LHG / 右手柄 RHG」分组铺开，双手同时按互不打架。
+   只写字、细描边、无底板 —— 与玻璃 HUD 同一套语言。 */
+#app[data-page="ah64"] #deck{ display:none; }
+#pageAh64{ position:absolute; inset:0; display:none;
+           padding:124px 22px 54px; overflow:hidden; }
+#app[data-page="ah64"] #pageAh64{ display:flex; flex-direction:column; }
+#ahHead{ display:flex; align-items:center; gap:16px; flex:0 0 40px; }
+#ahHead .ts-row{ margin:0; }
+#ahSub{ flex:1; font-size:11.5px; letter-spacing:.06em; color:var(--ink2);
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#ahArm{ pointer-events:auto; padding:6px 14px; }
+#ahArm.on{ color:#d9fff6; background:rgba(111,227,203,.16);
+           border-color:var(--cyan); box-shadow:0 0 16px rgba(111,227,203,.18); }
+#ahGrids{ flex:1 1 auto; min-height:0; position:relative; }
+.ah-grid{ position:absolute; inset:0; display:none;
+          grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,minmax(0,1fr));
+          gap:10px 24px; }
+#app[data-ahseat="CPG"] #ahCpgGrid{ display:grid; }
+#app[data-ahseat="PLT"] #ahPltGrid{ display:grid; }
+.ah-cl{ border-top:1px solid var(--line); padding-top:7px;
+        display:flex; flex-direction:column; justify-content:flex-start; gap:7px;
+        min-height:0; overflow:hidden; pointer-events:none; }
+.ah-cl h3{ margin:0; font-weight:400; font-size:11px; letter-spacing:.13em; color:var(--ink2); }
+.ah-line{ display:flex; align-items:flex-start; gap:10px; pointer-events:none; }
+.ah-b{ display:flex; flex-direction:column; align-items:center; gap:3px;
+       min-width:0; flex:0 0 auto; }
+.ah-b .k{ width:clamp(44px,6.6vh,58px); height:clamp(44px,6.6vh,58px); pointer-events:auto; }
+.ah-b span{ font-size:10.5px; letter-spacing:.04em; color:var(--ink); white-space:nowrap; }
+.ah-b em{ font-style:normal; font:400 9px/1 var(--mono); color:var(--ink2); }
+/* 切换式「照射」（BTN32 / bit31）：点亮后持续保持，再点一下才停止 */
+.k.latch{ border-style:dashed; }
+.k.latch.latched{ border-style:solid; border-color:var(--cyan);
+                  background:rgba(111,227,203,.22);
+                  box-shadow:0 0 26px rgba(111,227,203,.55), inset 0 0 20px rgba(111,227,203,.2); }
+/* MAN TRK 手动跟踪四向菱形：用 3x3 小圆阵，只占上下左右四格 */
+#ahTdc{ display:grid; grid-template-columns:repeat(3,38px); grid-template-rows:repeat(3,38px);
+        gap:4px; pointer-events:none; }
+#ahTdc .k{ width:38px; height:38px; pointer-events:auto; }
+#ahTdc .k i{ position:absolute; inset:0; display:grid; place-items:center;
+             font-style:normal; font-size:11px; color:var(--ink2); }
+#ahTdc .mid{ display:grid; place-items:center; font-size:9px; letter-spacing:.1em; color:var(--ink3); }
+.ah-hint{ font-size:10.5px; line-height:1.65; letter-spacing:.03em; color:var(--ink3);
+          padding-top:6px; pointer-events:none; }
+.ah-hint b{ color:var(--ink2); font-weight:400; }
+
 /* ---------- 整页：仪表 / 校准 ---------- */
 #pagePfd, #pageCalib{ position:absolute; inset:0; display:none; }
 #app[data-page="pfd"] #pagePfd{ display:flex; flex-direction:column; }
@@ -372,6 +419,7 @@ body{ touch-action:none; }
     <button class="tb" data-page="pfd"><span>仪表</span><i></i></button>
     <button class="tb" data-page="takeoff"><span>起降</span><i></i></button>
     <button class="tb" data-page="combat"><span>战斗</span><i></i></button>
+    <button class="tb" data-page="ah64"><span>阿帕奇</span><i></i></button>
     <button class="tb" data-page="calib"><span>校准</span><i></i></button>
   </div>
 
@@ -559,6 +607,175 @@ body{ touch-action:none; }
           <div class="k sm" data-bit="4"><i>▶</i></div>
           <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
         </div></div>
+    </div>
+  </div>
+
+  <!-- ---------- AH-64D 双手 HOTAS 辅助面板（第 5 页）----------
+       依据 飞行控制HTML/AH-64D_BLK_II_{PLT,CPG}/vJoy Device ... .html 的真实命令逐条搭建。
+       位号沿用 1–34（已绑的不动），BTN35–40 为 AH-64D 语义别名（DCS 按机型各存一套）。
+       左右两列对应真机 TEDAC 左手柄 LHG / 右手柄 RHG，双手可同时按住不同位。
+       切座位只换界面语义，不重排位号；照射（BTN32）为切换式保持。 -->
+  <div id="pageAh64">
+    <div id="ahHead">
+      <div class="ts-row">
+        <button class="ts-btn ac" id="ahPlt">驾驶员 PLT</button>
+        <button class="ts-btn ac" id="ahCpg">炮手 CPG</button>
+      </div>
+      <div id="ahSub">双手 HOTAS 辅助 · 左右手同时操作，按钮位与 Pixel 端共用</div>
+      <button class="chip" id="ahArm">解锁</button>
+    </div>
+
+    <div id="ahGrids">
+      <!-- ===== 炮手 CPG（TEDAC 左右手柄） ===== -->
+      <div class="ah-grid" id="ahCpgGrid">
+        <!-- 左列 1：左手柄 WAS 武器选择 + 武器扳机 -->
+        <div class="ah-cl">
+          <h3>左手柄 LHG · 武器动作 WAS / 扳机</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="17"></div><span>机炮 G</span><em>BTN18</em></div>
+            <div class="ah-b"><div class="k" data-bit="18"></div><span>火箭 R</span><em>BTN19</em></div>
+            <div class="ah-b"><div class="k" data-bit="19"></div><span>导弹 M</span><em>BTN20</em></div>
+            <div class="ah-b"><div class="k" data-bit="35"></div><span>空对空 A</span><em>BTN36</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="20"></div><span>保险盖</span><em>BTN21</em></div>
+            <div class="ah-b"><div class="k red hold" data-bit="21"></div><span>扳机一档</span><em>BTN22</em></div>
+            <div class="ah-b"><div class="k red hold" data-bit="22"></div><span>扳机二档</span><em>BTN23</em></div>
+          </div>
+        </div>
+        <!-- 右列 1：右手柄瞄准具选择 + LRFD 激光 -->
+        <div class="ah-cl">
+          <h3>右手柄 RHG · 瞄准具 / 激光 LRFD</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="25"></div><span>FCR</span><em>BTN26</em></div>
+            <div class="ah-b"><div class="k" data-bit="26"></div><span>HMD</span><em>BTN27</em></div>
+            <div class="ah-b"><div class="k" data-bit="27"></div><span>TADS</span><em>BTN28</em></div>
+            <div class="ah-b"><div class="k" data-bit="34"></div><span>LINK</span><em>BTN35</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="5"></div><span>LRF 测距</span><em>BTN6 · 一段</em></div>
+            <div class="ah-b"><div class="k amber latch" data-bit="31" data-latch="1"></div><span>照射 · 切换</span><em>BTN32 · 二段</em></div>
+          </div>
+        </div>
+        <!-- 左列 2：左手柄 FOV 四档 + 对抗措施 -->
+        <div class="ah-cl">
+          <h3>左手柄 LHG · TADS 视场 FOV / 对抗 CMDS</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="28"></div><span>宽 W</span><em>BTN29</em></div>
+            <div class="ah-b"><div class="k" data-bit="32"></div><span>中 M</span><em>BTN33</em></div>
+            <div class="ah-b"><div class="k" data-bit="29"></div><span>窄 N</span><em>BTN30</em></div>
+            <div class="ah-b"><div class="k" data-bit="33"></div><span>变焦 Z</span><em>BTN34</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="10"></div><span>箔条</span><em>BTN11</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="15"></div><span>热诱</span><em>BTN16</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="11"></div><span>CMDS 前</span><em>BTN12</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="12"></div><span>CMDS 后</span><em>BTN13</em></div>
+          </div>
+        </div>
+        <!-- 右列 2：右手柄 MAN TRK 手动跟踪四向 -->
+        <div class="ah-cl">
+          <h3>右手柄 RHG · 手动跟踪 MAN TRK</h3>
+          <div class="ah-line">
+            <div id="ahTdc">
+              <div class="mid"></div><div class="k sm" data-bit="7"><i>▲</i></div><div class="mid"></div>
+              <div class="k sm" data-bit="9"><i>◀</i></div><div class="mid">MAN</div>
+              <div class="k sm" data-bit="4"><i>▶</i></div>
+              <div class="mid"></div><div class="k sm" data-bit="8"><i>▼</i></div><div class="mid"></div>
+            </div>
+            <div class="ah-hint"><b>按住持续移动</b>光标<br>需绑 RHG 手动跟踪开关 上/下/左/右<br>BTN8/9/10/5</div>
+          </div>
+        </div>
+        <!-- 左列 3：保持模式 + 配平复位 -->
+        <div class="ah-cl">
+          <h3>周期变距杆 · 力配平/保持模式 + 配平复位</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="16"></div><span>退出 D</span><em>BTN17</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="23"></div><span>姿态 AT</span><em>BTN24</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="24"></div><span>高度 AL</span><em>BTN25</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="3"></div><span>释放 R</span><em>BTN4</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="30"></div><span>配平复位</span><em>BTN31</em></div>
+          </div>
+        </div>
+        <!-- 右列 3：火控雷达模式 + 搜索 / 光标输入 -->
+        <div class="ah-cl">
+          <h3>左手柄 LHG · 火控雷达模式 / 搜索 / 光标输入</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="38"></div><span>FCR GMT</span><em>BTN39</em></div>
+            <div class="ah-b"><div class="k" data-bit="39"></div><span>FCR AMT</span><em>BTN40</em></div>
+            <div class="ah-b"><div class="k" data-bit="37"></div><span>反应搜索</span><em>BTN38</em></div>
+            <div class="ah-b"><div class="k" data-bit="36"></div><span>光标输入</span><em>BTN37</em></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 驾驶员 PLT（周期变距杆 / 总距杆任务握把） ===== -->
+      <div class="ah-grid" id="ahPltGrid">
+        <div class="ah-cl">
+          <h3>周期变距杆 · 武器动作 WAS / 扳机</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="17"></div><span>机炮 G</span><em>BTN18</em></div>
+            <div class="ah-b"><div class="k" data-bit="18"></div><span>火箭 R</span><em>BTN19</em></div>
+            <div class="ah-b"><div class="k" data-bit="19"></div><span>导弹 M</span><em>BTN20</em></div>
+            <div class="ah-b"><div class="k" data-bit="35"></div><span>空对空 A</span><em>BTN36</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="20"></div><span>保险盖</span><em>BTN21</em></div>
+            <div class="ah-b"><div class="k red hold" data-bit="21"></div><span>扳机一档</span><em>BTN22</em></div>
+            <div class="ah-b"><div class="k red hold" data-bit="22"></div><span>扳机二档</span><em>BTN23</em></div>
+          </div>
+        </div>
+        <div class="ah-cl">
+          <h3>总距杆 · 瞄准具选择</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="25"></div><span>FCR</span><em>BTN26</em></div>
+            <div class="ah-b"><div class="k" data-bit="26"></div><span>HMD</span><em>BTN27</em></div>
+            <div class="ah-b"><div class="k" data-bit="27"></div><span>TADS</span><em>BTN28</em></div>
+            <div class="ah-b"><div class="k" data-bit="34"></div><span>LINK</span><em>BTN35</em></div>
+          </div>
+        </div>
+        <div class="ah-cl">
+          <h3>周期变距杆 · 对抗 CMDS / 保持模式</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="10"></div><span>箔条</span><em>BTN11</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="15"></div><span>热诱</span><em>BTN16</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="11"></div><span>CMDS 前</span><em>BTN12</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="12"></div><span>CMDS 后</span><em>BTN13</em></div>
+          </div>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k amber" data-bit="16"></div><span>退出 D</span><em>BTN17</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="23"></div><span>姿态 AT</span><em>BTN24</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="24"></div><span>高度 AL</span><em>BTN25</em></div>
+            <div class="ah-b"><div class="k amber" data-bit="3"></div><span>释放 R</span><em>BTN4</em></div>
+          </div>
+        </div>
+        <div class="ah-cl">
+          <h3>总距杆 · 火控雷达模式</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="38"></div><span>GTM 地面</span><em>BTN39</em></div>
+            <div class="ah-b"><div class="k" data-bit="39"></div><span>ATM 空中</span><em>BTN40</em></div>
+          </div>
+          <div class="ah-hint"><b>驾驶员无 TEDAC 手柄</b><br>FOV / LRF / MAN TRK 属炮手位 TEDAC，<br>本座位不显示（DCS 驾驶员配置无这些命令）。</div>
+        </div>
+        <div class="ah-cl">
+          <h3>总距杆 · 配平复位 / 搜索 / 光标输入</h3>
+          <div class="ah-line">
+            <div class="ah-b"><div class="k" data-bit="30"></div><span>配平复位</span><em>BTN31</em></div>
+            <div class="ah-b"><div class="k" data-bit="37"></div><span>反应搜索</span><em>BTN38</em></div>
+            <div class="ah-b"><div class="k" data-bit="36"></div><span>光标输入</span><em>BTN37</em></div>
+          </div>
+        </div>
+        <div class="ah-cl">
+          <h3>绑定与分工提示</h3>
+          <div class="ah-hint">
+            <b>已绑（来自 DCS 导出）</b>：BTN17/24/25 保持模式、BTN21–23 扳机、BTN26–28 瞄准具、BTN11/16 箔条/热诱。<br>
+            <b>需补绑</b>：BTN4/12/13/30/35–40 及炮手位 BTN5–10/29/31–34（命令均已在导出中确认存在）。<br>
+            <b>双端联合</b>：手机端负责体感周期变距/总距/脚舵与常用扳机，本页按双手分工补其余 HOTAS；同一位号两端共用，DCS 按机型+座位各存一套。
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -892,16 +1109,26 @@ body{ touch-action:none; }
     armBtn.classList.toggle("on", armed);
     armTxt.textContent = armed ? "已解锁" : "解锁";
     armSub.textContent = armed ? "正在发操纵量" : "不发操纵量";
+    // AH-64D 辅助页有自己的解锁键（#deck 在该页收起），两处状态必须一致
+    var ahArm = $("#ahArm");
+    if (ahArm){
+      ahArm.classList.toggle("on", armed);
+      ahArm.textContent = armed ? "已解锁" : "解锁";
+    }
     appEl.classList.toggle("locked", !armed);
   }
 
   function setArmed(on, why){
     armed = on;
+    // 上锁时连切换式保持一起清掉：否则重新解锁的瞬间会把上锁前的
+    // 照射/保持位重放出去（和断线恢复不能重放杆量同一个道理）。
+    if (!on){ releaseAllButtons(); clearLatches(); }
     armUi();
     tip(why || (on ? "已解锁" : "已上锁"));
   }
 
   armBtn.addEventListener("click", function(){ setArmed(!armed); });
+  $("#ahArm").addEventListener("click", function(){ setArmed(!armed); });
 
   function trimUi(){
     var mag = Math.max(Math.abs(trim.x), Math.abs(trim.y));
@@ -953,6 +1180,7 @@ body{ touch-action:none; }
 
 
   var bitCount = {};   // 同一个按钮被多指按住时，别让先松的手指清掉位
+  var latchBits = {};  // AH-64D 照射（BTN32）等切换式：点一下保持，再点一下停
 
   // ---------------------------------------------------------------- 轴：杆盘（纯体感，无触摸）
   // 2026-11-20：盘面**不再吃任何触摸** —— 杆量只来自体感（陀螺仪）。
@@ -1077,6 +1305,9 @@ body{ touch-action:none; }
     for (var k in bitCount){
       if (bitCount[k] > 0) b += Math.pow(2, parseInt(k, 10));
     }
+    for (var k in latchBits){
+      if (latchBits[k]) b += Math.pow(2, parseInt(k, 10));
+    }
     st.b = b;
   }
   function press(el){
@@ -1106,15 +1337,41 @@ body{ touch-action:none; }
     el.classList.remove("on");
   }
 
+  // 切换式保持（AH-64D 照射 BTN32）：地狱火末段导引要持续开激光几十秒，
+  // 手指不可能一直按住，所以点一下置位、再点一下清零。与 Android 战斗页
+  // 的「照射」切换键行为完全一致（两端共用 bit31，切座位/上 lock 都会复位）。
+  function toggleLatch(el){
+    var bit = parseInt(el.dataset.bit, 10);
+    latchBits[bit] = !latchBits[bit];
+    el.classList.toggle("latched", !!latchBits[bit]);
+    recomputeBits();
+    tip(latchBits[bit] ? "照射已开 · 再点一下停止" : "照射已停");
+  }
+  function clearLatches(){
+    latchBits = {};
+    document.querySelectorAll(".k.latch.latched").forEach(function(el){
+      el.classList.remove("latched");
+    });
+    recomputeBits();
+  }
+  function releaseAllButtons(){
+    bitCount = {};
+    document.querySelectorAll(".k.on").forEach(function(el){ el.classList.remove("on"); });
+    recomputeBits();
+  }
+
   document.querySelectorAll(".k").forEach(function(el){
     el.addEventListener("pointerdown", function(e){
       e.preventDefault();
       try { el.setPointerCapture(e.pointerId); } catch(err){}
-      press(el);
+      if (el.dataset.latch === "1") toggleLatch(el);
+      else press(el);
     });
-    el.addEventListener("pointerup", function(e){ e.preventDefault(); release(el); });
-    el.addEventListener("pointercancel", function(){ release(el); });
-    el.addEventListener("lostpointercapture", function(){ release(el); });
+    if (el.dataset.latch !== "1"){
+      el.addEventListener("pointerup", function(e){ e.preventDefault(); release(el); });
+      el.addEventListener("pointercancel", function(){ release(el); });
+      el.addEventListener("lostpointercapture", function(){ release(el); });
+    }
   });
 
   // ---------------------------------------------------------------- 反向开关
@@ -1144,10 +1401,19 @@ body{ touch-action:none; }
   // 四页照 Pixel（仪表/起降/战斗/校准），但语义不同：起降和战斗两页共用
   // 中间那颗杆盘，只换左右两列的内容 —— 两页都要推杆，把杆盘翻走就没法飞了。
   var appEl = $("#app"), PAGE_KEY = "page";
-  var PAGES = { pfd:1, takeoff:1, combat:1, calib:1 };
+  var PAGES = { pfd:1, takeoff:1, combat:1, ah64:1, calib:1 };
 
   function setPage(name, quiet){
     if (!PAGES[name]) name = "takeoff";
+    // 换页不能带着上一页按住的键或切换式照射走（尤其从 AH64 页切走）
+    if (name !== appEl.getAttribute("data-page")){
+      releaseAllButtons(); clearLatches();
+    }
+    var ahAuto = false;
+    if (name === "ah64" && aircraft !== "AH64D" && !quiet){
+      applyAircraft("AH64D", "阿帕奇面板 · 已套 AH-64D 手感预设");
+      ahAuto = true;
+    }
     appEl.setAttribute("data-page", name);
     document.querySelectorAll("#tabs .tb").forEach(function(b){
       b.classList.toggle("on", b.getAttribute("data-page") === name);
@@ -1155,8 +1421,30 @@ body{ touch-action:none; }
     store.set(PAGE_KEY, name);
     // 校准页是唯一需要滚动的页，切进去时顺手把参数刷一遍
     if (name === "calib") paintTune();
-    if (!quiet && name !== "calib") tipEl.textContent = "";
+    if (!quiet && name !== "calib" && !ahAuto) tipEl.textContent = "";
   }
+
+  // ---- AH-64D 座位切换（驾驶员 PLT / 炮手 CPG）----
+  // DCS 两个座位是两套独立键位配置：同一编号在两个座位里绑不同命令。
+  // 切座位时先释放所有按住/保持的位，避免把炮手的照射带到驾驶员位。
+  var ahSeat = store.get("ah64.seat", "CPG");
+  if (ahSeat !== "CPG" && ahSeat !== "PLT") ahSeat = "CPG";
+  function setAhSeat(s, quiet){
+    if (s !== "CPG" && s !== "PLT") return;
+    releaseAllButtons(); clearLatches();
+    ahSeat = s;
+    store.set("ah64.seat", s);
+    appEl.setAttribute("data-ahseat", s);
+    $("#ahCpg").classList.toggle("on", s === "CPG");
+    $("#ahPlt").classList.toggle("on", s === "PLT");
+    $("#ahSub").textContent = s === "CPG"
+      ? "炮手 CPG · TEDAC 左右手柄双手分工，位与 Pixel 端共用"
+      : "驾驶员 PLT · 周期变距/总距杆握把，位与 Pixel 端共用";
+    if (!quiet) tip("已切到 " + (s === "CPG" ? "炮手 CPG" : "驾驶员 PLT"));
+  }
+  $("#ahCpg").addEventListener("click", function(){ setAhSeat("CPG"); });
+  $("#ahPlt").addEventListener("click", function(){ setAhSeat("PLT"); });
+  setAhSeat(ahSeat, true);
 
   document.querySelectorAll("#tabs .tb").forEach(function(b){
     b.addEventListener("click", function(){ setPage(b.getAttribute("data-page")); });
@@ -1645,8 +1933,7 @@ body{ touch-action:none; }
   // ---------------------------------------------------------------- 兜底
   function clearAll(){
     st.r = 0; st.b = 0;
-    bitCount = {};
-    document.querySelectorAll(".k.on").forEach(function(el){ el.classList.remove("on"); });
+    releaseAllButtons(); clearLatches();
     thrId = null; rudId = null; drawRud();
   }
 
