@@ -460,6 +460,37 @@ tbody tr:nth-child(even){background:rgba(95,200,255,.025)}
 nav a .nlbl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav a .pr{margin-left:auto;color:var(--dim);font:10px var(--mono);flex:0 0 auto;white-space:nowrap}
 nav a.on .pr{color:var(--g)}
+
+/* ---- DTC 数据传输卡装载台 ---- */
+.dtcgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:12px;margin:12px 0}
+.dtcpanel{margin:0}
+.dtcpanel h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dtcrow{display:flex;gap:10px;align-items:flex-start;margin:8px 0;flex-wrap:wrap}
+.dtclbl{flex:0 0 74px;font:700 11px var(--mono);color:var(--dim);letter-spacing:.06em;padding-top:6px;text-transform:uppercase}
+.dtcrow .sw{margin:0}
+.dtcbtns{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 8px}
+.dtcbtns .btn{min-height:34px;padding:6px 13px;font-size:12.5px}
+.dtcstatus{background:rgba(8,14,22,.65);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.7;min-height:64px}
+.dtcstatus b{color:var(--fg)}
+.dtcstatus .ok{color:var(--g)}
+.dtcstatus .warn{color:var(--a)}
+.dtcstatus .bad{color:var(--r)}
+.dtcresult{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dtcresult .rit{font-size:12px;color:var(--muted);border-left:2px solid var(--g-line);background:var(--g-bg);padding:5px 9px;border-radius:0 6px 6px 0}
+.dtcresult .rit b{color:var(--g);font-family:var(--mono);font-size:11px}
+.dtcresult .rit.a{border-left-color:var(--a-line);background:var(--a-bg)}
+.dtcresult .rit.a b{color:var(--a)}
+.dtclist li{font-size:12.5px;line-height:1.7;color:#d7e4f2}
+.dtclist li b{color:var(--c);font:600 11.5px var(--mono)}
+.dtctbl td{font-size:12.5px;line-height:1.65}
+.dtctbl td.ic{color:var(--g);font:600 11.5px var(--mono);white-space:nowrap}
+.dtctbl .tg{white-space:nowrap}
+@media(max-width:1020px){.dtcgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .dtclbl{flex:1 1 100%;padding-top:0}
+ .dtcbtns .btn{flex:1 1 auto}
+}
+
 </style></head>
 <body id="top">
 <header class="top"><div class="topin">
@@ -472,6 +503,7 @@ nav a.on .pr{color:var(--g)}
 </div></header>
 <div id="pop" role="tooltip"></div>
 <div class="layout"><aside id="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#63f2ae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.2h20"/><path d="M12 5.2v3.6"/><path d="M7.4 9.6h7.4c2 0 3.6 1.2 4.2 3l.4 1.4h-12c-1.9 0-3.1-1.9-2.4-3.5.3-.6.8-1 1.4-1z"/><path d="M19 12.4h2.6l-.5 1.5H19"/><path d="M8 15.6v2.2M15 15.6v2.2M5.8 17.8h11.4"/></svg></span><span><b>AH-64D 学习台</b><small>APACHE · FULL MANUAL PAGES</small></span></div><div class="nav-group"><div class="nav-title">总览</div><nav><a href="#s-sandbox"><small>00</small>00 交互沙盘 · 开关/MPD</a>
+<a href="#s-dtc" title="DTC 数据传输卡 · 装载台（P164/P169/P229）"><small>DTC</small><span class="nlbl">DTC 数据传输卡 · 装载台</span><small class="pr">P164</small></a>
 <div class="nav-title" style="margin-top:6px">手册章节 · P1–342</div>
 <a href="#c-front" title="封面·健康警告·目录（P1–13）"><small>01</small><span class="nlbl">封面·健康警告·目录</span><small class="pr">P1–13</small></a>
 <a href="#c-install" title="安装和启动（P14–19）"><small>02</small><span class="nlbl">安装和启动</span><small class="pr">P14–19</small></a>
@@ -507,6 +539,7 @@ nav a.on .pr{color:var(--g)}
 <button class="btn primary" id="heroStart" type="button">从 P1 开始读</button>
 <button class="btn" id="heroProc" type="button">跳到 P227 冷起动</button>
 <button class="btn" id="heroSearch" type="button">搜索全册</button>
+<button class="btn" id="heroDtc" type="button">DTC 数据卡</button>
 </div>
 </div>
 <div class="heroscr"><svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -562,6 +595,66 @@ nav a.on .pr{color:var(--g)}
 <div class="panel"><h4>键盘设备 KU 与备用仪表 <span class="tg n">P43-44、P51-52、P72、P175</span> <span class="tg a">面板</span></h4><ul class="ls "><li><strong>KU 数据输入</strong>：按下 MPD 带 <code>&gt;</code> 的标签后出现提示；最多 22 字符，方向键移动覆盖，退格删除，ENTER 发送；无效输入闪烁需修改重输；无提示时可作计算器（数字+四则+ENTER）与记事本（CLR 清除）。</li><li><strong>备用仪表</strong>（应急直流电源）：姿态仪（360° 滚转/85° 俯仰，拉出锁定并回中）；空速表（右侧皮托管 IAS，节）；气压高度表（百英尺指针+中央数字千/万英尺，旋钮调气压）。</li><li><strong>座舱盖抛弃手柄</strong>：旋转 90° 并向内按下，4 块侧板抛离，无需电力。</li><li><strong>处理器选择面板（CPG）</strong>：AUTO / SP1 / SP2 手动指定主系统处理器。</li></ul></div>
 </div>
 <div class="subhead">MPD 页面仿真</div><div class="bezel" id="mpd"><div class="mpdwrap"><div class="vabcol" id="vL"></div><div><div class="mpdscreen" id="mpdScreen"><div class="mtitle"><span id="mpdTitle" data-code="WPN">WPN</span><span id="mpdMeta"></span></div><div style="color:var(--muted);font:12px var(--sans)">选择下方 FAB 或周围 VAB 浏览页面；右侧说明栏显示对应手册字段。</div></div><div class="fabbar"><button class="fab" type="button" data-page="MENU">MENU</button><button class="fab" type="button" data-page="ENG">A/C</button><button class="fab" type="button" data-page="FLT">FLT</button><button class="fab" type="button" data-page="FUEL">FUEL</button><button class="fab" type="button" data-page="PERF">PERF</button><button class="fab" type="button" data-page="UTIL">UTIL</button><button class="fab" type="button" data-page="TSD">TSD</button><button class="fab" type="button" data-page="WPN">WPN</button><button class="fab" type="button" data-page="ASE">ASE</button><button class="fab" type="button" data-page="COM">COM</button><button class="fab" type="button" data-page="VID">VID</button><button class="fab" type="button" data-page="DMS">DMS</button></div></div><div class="vabcol" id="vR"></div></div><div class="vabrow" style="margin-top:8px" id="vT"></div><div class="vabrow" id="vB"></div></div><div class="mpdinfo" id="mpdInfo"></div></section>
+
+<section class="sec" id="s-dtc"><h2>DTC 数据传输卡 · 装载台</h2>
+<p class="lead">DTC（数据传输卡，Data Transfer Cartridge）在机内对应 <b>DMS → DTU 子页面</b>：可用于从 DTC 读取或向其写入数据（P164）。手册里 DTC 的条款分散在 P29 / P101 / P164 / P169 / P176 / P224 / P226 / P229 / P256，下面做成一个可操作的装载台，全部标注原文页码，并按手册写明 EA 版本哪些功能尚未实现。</p>
+
+<div class="dtcgrid">
+<div class="panel dtcpanel">
+<h4>DTC 装载台 <span class="tg a">按 P164 字段</span></h4>
+<div class="dtcrow"><span class="dtclbl">DTU 模式</span><span class="sw" id="dtcMode">
+<button type="button" data-dm="OPER">OPER 运行</button><button type="button" data-dm="STBY">STBY 待机</button></span></div>
+<div class="dtcrow"><span class="dtclbl">数据选择</span><span class="sw" id="dtcCats">
+<button type="button" data-cat="CURRENT MSN">CURRENT MSN</button>
+<button type="button" data-cat="MISSION 1">MISSION 1</button>
+<button type="button" data-cat="MISSION 2">MISSION 2</button>
+<button type="button" data-cat="COMMUNICATION">COMMUNICATION</button>
+<button type="button" data-cat="AVIONICS UPDT">AVIONICS UPDT</button>
+</span></div>
+<div class="dtcbtns"><button type="button" class="btn primary" id="dtcLoad">主载入 LOAD（从 DTC 读取）</button><button type="button" id="dtcReset">复位</button><button type="button" id="dtcShowMpd">在 MPD 中看 DMS → DTU</button></div>
+<div class="dtcstatus" id="dtcStatus"></div>
+<div class="dtcresult" id="dtcResult"></div>
+</div>
+
+<div class="panel dtcpanel">
+<h4>手册口径 · DTC / DTU 关键条款</h4>
+<ul class="ls dtclist">
+<li><b>P164 · 功能定位</b>：DTU 子页面可用于从数据传输卡（DTC）中读取或向其写入数据；<b>目前此子页面并无功能</b>。主载入、数据选择、DTU 模式均标注（未实现）。</li>
+<li><b>P229 · 起动后检查</b>：APU 起动完成后，机组检查单明确写有「DTU 页面 – 选择 LOAD」。</li>
+<li><b>P169 · 关机</b>：关机前 DTU 必须切换为待机（STBY），否则 DTC 可能会发生故障；「总关闭」也会把 DTU 与 IDM 切到待机（未实现）。</li>
+<li><b>P176 · 导航</b>：除非通过 DTC 更新新的位置信息，否则 EGI 对准会使用直升机上次关闭时存储的位置和航向。</li>
+<li><b>P224 · 通信预设</b>：机组共有 60 个预设网络；顶层 COM 页面显示 10 个（任务前计划期间选择、<b>通过 DTC 加载</b>），其余 50 个在预设目录中。</li>
+<li><b>P226 · IDM</b>：可单独传输点、路线、FCR 目标、文本信息、文件，或<b>整个 DTC 任务数据库</b>。</li>
+<li><b>P256 · 任务前规划</b>：航线、预先计划的目标和其他图形控制措施通过数据传输装置（DTU）加载到直升机上，并在 TSD 显示。</li>
+<li><b>P101 · 性能/重量</b>：PERF 的 PLAN 模式使用 DTU 中读取的数值计算；WT 页面的体重与机载设备数值一般从 DTU 自动上传。</li>
+<li><b>P29 · 航电总线</b>：数据传送装置（DTU）接在 MUX 通道 2（与 ASE、飞行控制、导航系统共用）。</li>
+</ul>
+</div>
+</div>
+
+<div class="tw"><table class="dtctbl"><thead><tr><th>P164 字段 / 数据类别</th><th>说明</th><th>当前 EA 状态</th></tr></thead><tbody>
+<tr><td class="ic">主载入</td><td>从 DTC 中载入所有的主要初始数据（LOAD）。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">CURRENT MSN</td><td>当前任务数据；数据选择可切换的种类之一。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">MISSION 1</td><td>任务 1 数据；任务数据库可由 IDM 整体传输（P226），路线/预计划目标经 DTU 加载后在 TSD 显示（P256）。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">MISSION 2</td><td>任务 2 数据，用途同 MISSION 1。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">COMMUNICATION</td><td>通信数据；顶层 COM 的 10 个预设网络由 DTC 加载，其余 50 个在预设目录（P224）。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">AVIONICS UPDT</td><td>航电更新数据。</td><td><span class="tg a">未实现</span></td></tr>
+<tr><td class="ic">DTU 模式</td><td>运行（OPER）与待机（STBY）之间切换；待机模式取消所有上传操作并完成所有下载操作（P164）。关机前必须切 STBY（P169）。</td><td><span class="tg a">未实现</span></td></tr>
+</tbody></table></div>
+
+<div class="panel dtcpanel" style="margin-top:12px">
+<h4>按本手册，DTC 在任务里怎么走一遍</h4>
+<ol class="st2">
+<li><b>任务前规划</b>：准备航线、预计划目标与图形控制措施（经 DTU 加载、TSD 显示，P256）；通信预设中顶层 10 个网络在任务前选择并通过 DTC 加载（P224）；需要时可用 IDM 传整个 DTC 任务数据库（P226）。</li>
+<li><b>APU 起动后</b>：按 P229 检查单进入 <b>DTU 页面 → 选择 LOAD</b>（主载入，从 DTC 载入所有主要初始数据）。</li>
+<li><b>飞行中</b>：EGI 对准若未经 DTC 更新位置，则用上次关机存储位置（P176）；PERF 的 PLAN 模式用 DTU 读取的数值，WT 页数值一般从 DTU 自动上传（P101）。</li>
+<li><b>关机</b>：把 DTU 模式切到 <b>STBY</b>，否则 DTC 可能发生故障（P169）；DMS 关机子页面的「总关闭」会把 DTU 与 IDM 一并切待机（未实现）。</li>
+<li><b>本手册版本现状</b>：DTU 子页面「目前此子页面并无功能」，主载入 / 数据选择 / DTU 模式全部标注（未实现）（P164）——所以装载台用于理解流程与数据类别，不代表游戏内已可操作。</li>
+</ol>
+<div class="nt a" style="margin-top:8px">说明：本手册（Quick Start Manual CN）只描述机内 DMS → DTU 子页面与 DTC 的关系，未包含 DCS 任务编辑器里的 DTC 创建/编辑界面；上面所有条款均来自手册原文页码，未额外发挥。</div>
+</div>
+</section>
+
 <section class="sec" id="c-front"><h2>01 · 封面·健康警告·目录</h2><div class="pgchapter"><span class="rng">手册 P1–P13</span><span class="lead" style="margin:0">共 13 页逐页界面化</span></div><div class="pgcards"><article class="pgcard" id="pg-1" data-p="1"><div class="pgh"><span class="pgno">P1</span><h3>/</h3></div><div class="chips"><span class="lchip">/</span><span class="lchip">DCS</span><span class="lchip">AH</span><span class="lchip">-64D</span><span class="lchip">快速入门手册</span></div></article>
 <article class="pgcard" id="pg-2" data-p="2"><div class="pgh"><span class="pgno">P2</span><h3>目录</h3></div><div class="chips"><span class="lchip">目录</span></div><div class="tw"><table class="tocc"><tbody><tr><td>安装和启动</td><td class="pgc">P14</td></tr><tr><td>游戏问题</td><td class="pgc">P14</td></tr><tr><td>实用链接</td><td class="pgc">P14</td></tr><tr><td>配置您的游戏</td><td class="pgc">P15</td></tr><tr><td>航空器历史</td><td class="pgc">P20</td></tr><tr><td>基韦斯特协议</td><td class="pgc">P20</td></tr><tr><td>先进武装直升机计划</td><td class="pgc">P20</td></tr><tr><td>AH-64A</td><td class="pgc">P21</td></tr><tr><td>AH-64D</td><td class="pgc">P21</td></tr><tr><td>航空器概述</td><td class="pgc">P23</td></tr><tr><td>驾驶舱</td><td class="pgc">P23</td></tr><tr><td>机身</td><td class="pgc">P23</td></tr><tr><td>发动机</td><td class="pgc">P23</td></tr><tr><td>数字发动机计算机和液力机械装置</td><td class="pgc">P24</td></tr><tr><td>起动系统</td><td class="pgc">P24</td></tr><tr><td>消防系统</td><td class="pgc">P24</td></tr><tr><td>辅助动力装置（APU）</td><td class="pgc">P24</td></tr><tr><td>传动系统</td><td class="pgc">P25</td></tr><tr><td>旋翼</td><td class="pgc">P25</td></tr><tr><td>飞行操纵</td><td class="pgc">P25</td></tr></tbody></table></div></article>
 <article class="pgcard" id="pg-3" data-p="3"><div class="pgh"><span class="pgno">P3</span><h3>后备控制系统（BUCS） .....................</h3></div><div class="tw"><table class="tocc"><tbody><tr><td>后备控制系统（BUCS）</td><td class="pgc">P26</td></tr><tr><td>起落架</td><td class="pgc">P26</td></tr><tr><td>燃油系统</td><td class="pgc">P26</td></tr><tr><td>燃油传输子系统</td><td class="pgc">P26</td></tr><tr><td>氮气惰化装置（NIU）</td><td class="pgc">P27</td></tr><tr><td>电气系统</td><td class="pgc">P27</td></tr><tr><td>液压系统</td><td class="pgc">P27</td></tr><tr><td>综合增压空气系统（IPAS）</td><td class="pgc">P28</td></tr><tr><td>防冰系统</td><td class="pgc">P28</td></tr><tr><td>环境控制系统（ECS）</td><td class="pgc">P28</td></tr><tr><td>照明系统</td><td class="pgc">P29</td></tr><tr><td>航电</td><td class="pgc">P29</td></tr><tr><td>通信系统</td><td class="pgc">P29</td></tr><tr><td>识别系统</td><td class="pgc">P30</td></tr><tr><td>导航和定位系统</td><td class="pgc">P30</td></tr><tr><td>传感器和瞄准系统</td><td class="pgc">P31</td></tr><tr><td>AH-64D 武器装备</td><td class="pgc">P32</td></tr><tr><td>M139 区域武器系统</td><td class="pgc">P32</td></tr><tr><td>航空火箭弹子系统</td><td class="pgc">P33</td></tr><tr><td>长弓地狱火模块化导弹系统</td><td class="pgc">P36</td></tr><tr><td>驾驶舱简介</td><td class="pgc">P38</td></tr><tr><td>飞行员驾驶舱</td><td class="pgc">P38</td></tr><tr><td>飞行员驾驶舱，前向</td><td class="pgc">P38</td></tr><tr><td>飞行员驾驶舱，左侧面板</td><td class="pgc">P44</td></tr><tr><td>飞行员驾驶舱，左侧辅助面板</td><td class="pgc">P51</td></tr></tbody></table></div></article>
@@ -1157,6 +1250,7 @@ nav a.on .pr{color:var(--g)}
      var b=ev.target.closest('.vab');if(!b)return;
      $$('.vab',mpd).forEach(function(x){x.classList.remove('act')});b.classList.add('act');
      var lab=b.getAttribute('data-lab'), txt=b.textContent||'', p=PAGE[$('#mpdTitle').getAttribute('data-code')||'MENU'];
+     if(p && (p.t||'').indexOf('DMS')===0 && txt==='DTU'){ showPage('DMSOTHER'); return; }
      minfo.innerHTML='<h4>'+lab+' · '+txt+'</h4><div>在当前页面中，该按钮对应的标签为 <b style="color:var(--g)">'+txt+'</b>。'
        +'具体功能与操作步骤见本页正文对应条目；带 <code>&gt;</code> 的标签可用 KU 输入数据，空心/实心圆表示开关状态。</div>';
    });
@@ -1210,6 +1304,7 @@ $$('.st2 li').forEach(function(li,idx){
  if(hs) hs.addEventListener('click',function(){var t=$('#pg-1'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
  if(hp) hp.addEventListener('click',function(){var t=$('#pg-227'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
  if(hq) hq.addEventListener('click',function(){var q=$('#q'); if(q){q.scrollIntoView({behavior:'smooth',block:'center'}); q.focus()}});
+ var hd=$('#heroDtc'); if(hd) hd.addEventListener('click',function(){var t=$('#s-dtc'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
  /* 阅读进度环 */
  var KEY='ah64d_pages_read_v1', read={}, total=342;
  try{read=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){read={}}
@@ -1231,5 +1326,69 @@ $$('.st2 li').forEach(function(li,idx){
    $$('.pgcard').forEach(function(c){ io.observe(c); });
  }
  upd();
+})();
+
+/* ---- DTC 数据传输卡装载台 ---- */
+(function(){
+ var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+ var CATS={
+  'CURRENT MSN':'当前任务数据：主载入时作为当前任务初始数据载入（P164 数据选择）。',
+  'MISSION 1':'任务 1 数据：任务数据库（点/路线/FCR 目标等）可由 IDM 整体传输（P226），路线经 DTU 载入后在 TSD 显示（P256）。',
+  'MISSION 2':'任务 2 数据：与 MISSION 1 同类的任务数据库。',
+  'COMMUNICATION':'通信数据：顶层 COM 的 10 个预设网络由 DTC 加载，其余 50 个在预设目录（P224）。',
+  'AVIONICS UPDT':'航电更新数据（P164 数据选择）。'
+ };
+ var st={mode:'STBY',cats:{},loaded:false};
+ var box=$('#dtcStatus'), res=$('#dtcResult');
+ if(!box) return;
+ function esc(t){return t.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+ function render(){
+   $$('#dtcMode button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-dm')===st.mode)});
+   $$('#dtcCats button').forEach(function(b){b.classList.toggle('on', !!st.cats[b.getAttribute('data-cat')])});
+   var picked=Object.keys(st.cats).filter(function(k){return st.cats[k]});
+   var html='<b>DTU 模式</b>：<span class="'+(st.mode==='OPER'?'ok':'warn')+'">'+st.mode+(st.mode==='OPER'?' 运行':' 待机')+'</span> · '+
+            (st.mode==='OPER'?'待机模式（STBY）会取消所有上传操作并完成所有下载操作（P164）。':'当前为 STBY：可安全关机（P169）。')+'<br>';
+   html+='<b>已选数据类别</b>：'+(picked.length?picked.map(esc).join(' / '):'<span class="warn">未选择</span>')+'<br>';
+   if(st.mode==='STBY'){
+     html+='<span class="warn">STBY 下无法执行主载入：待机模式会取消所有上传操作（P164），请先切到 OPER。</span>';
+   } else if(!picked.length){
+     html+='<span class="warn">请先选择至少一个数据类别（P164：CURRENT MSN / MISSION 1 / MISSION 2 / COMMUNICATION / AVIONICS UPDT）。</span>';
+   } else if(st.loaded){
+     html+='<span class="bad">主载入 LOAD 已触发</span>：按手册应为「从 DTC 中载入所有的主要初始数据」；'+
+           '<b>当前 EA 版本该功能标注（未实现），机内 DTU 子页面目前无功能（P164）</b>。';
+   } else {
+     html+='<span class="ok">OPER 就绪</span>：按 P229 检查单在 DTU 页面选择 LOAD 执行主载入。';
+   }
+   if(st.mode==='OPER') html+='<br><span class="warn">关机提醒：关机前 DTU 必须切换为 STBY，否则 DTC 可能发生故障（P169）。</span>';
+   box.innerHTML=html;
+   if(res){
+     if(st.loaded && picked.length){
+       res.innerHTML=picked.map(function(k){
+         return '<div class="rit"><b>'+esc(k)+'</b> · '+esc(CATS[k])+'</div>';
+       }).join('')+'<div class="rit a"><b>P164</b> · 以上结果在手册中均标注（未实现）；此处为按手册字段做的流程模拟。</div>';
+     } else { res.innerHTML=''; }
+   }
+ }
+ var mb=$('#dtcMode');
+ if(mb) mb.addEventListener('click',function(ev){var b=ev.target.closest('button[data-dm]'); if(!b) return; st.mode=b.getAttribute('data-dm'); st.loaded=false; render();});
+ var cb=$('#dtcCats');
+ if(cb) cb.addEventListener('click',function(ev){var b=ev.target.closest('button[data-cat]'); if(!b) return; var k=b.getAttribute('data-cat'); st.cats[k]=!st.cats[k]; st.loaded=false; render();});
+ var lb=$('#dtcLoad');
+ if(lb) lb.addEventListener('click',function(){
+   var picked=Object.keys(st.cats).filter(function(k){return st.cats[k]});
+   if(st.mode==='STBY'||!picked.length){ st.loaded=false; render(); return; }
+   st.loaded=true; render();
+ });
+ var rb=$('#dtcReset');
+ if(rb) rb.addEventListener('click',function(){ st.mode='STBY'; st.cats={}; st.loaded=false; render(); });
+ var sm=$('#dtcShowMpd');
+ if(sm) sm.addEventListener('click',function(){
+   var fab=document.querySelector('.fab[data-page="DMS"]');
+   if(fab) fab.click();
+   var t=document.getElementById('mpd');
+   if(t) t.scrollIntoView({behavior:'smooth',block:'center'});
+   if(window.MPDshow) window.MPDshow('DMSOTHER');
+ });
+ render();
 })();
 </script></body></html>
