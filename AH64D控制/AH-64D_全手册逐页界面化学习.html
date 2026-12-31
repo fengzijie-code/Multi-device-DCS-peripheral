@@ -928,7 +928,20 @@ html{scroll-behavior:auto}
 </tbody></table></div>
 </div>
 
-<div class="nt a" style="margin-top:8px">来源：移动 / 锁定 / 缩放规则来自 2026-08 英文全手册 p131–132、p134–135、p359、p411、p413、p415、p417–419、p426–428；DCS 的鼠标点击提示取自本机模组 clickabledata.lua（IAT/OFS 开关 <code>OFS(LMB)/IAT(RMB)</code>、STORE/Update 开关 <code>UPDT(LMB)/STORE(RMB)</code>、RHG 的 SLAVE 按钮与 MAN TRK 四向均可点）与控制导出 Keyboard.html / vJoy（MAN TRK 未绑；FOV 的 Z 键 <code>=</code>，vJoy 的 W/N = JOY_BTN29/30，M/Z 未绑）。中文速查 P251/P254 只写到「拇指压力控制器手动控制 + SLAVE 隶属 + LMC 辅助跟踪」，未写从属自动取消、IAT 门内 / 门外规则与 STORE→T## 流程。</div>
+<div class="panel podpanel" style="margin-top:8px">
+<h4>吊舱转不动？按这个顺序查 <span class="tg n">SLAVE 优先 · 模式联锁 · 极限</span></h4>
+<p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 8px">先记住：<b>指针模式（<code>LAlt+C</code>）下鼠标只移光标、不转头盔</b>；要头盔粗瞄得关掉指针用鼠标转视角（吊舱 slaved 在 GHS 时会跟着视角走）。排查顺序：</p>
+<div class="tw"><table><thead><tr><th>现象</th><th>多半是</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>转头 / 视角动，吊舱跟着动；按住 MAN TRK 没反应</td><td><b>SLAVE 还开着</b>，截获源是 GHS（炮手头盔）——从属优先，手动跟踪要「随动模式未开启」才生效（英文 p359）</td><td>按一下 RHG 的 <b>SLAVE</b> 取消从属，再按住 MAN TRK 上/下/左/右</td></tr>
+<tr><td>HAD 的 Sight Status 显示 <code>FIXED</code>，吊舱死死朝正前</td><td>ACQ=FXD（固定正前 0°/−4.9°）且 SLAVE 开着（英文 p415/p427）</td><td>按一下 <b>SLAVE</b> 解除</td></tr>
+<tr><td>吊舱既不跟头也不听 MAN TRK；HAD 的 Sight Select Status 不是 TADS（<code>C-HMD</code> / <code>C-FCR</code>），TDU 只有头盔符号</td><td>瞄准具不是 TADS（可能误碰 HMD/FCR 档）；TADS 档拨不进去还要查 NVS 联锁（英文 p135/p141）</td><td>RHG <b>瞄准具选择拨回 TADS（右）</b>；TADS 档被禁止 → 看下一条</td></tr>
+<tr><td>TDU 变成头显复示 / 顶部 TAD 没反应 / 瞄准具自动跳 HMD / 视场被锁 Wide</td><td>炮手 NVS 模式在 NORM/FIXED；或飞行员把 TADS 当 NVS（飞行员 NVS 模式 NORM/FIXED 且 NVS 源推到 TADS，英文 p129/p154）</td><td>两席位 NVS 模式都拨 <b>OFF</b>；NVS 源换回 PNVS（单人可先按 <code>1</code> 去后座改完再按 <code>2</code> 回来）</td></tr>
+<tr><td>只动一点点 / 朝某方向转不动；准星闪、Sight Status 显示 <code>LIMITS</code></td><td>视场太窄本来就转得慢；或到了转塔极限（方位约 ±120°、俯仰 +30°/−60°，英文 p152/p154/p415）；DCS 特殊选项 MAN TRK “Ramp-Up” Speed 太靠左（用帽键 / 点击时起步很慢，英文 p23）</td><td>先切 W 宽视场；反向转或转机头；把 Ramp-Up 滑块往右拉</td></tr>
+<tr><td>鼠标按住完全没反应；换键也不动</td><td>鼠标没按在 RHG 拇指控制器的四向热区上（单击只是小步进，必须按住）；或还卡在从属 / 模式问题</td><td>放大座舱 <code>RShift+Num*</code>，鼠标移到图 47「瞄准具手动跟踪」拇指杆上确认高亮；再用 <code>TEDAC; 右手柄</code> →「RHG 手动跟踪 (MAN TRK) 开关 - 上/下/左/右」绑键按住 1–2 秒复测</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="nt a" style="margin-top:8px">来源：移动 / 锁定 / 缩放规则来自 2026-08 英文全手册 p131–132、p134–135、p359、p411、p413、p415、p417–419、p426–428；DCS 的鼠标点击提示取自本机模组 clickabledata.lua（IAT/OFS 开关 <code>OFS(LMB)/IAT(RMB)</code>、STORE/Update 开关 <code>UPDT(LMB)/STORE(RMB)</code>、RHG 的 SLAVE 按钮与 MAN TRK 四向均可点）与控制导出 Keyboard.html / vJoy（MAN TRK 未绑；FOV 的 Z 键 <code>=</code>，vJoy 的 W/N = JOY_BTN29/30，M/Z 未绑）。中文速查 P251/P254 只写到「拇指压力控制器手动控制 + SLAVE 隶属 + LMC 辅助跟踪」，未写从属自动取消、IAT 门内 / 门外规则与 STORE→T## 流程。「转不动」排查表另用到 p23（MAN TRK Ramp-Up）、p129、p135/p141、p152/p154、p415/p427；键位（LAlt+C、RShift+Num*、1/2 换座）取自本机 Keyboard.html 导出。</div>
 </div>
 
 <div class="panel podpanel" style="margin-top:12px">
