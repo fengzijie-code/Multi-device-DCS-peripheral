@@ -551,6 +551,29 @@ nav a.on .pr{color:var(--g)}
 
 /* 长文档锚点跳转改为即时，避免数万像素平滑滚动耗时 */
 html{scroll-behavior:auto}
+
+/* ---- TDU 面板位置示意 ---- */
+.tduwrap{display:grid;grid-template-columns:104px minmax(0,1fr) 118px;gap:8px;align-items:stretch;background:#040b10;border:1px solid var(--line2);border-radius:12px;padding:10px;max-width:720px}
+.tducol{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.tducol.r{border-left:1px dashed var(--line2);padding-left:8px}
+.tducol.l{border-right:1px dashed var(--line2);padding-right:8px}
+.tk{font:10px/1.4 var(--mono);color:var(--muted);background:var(--panel);border:1px solid var(--line2);border-radius:5px;padding:4px 5px;text-align:center}
+.tk.hi{color:#1b1404;background:var(--a);border-color:var(--a);font-weight:700;box-shadow:0 0 12px rgba(245,196,81,.35)}
+.tdumid{display:flex;flex-direction:column;gap:6px}
+.tdutop,.tdubot{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tdutop .tk,.tdubot .tk{flex:1 1 auto}
+.tb{font:10px/1.4 var(--mono);color:var(--g);background:#0c1f18;border:1px solid #235244;border-radius:5px;padding:4px 7px;text-align:center;flex:1 1 auto}
+.tduscr{flex:1;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#04120d;border:1px solid #1f5a45;border-radius:6px;color:var(--g);font:600 12px var(--mono);text-align:center}
+.tduscr small{color:var(--muted);font:10px var(--mono)}
+.sq{width:22px;height:16px;border-radius:3px;background:var(--panel2);border:1px solid var(--line2);flex:0 0 auto}
+@media(max-width:640px){
+ .tduwrap{grid-template-columns:minmax(0,1fr);gap:7px}
+ .tducol{flex-direction:row;flex-wrap:wrap}
+ .tducol.r{border-left:none;padding-left:0;border-top:1px dashed var(--line2);padding-top:7px}
+ .tducol.l{border-right:none;padding-right:0;border-bottom:1px dashed var(--line2);padding-bottom:7px}
+ .tducol .tk{flex:1 1 40%}
+}
+
 </style></head>
 <body id="top">
 <header class="top"><div class="topin">
@@ -802,6 +825,25 @@ html{scroll-behavior:auto}
 <li><b>P148 · 收起</b>：WPN → UTIL → TADS 收起（向后转 180°）；P169 关机子页面的 TADS 电源 / PNVS 电源当前版本标注（未实现）。</li>
 </ul>
 </div>
+</div>
+
+<div class="panel podpanel" id="tdu-layout" style="margin-top:12px">
+<h4>TDU（TEDAC 显示器）面板位置 · 图 45 / P63 界面化复刻</h4>
+<p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 8px">炮手座舱正前方的 TEDAC 中间就是这块 5×5 英寸 TDU。头瞄亮度用的 <b style="color:var(--a)">SYM（符号调整）</b> 在 <b>屏幕右侧边框最上方</b>——<b>DAY/NT/OFF 旋钮下方、BRT 上方</b>；同列的下面依次是 BRT、CON、*（默认）。</p>
+<div class="tduwrap">
+<div class="tducol l">
+<span class="tk">LEV 电平</span><span class="tk">GAIN 增益</span><span class="tk">R/F 对焦</span><span class="tk">AZ / EL</span>
+</div>
+<div class="tdumid">
+<div class="tdutop"><span class="tb">TAD</span><span class="tb">FCR</span><span class="tb">PNV</span><span class="tb">G/S</span><span class="tk">DAY/NT/OFF</span></div>
+<div class="tduscr">TDU 5×5 in 屏幕<br><small>FLIR / DTV 图像 · 4:3</small></div>
+<div class="tdubot"><span class="tb">AZ/EL</span><span class="sq"></span><span class="sq"></span><span class="sq"></span><span class="sq"></span></div>
+</div>
+<div class="tducol r">
+<span class="tk hi">SYM 符号调整</span><span class="tk">BRT 亮度</span><span class="tk">CON 对比度</span><span class="tk">* 默认</span>
+</div>
+</div>
+<div class="nt g" style="margin-top:8px"><b>P64</b>：SYM 设置炮手当前激活瞄准具（TADS / HMD）的符号亮度；点一下步进，按住稍短慢调、按住较久快调。HMD 为当前瞄准具时调的就是头瞄符号亮度；BRT 调图像亮度、CON 调对比度；<code>*</code> 把炮手头盔瞄准具与 TDU 的亮度/对比度恢复默认（日/夜间设置决定默认高低）。TDU 自身的背光/开关是右上角 <code>DAY / NT / OFF</code>（P63），不是头瞄亮度。</div>
 </div>
 
 <div class="panel podpanel" style="margin-top:12px">
