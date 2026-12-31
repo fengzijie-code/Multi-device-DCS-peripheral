@@ -60,3 +60,6 @@ desktop.ini
 
 # https 握手日志（排查用，不进仓库）
 tools/.tls.log
+
+# ---- Tacview 取证大文件（809MB ProcMon 抓取，仅本地留存，禁止入库） ----
+tacview/tacview-renew/t2.csv
