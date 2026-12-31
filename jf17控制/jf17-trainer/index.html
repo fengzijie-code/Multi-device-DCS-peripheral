@@ -349,6 +349,7 @@ td .ref{font:11px var(--mono);color:var(--faint);white-space:nowrap}
     <button class="tab" data-go="sec-ref">⑤ 控件速查</button>
     <button class="tab" data-go="sec-coverage">⑥ 手册覆盖核对</button>
     <button class="tab" data-go="sec-help">⑦ 用法与来源</button>
+    <a class="tab" href="../JF17告警灯英汉对照训练.html" style="text-decoration:none">⑧ 告警灯英汉训练</a>
   </nav>
 </header>
 
@@ -1779,7 +1780,7 @@ function go(id){
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
   window.scrollTo({top:0, behavior:'smooth'});
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) go(b.dataset.go); });
+$('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b && b.tagName === 'BUTTON') go(b.dataset.go); });
 
 /* ---------- 座舱总览 ---------- */
 function renderCockpit(){

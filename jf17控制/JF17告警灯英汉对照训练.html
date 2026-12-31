@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JF-17 告警灯 · 名称 / 中文含义 / 英文含义 · 训练</title>
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#0e131b; --card:#141b25; --card2:#1a2331; --card3:#202b3b;
+  --line:#2a3749; --line2:#3a4a60; --fg:#e9f0f8; --dim:#a1b2c7; --faint:#7488a0;
+  --acc:#58a6ff; --acc-bg:rgba(88,166,255,.12);
+  --ok:#3fb950; --ok-bg:rgba(63,185,80,.12);
+  --bad:#f85149; --bad-bg:rgba(248,81,73,.12);
+  --warn:#e3b341; --warn-bg:rgba(227,179,65,.12);
+  --mono:ui-monospace,Consolas,"Cascadia Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg)}
+body{font:14px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding-bottom:60px}
+button,input,select{font:inherit;color:inherit}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:.3px}
+h3{font-size:15px;margin:0 0 6px}
+h4{font-size:13px;margin:12px 0 6px;color:var(--acc)}
+p{margin:8px 0}
+.lead{color:var(--dim);margin:0 0 14px;font-size:13px}
+.muted{color:var(--dim)}
+.faint{color:var(--faint);font-size:12px}
+.mono{font-family:var(--mono)}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line2);border-radius:20px;font-size:11px;color:var(--dim);background:var(--card2);white-space:nowrap}
+.tag.red{color:#ff9c96;border-color:#7a3b37;background:var(--bad-bg)}
+.tag.amber{color:#f0c86e;border-color:#6b5730;background:var(--warn-bg)}
+.tag.blue{color:#9fd0ff;border-color:#31567c;background:var(--acc-bg)}
+.top{position:sticky;top:0;z-index:30;background:rgba(10,13,18,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top-in{max-width:1180px;margin:auto;padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:700;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;font-weight:400;color:var(--faint);letter-spacing:0}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.stat{min-width:76px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.stat b{display:block;font:700 17px/1.3 var(--mono);color:var(--acc)}
+.stat span{font-size:10px;color:var(--faint)}
+.stat.ok b{color:var(--ok)}
+.chips{max-width:1180px;margin:auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto}
+.chip{padding:8px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dim);cursor:pointer;white-space:nowrap;font-size:13px}
+.chip:hover{color:var(--fg);background:var(--card)}
+.chip.on{color:var(--acc);border-bottom-color:var(--acc);background:var(--acc-bg)}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.view{display:none} .view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.spread{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=search],select,button.act{background:var(--card2);border:1px solid var(--line2);border-radius:7px;padding:6px 10px;cursor:pointer}
+input[type=search]{cursor:text;min-width:260px;flex:1}
+button.act:hover,select:hover{border-color:var(--acc);background:var(--acc-bg)}
+button.act.primary{background:var(--acc-bg);border-color:var(--acc);color:#cfe6ff;font-weight:600}
+button.act.danger{border-color:#6b3232;color:#ffb4b0}
+button.act:disabled{opacity:.4;cursor:not-allowed}
+label.lbl{font-size:12px;color:var(--dim);display:inline-flex;gap:5px;align-items:center}
+.tbl-wrap{overflow:auto;max-height:none;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--acc);font-weight:600;background:var(--card2)}
+tr:hover td{background:var(--card2)}
+td.n{font:700 12.5px var(--mono);white-space:nowrap;color:var(--fg)}
+td.zh{width:28%;color:var(--fg)}
+td.en{width:48%;color:var(--dim)}
+tr.hit td{background:var(--acc-bg)}
+details{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0}
+details[open]{background:var(--card)}
+summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600;outline:none}
+details p,details li{font-size:13px;color:var(--dim)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.qbox{background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:18px;margin-bottom:12px}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qtext{font:700 26px/1.4 var(--mono);margin:14px 0 8px;color:var(--fg);word-break:break-word}
+.qhint{font-size:12px;color:var(--faint)}
+.qans{border-radius:8px;padding:12px 14px;margin:12px 0;border:1px solid var(--line2);background:var(--card);display:none}
+.qans.show{display:block}
+.qans .row1{font-size:15px;color:var(--fg)}
+.qans .row2{font-size:13px;color:var(--dim);margin-top:4px}
+.bar{height:5px;background:var(--card2);border-radius:5px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sw.r{background:var(--bad)} .sw.y{background:var(--warn)}
+@media print{
+  html,body{background:var(--bg);color:var(--fg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top,.chips,.noprint{display:none!important}
+  .view{display:block!important;margin-bottom:20px}
+  details{display:none} details[open]{display:block}
+  th{background:var(--card2)!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">JF-17 告警灯 · 名称 / 中文含义 / 英文含义
+      <small>座舱虚拟按键训练配套 · 依据 DCS JF-17 Thunder Guide p22–23、p127–128、p386–387</small>
+    </div>
+    <div class="stats">
+      <div class="stat ok"><b id="knownCount">0</b><span>已掌握</span></div>
+      <div class="stat"><b id="totalCount">45</b><span>总条数</span></div>
+    </div>
+  </div>
+  <nav class="chips" id="nav">
+    <button class="chip on" data-go="sec-red">① 红灯 19</button>
+    <button class="chip" data-go="sec-yellow">② 黄灯 22</button>
+    <button class="chip" data-go="sec-extra">③ 灯盒之外</button>
+    <button class="chip" data-go="sec-drill">④ 记忆抽背</button>
+    <button class="chip" data-go="sec-notes">⑤ 开车与复位</button>
+  </nav>
+</header>
+
+<main>
+<section class="view on" id="sec-red">
+  <h2>① 红灯 · Warning Lights（一级告警）</h2>
+  <p class="lead">告警灯盒上排 5 行、共 19 盏红灯，直接威胁飞行安全。按灯盒从左上到右下的顺序列出，便于对照座舱位置记忆。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="spread"><h3>名称 — 中文含义 — 英文含义</h3><span class="tag red">Warning Lights</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th style="width:24%">名称</th><th style="width:28%">中文含义</th><th style="width:48%">英文含义</th></tr></thead><tbody id="tbRed"></tbody></table></div>
+      <details>
+        <summary>为什么 REDUCE RPM 和 DL 也是红灯</summary>
+        <p>REDUCE RPM 是发动机转速下降，DL 表示已选中「直连（Direct Link）」飞控构型模式——两者虽不是部件损坏，但都改变操纵边界，因此列入一级告警。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="sec-yellow">
+  <h2>② 黄灯 · Caution Lights（二级告警）</h2>
+  <p class="lead">告警灯盒下排 6 行、共 22 盏黄灯，代表子系统故障、降级或某项增稳／加温关闭。照面板顺序排列。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="spread"><h3>名称 — 中文含义 — 英文含义</h3><span class="tag amber">Caution Lights</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th style="width:24%">名称</th><th style="width:28%">中文含义</th><th style="width:48%">英文含义</th></tr></thead><tbody id="tbYellow"></tbody></table></div>
+      <details>
+        <summary>FCS 1 / FCS 2 / FCS 3 怎么分</summary>
+        <p>同属飞控系统状态灯，数字越大等级越高：FCS 1、FCS 2 为黄灯，FCS 3 为红灯。EFCS 测试时这几盏与 ROLL CAS、YAW CAS 会闪亮。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="sec-extra">
+  <h2>③ 灯盒之外的告警</h2>
+  <p class="lead">除告警灯盒外，HUD、主警告灯与防御系统还有自己的红／黄提示。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="spread"><h3>名称 — 中文含义 — 英文含义</h3><span class="tag blue">HUD / 主警告 / 自卫</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th style="width:24%">名称</th><th style="width:28%">中文含义</th><th style="width:48%">英文含义</th></tr></thead><tbody id="tbExtra"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>RWR 目标符号颜色</h3>
+      <ul>
+        <li><span class="sw y"></span><b>黄色</b>：雷达正在扫描你，尚未锁定（Radar is scanning you but has no lock on you yet）</li>
+        <li><span class="sw r"></span><b>红色</b>：被雷达锁定跟踪，伴随 “Tracking!” 语音（Radar is locking and tracking you）</li>
+        <li><b>闪烁</b>：探测到该雷达平台发射导弹，高频蜂鸣（Missile has been launched by radar emitter）</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="sec-drill">
+  <h2>④ 记忆抽背 · 看名称说中英文</h2>
+  <p class="lead">自测模式：先想答案，再点「显示答案」自评。点「认识」记为已掌握并从本轮队列移除，点「不认识」会留在队列里再练。</p>
+  <div class="card noprint">
+    <div class="row" style="margin-bottom:10px">
+      <label class="lbl">考查方向
+        <select id="dir">
+          <option value="n2zh">名称 → 中文含义</option>
+          <option value="n2en">名称 → 英文含义</option>
+          <option value="zh2n">中文含义 → 名称</option>
+          <option value="mix">中英随机互测</option>
+        </select>
+      </label>
+      <label class="lbl">范围
+        <select id="grp">
+          <option value="all">全部</option>
+          <option value="red">仅红灯</option>
+          <option value="yellow">仅黄灯</option>
+          <option value="extra">仅灯盒之外</option>
+        </select>
+      </label>
+      <button class="act" id="nextBtn">换一题</button>
+      <button class="act danger" id="resetBtn">重置进度</button>
+    </div>
+    <div class="qbox">
+      <div class="qmeta">
+        <span class="tag" id="qTag">红灯</span>
+        <span class="qhint" id="qHint">请先回想答案</span>
+      </div>
+      <div class="qtext" id="qText">—</div>
+      <div class="row noprint">
+        <button class="act primary" id="showBtn">显示答案</button>
+        <button class="act" id="knowBtn" disabled>认识 ✓</button>
+        <button class="act" id="unknowBtn" disabled>不认识 ✗</button>
+      </div>
+      <div class="qans" id="qAns"></div>
+    </div>
+    <div class="spread"><span class="faint" id="roundInfo">本轮待练 0 题</span><span class="faint" id="knownInfo">已掌握 0 / 45</span></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+</section>
+
+<section class="view" id="sec-notes">
+  <h2>⑤ 开车与复位 · 哪些亮着是正常的</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>开车阶段会正常点亮的灯</h3>
+      <ul>
+        <li>N2 低于 60% 时：<code>HYD LOW</code>、<code>AC SYS</code>、<code>DC GEN</code>、<code>TRU</code> 会亮；N2 到 60% 后 <code>HYD LOW</code> 熄灭。</li>
+        <li>通电后：<code>FUEL PUMP</code>、<code>START PUMP</code> 亮；ECS 未置 NORM 时 <code>ECS</code>、<code>CABIN PRESS</code>、<code>EQUIP HOT</code> 亮。</li>
+        <li>告警灯盒亮度旋钮默认关闭，AAP 上电后需旋到 BRT；<code>WARN TEST</code> 按下时全灯自检，松开复位。</li>
+      </ul>
+      <details>
+        <summary>CONFIG 红灯常亮怎么查</summary>
+        <p>绝大多数是构型开关 Ⅰ（AA/AG）没按实际挂载设置。开关 Ⅰ 留在 A/A 时会完全忽略开关 Ⅱ（AG1/AG2）；投掉副油箱或对地弹后也要把 Ⅰ 切回 A/A。滑出前复核一次构型灯是否与挂载一致。</p>
+      </details>
+    </div>
+    <div class="card">
+      <h3>主警告灯与故障清单</h3>
+      <ul>
+        <li>按压 <code>MASTER WARN</code> 只是静音与复位，<b>不消除故障本身</b>。</li>
+        <li>当前有效故障可在 UFCP 的 <code>PFL</code> 故障清单里调出。</li>
+        <li>长时间停在冷暗座舱或按 BIT 自检可能触发随机假故障灯，会自动消失；一直亮要先查真实根因。</li>
+      </ul>
+      <details>
+        <summary>本页依据与边界</summary>
+        <p>英文释义取自 <code>DCS JF-17 Thunder Guide.pdf</code>（Chuck's Guide，2026-10-04 版）p22–23、p31、p127–128、p386–387；灯色与 <code>jf17-trainer/cold-start.html</code> 引用的中文手册一致。LWC 在英文指南中未展开缩写，仅给出原句释义；AVIONS 照录手册原拼写。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ==== @engine:start 告警灯数据与抽背逻辑（纯函数） ==== */
+var LAMPS = [
+  {g:'red',n:'OXY LOW',zh:'氧气罐余量低',en:'Oxygen tank level is low.'},
+  {g:'red',n:'CANOPY',zh:'座舱盖未密封',en:'Canopy is not sealed.'},
+  {g:'red',n:'HYD LOW',zh:'液压压力低',en:'Low hydraulic pressure detected.'},
+  {g:'red',n:'AIR DATA',zh:'大气数据系统故障',en:'Air data system malfunction detected.'},
+  {g:'red',n:'LOW FUEL',zh:'燃油量低',en:'Low fuel level is detected.'},
+  {g:'red',n:'CABIN PRESS',zh:'座舱失压',en:'Cabin pressure decrease is detected.'},
+  {g:'red',n:'REDUCE RPM',zh:'发动机转速降低',en:'Engine RPM is reduced.'},
+  {g:'red',n:'CONFIG',zh:'飞控构型开关设错',en:'Aircraft Flight Control System configuration switch error is detected.'},
+  {g:'red',n:'FUEL PUMP',zh:'燃油泵故障',en:'Fuel pump malfunction is detected.'},
+  {g:'red',n:'AC SYS',zh:'主交流电气系统故障',en:'Main AC electrical system malfunction is detected.'},
+  {g:'red',n:'OIL',zh:'滑油压力低',en:'Low oil pressure detected.'},
+  {g:'red',n:'DL',zh:'已选中「直连」飞控模式',en:'Direct link Flight Control System configuration mode is selected.'},
+  {g:'red',n:'START PUMP',zh:'直流电动油泵故障',en:'DC electric pump malfunction is detected.'},
+  {g:'red',n:'DC GEN',zh:'直流发电机故障',en:'DC generator malfunction is detected.'},
+  {g:'red',n:'STARTER',zh:'发动机起动机故障',en:'Engine starter malfunction.'},
+  {g:'red',n:'FCS 3',zh:'飞控系统 3 级状态',en:'Flight Control System level 3 status.'},
+  {g:'red',n:'BRAKE',zh:'刹车系统故障',en:'Brake malfunction is detected.'},
+  {g:'red',n:'BATT',zh:'电瓶故障',en:'Battery malfunction is detected.'},
+  {g:'red',n:'ENG TEMP',zh:'发动机超温',en:'Engine temperature overheat detected.'},
+
+  {g:'yellow',n:'FCS 2',zh:'飞控系统 2 级状态',en:'Flight Control System level 2 status.'},
+  {g:'yellow',n:'ANTI-SKID',zh:'防滑系统故障',en:'Anti-skid system malfunction is detected.'},
+  {g:'yellow',n:'TRU',zh:'变压整流器故障',en:'Transformer Rectifier Unit malfunction is detected.'},
+  {g:'yellow',n:'ANTI-SURGE',zh:'防喘振阀故障',en:'Anti-surge valve malfunction detected.'},
+  {g:'yellow',n:'FCS 1',zh:'飞控系统 1 级状态',en:'Flight Control System level 1 status.'},
+  {g:'yellow',n:'NWS',zh:'前轮转弯系统故障',en:'Nosewheel steering system malfunction is detected.'},
+  {g:'yellow',n:'STATIC INV',zh:'静止变流器故障',en:'Static inverter malfunction is detected.'},
+  {g:'yellow',n:'ANTI-ICING',zh:'防冰系统故障',en:'Anti-icing system malfunction detected.'},
+  {g:'yellow',n:'ROLL CAS',zh:'滚转控制增稳关闭',en:'Roll CAS (Control Augmentation System) is OFF.'},
+  {g:'yellow',n:'ECS',zh:'环控系统故障',en:'Environment control system malfunction is detected.'},
+  {g:'yellow',n:'EMMC',zh:'机电管理计算机故障',en:'EMMC (Electro Mechanical Management Computer) malfunction is detected.'},
+  {g:'yellow',n:'SEC',zh:'发动机二次控制故障',en:'Secondary engine control malfunction is detected.'},
+  {g:'yellow',n:'YAW CAS',zh:'偏航控制增稳关闭',en:'Yaw CAS (Control Augmentation System) is OFF.'},
+  {g:'yellow',n:'EQUIP HOT',zh:'设备过热',en:'Equipment overheat detected.'},
+  {g:'yellow',n:'LWC',zh:'告警灯系统自身故障',en:'Warning light malfunction detected.'},
+  {g:'yellow',n:'EDU',zh:'发动机控制器／调节器故障',en:'Engine Diagnostic Unit – Engine Controller / Regulator Failure detected.'},
+  {g:'yellow',n:'AUTOPILOT',zh:'自动驾驶关闭',en:'Autopilot is OFF.'},
+  {g:'yellow',n:'PITOT HEAT',zh:'空速管加温故障',en:'Pitot tube heater malfunction detected.'},
+  {g:'yellow',n:'AVIONS',zh:'航电系统故障',en:'Avionics malfunction detected.'},
+  {g:'yellow',n:'DEEC',zh:'数字电子发动机控制故障',en:'Digital electronic engine control malfunction is detected.'},
+  {g:'yellow',n:'EFCS',zh:'应急飞控系统故障',en:'EFCS (Emergency Flight Control System) malfunction is detected.'},
+  {g:'yellow',n:'SEAT',zh:'弹射座椅保险处于 ON',en:'Ejection seat safety is ON.'},
+
+  {g:'extra',n:'MASTER WARN',zh:'主警告灯（按压复位）',en:'Master Warning (Push to Reset)'},
+  {g:'extra',n:'MSL LCH',zh:'导弹发射告警',en:'Missile launch from a platform is detected'},
+  {g:'extra',n:'BINGO FUEL',zh:'油量低于返航油量',en:'Fuel state falls below BINGO fuel limit'},
+  {g:'extra',n:'MISSILE',zh:'导弹逼近告警',en:'Active missile seeker radiation is detected'}
+];
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rowHTML(d){ return '<tr><td class="n">'+esc(d.n)+'</td><td class="zh">'+esc(d.zh)+'</td><td class="en">'+esc(d.en)+'</td></tr>'; }
+function filterLamps(list, q){
+  if(!q) return list;
+  var k=q.trim().toLowerCase();
+  return list.filter(function(d){ return (d.n+' '+d.zh+' '+d.en).toLowerCase().indexOf(k)>=0; });
+}
+function pickPrompt(d, dir){
+  if(dir==='zh2n') return d.zh;
+  return d.n;
+}
+function answerHTML(d, dir){
+  if(dir==='n2en') return '<div class="row1">'+esc(d.en)+'</div><div class="row2">中文含义：'+esc(d.zh)+'</div>';
+  if(dir==='zh2n') return '<div class="row1 mono">'+esc(d.n)+'</div><div class="row2">英文含义：'+esc(d.en)+'</div>';
+  return '<div class="row1">'+esc(d.zh)+'</div><div class="row2">英文含义：'+esc(d.en)+'</div>';
+}
+/* ==== @engine:end ==== */
+
+(function(){
+  var KEY='jf17_warn_lights_known_v1';
+  var $=function(id){ return document.getElementById(id); };
+  var known={};
+  try{ known=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ known={}; }
+
+  var cols={red:'tbRed',yellow:'tbYellow',extra:'tbExtra'};
+  Object.keys(cols).forEach(function(g){
+    $(cols[g]).innerHTML=LAMPS.filter(function(d){ return d.g===g; }).map(rowHTML).join('');
+  });
+  $('totalCount').textContent=LAMPS.length;
+
+  $('nav').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('on',v.id===b.dataset.go); });
+    document.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('on',c===b); });
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  var queue=[], cur=null, answered=false, resets=0, resetTimer=null;
+  function pool(){
+    var g=$('grp').value;
+    return LAMPS.filter(function(d){ return g==='all'||d.g===g; });
+  }
+  function refreshKnown(){
+    var n=LAMPS.filter(function(d){ return known[d.n]; }).length;
+    $('knownCount').textContent=n;
+    $('knownInfo').textContent='已掌握 '+n+' / '+LAMPS.length;
+    $('barFill').style.width=Math.round(n/LAMPS.length*100)+'%';
+  }
+  function next(){
+    var p=pool();
+    if(!queue.length){ queue=p.slice(); for(var i=queue.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=queue[i]; queue[i]=queue[j]; queue[j]=t; } }
+    cur=queue.shift(); answered=false;
+    var dir=$('dir').value; if(dir==='mix') dir=Math.random()<.5?'n2zh':'zh2n';
+    cur._dir=dir;
+    $('qTag').textContent=cur.g==='red'?'红灯 · Warning':(cur.g==='yellow'?'黄灯 · Caution':'灯盒之外');
+    $('qTag').className='tag '+(cur.g==='red'?'red':(cur.g==='yellow'?'amber':'blue'));
+    $('qHint').textContent=dir==='n2zh'?'看名称 → 说中文含义':(dir==='n2en'?'看名称 → 说英文含义':'看中文含义 → 说名称');
+    $('qText').textContent=pickPrompt(cur,dir);
+    $('qAns').className='qans';
+    $('qAns').innerHTML='';
+    $('showBtn').disabled=false;
+    $('knowBtn').disabled=true;
+    $('unknowBtn').disabled=true;
+    $('roundInfo').textContent='本轮待练 '+queue.length+' 题';
+  }
+  $('showBtn').addEventListener('click',function(){
+    if(!cur) return;
+    answered=true;
+    $('qAns').innerHTML=answerHTML(cur,cur._dir);
+    $('qAns').className='qans show';
+    $('showBtn').disabled=true;
+    $('knowBtn').disabled=false;
+    $('unknowBtn').disabled=false;
+  });
+  $('knowBtn').addEventListener('click',function(){
+    if(!cur||!answered) return;
+    known[cur.n]=1; localStorage.setItem(KEY,JSON.stringify(known));
+    refreshKnown(); next();
+  });
+  $('unknowBtn').addEventListener('click',function(){
+    if(!cur||!answered) return;
+    delete known[cur.n]; localStorage.setItem(KEY,JSON.stringify(known));
+    queue.push(cur); refreshKnown(); next();
+  });
+  $('nextBtn').addEventListener('click',next);
+  $('dir').addEventListener('change',function(){ queue=[]; next(); });
+  $('grp').addEventListener('change',function(){ queue=[]; next(); });
+  $('resetBtn').addEventListener('click',function(){
+    resets++;
+    if(resets===1){ this.textContent='再点一次确认清空'; resetTimer=setTimeout(function(){ resets=0; $('resetBtn').textContent='重置进度'; },4000); return; }
+    clearTimeout(resetTimer); resets=0; this.textContent='重置进度';
+    known={}; localStorage.removeItem(KEY); queue=[];
+    refreshKnown(); next();
+  });
+  refreshKnown(); next();
+})();
+</script>
+</body>
+</html>
