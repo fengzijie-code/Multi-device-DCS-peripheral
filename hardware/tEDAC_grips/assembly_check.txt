@@ -1,0 +1,96 @@
+TEDAC grips v0.1 assembly check
+PASS  cap: press travel 0.30-0.45 mm travel=0.35 mm (STEM_PROTRUDE=3.45, SOCKET_D=3.1)
+PASS  cap: skirt fits button hole skirt OD 4.30 < tact hole 4.8 (radial gap 0.25)
+PASS  cap: skirt fits nav hole skirt OD 4.30 < nav hole 6.4
+PASS  cap: bore clears stem bore dia 4.2 vs stem ~3.2-3.6
+PASS  cap button: top wall >= 2.0 mm H=5.8, SOCKET_D=3.10, top=2.70
+PASS  cap button: skirt < 2.6 panel SKIRT_L=2.0 wall=2.6
+PASS  cap hat15: top wall >= 2.0 mm H=6.6, SOCKET_D=3.10, top=3.50
+PASS  cap hat15: skirt < 2.6 panel SKIRT_L=2.0 wall=2.6
+PASS  cap hat17: top wall >= 2.0 mm H=6.6, SOCKET_D=3.10, top=3.50
+PASS  cap hat17: skirt < 2.6 panel SKIRT_L=2.0 wall=2.6
+PASS  cap rocker: top wall >= 2.0 mm H=6.4, SOCKET_D=3.10, top=3.30
+PASS  cap rocker: skirt < 2.6 panel SKIRT_L=2.0 wall=2.6
+PASS  L cover screw (-24.0,163.2): boss pilot is empty I=0.0000
+PASS  L cover screw (-24.0,163.2): boss material 6 mm deep V=62
+PASS  L cover (-24.0,163.2): screw clearance hole
+PASS  L cover (-24.0,163.2): head counterbore
+PASS  L cover screw (24.0,163.2): boss pilot is empty I=0.0000
+PASS  L cover screw (24.0,163.2): boss material 6 mm deep V=62
+PASS  L cover (24.0,163.2): screw clearance hole
+PASS  L cover (24.0,163.2): head counterbore
+PASS  L cover screw (-38.2,112.0): boss pilot is empty I=0.0000
+PASS  L cover screw (-38.2,112.0): boss material 6 mm deep V=62
+PASS  L cover (-38.2,112.0): screw clearance hole
+PASS  L cover (-38.2,112.0): head counterbore
+PASS  L cover screw (38.2,112.0): boss pilot is empty I=0.0000
+PASS  L cover screw (38.2,112.0): boss material 6 mm deep V=62
+PASS  L cover (38.2,112.0): screw clearance hole
+PASS  L cover (38.2,112.0): head counterbore
+PASS  L cover screw (-13.2,24.0): boss pilot is empty I=0.0000
+PASS  L cover screw (-13.2,24.0): boss material 6 mm deep V=62
+PASS  L cover (-13.2,24.0): screw clearance hole
+PASS  L cover (-13.2,24.0): head counterbore
+PASS  L cover screw (13.2,24.0): boss pilot is empty I=0.0000
+PASS  L cover screw (13.2,24.0): boss material 6 mm deep V=62
+PASS  L cover (13.2,24.0): screw clearance hole
+PASS  L cover (13.2,24.0): head counterbore
+PASS  R cover screw (-24.0,163.2): boss pilot is empty I=0.0000
+PASS  R cover screw (-24.0,163.2): boss material 6 mm deep V=62
+PASS  R cover (-24.0,163.2): screw clearance hole
+PASS  R cover (-24.0,163.2): head counterbore
+PASS  R cover screw (24.0,163.2): boss pilot is empty I=0.0000
+PASS  R cover screw (24.0,163.2): boss material 6 mm deep V=62
+PASS  R cover (24.0,163.2): screw clearance hole
+PASS  R cover (24.0,163.2): head counterbore
+PASS  R cover screw (-38.2,112.0): boss pilot is empty I=0.0000
+PASS  R cover screw (-38.2,112.0): boss material 6 mm deep V=62
+PASS  R cover (-38.2,112.0): screw clearance hole
+PASS  R cover (-38.2,112.0): head counterbore
+PASS  R cover screw (38.2,112.0): boss pilot is empty I=0.0000
+PASS  R cover screw (38.2,112.0): boss material 6 mm deep V=62
+PASS  R cover (38.2,112.0): screw clearance hole
+PASS  R cover (38.2,112.0): head counterbore
+PASS  R cover screw (-13.2,24.0): boss pilot is empty I=0.0000
+PASS  R cover screw (-13.2,24.0): boss material 6 mm deep V=62
+PASS  R cover (-13.2,24.0): screw clearance hole
+PASS  R cover (-13.2,24.0): head counterbore
+PASS  R cover screw (13.2,24.0): boss pilot is empty I=0.0000
+PASS  R cover screw (13.2,24.0): boss material 6 mm deep V=62
+PASS  R cover (13.2,24.0): screw clearance hole
+PASS  R cover (13.2,24.0): head counterbore
+PASS  L trigger screw (-6.5,21.0): boss pilot free
+PASS  L trigger screw (-6.5,21.0): wall through-hole
+PASS  L trigger screw (-6.5,21.0): boss material
+PASS  L trigger screw (6.5,21.0): boss pilot free
+PASS  L trigger screw (6.5,21.0): wall through-hole
+PASS  L trigger screw (6.5,21.0): boss material
+PASS  R trigger screw (-6.5,21.0): boss pilot free
+PASS  R trigger screw (-6.5,21.0): wall through-hole
+PASS  R trigger screw (-6.5,21.0): boss material
+PASS  R trigger screw (6.5,21.0): boss pilot free
+PASS  R trigger screw (6.5,21.0): wall through-hole
+PASS  R trigger screw (6.5,21.0): boss material
+PASS  R bezel screw (0.0,139.2): boss pilot free
+PASS  R bezel screw (0.0,139.2): wall through-hole
+PASS  R bezel screw (0.0,112.8): boss pilot free
+PASS  R bezel screw (0.0,112.8): wall through-hole
+PASS  R bezel plate hole (+13.2)
+PASS  R bezel counterbore misses centre hole inner edge r=10.1 > r_hole=10.0
+PASS  R bezel plate hole (-13.2)
+PASS  R bezel counterbore misses centre hole inner edge r=10.1 > r_hole=10.0
+PASS  trigger: no interference with module at rest I=0.000 mm^3
+PASS  trigger: no interference with body at rest I=0.000 mm^3
+PASS  trigger: SW1 contacted before SW2 SW1 contact 2.20 deg, SW2 contact 4.29 deg
+PASS  trigger: SW1 actuated (0.25 mm) before SW2 contact SW1 act 3.60 deg < SW2 contact 4.29 deg
+PASS  trigger: SW2 actuated before hard stop SW2 act 4.97 deg < stop 5.62 deg
+PASS  trigger: SW1 over-travel at stop 0.25-0.65 mm pen=0.61 mm
+PASS  trigger: SW2 over-travel at stop 0.25-0.65 mm pen=0.49 mm
+PASS  trigger: no interference with module at full travel angle=-5.62 deg, I=0.00 mm^3
+PASS  wiring: 59 HID buttons covered n=59 missing=[]
+PASS  wiring: firmware buttons == wiring csv fw=59 csv=59 diff=[]
+PASS  wiring: every switch row matches firmware BUTTON_MAP []
+PASS  files: every manifest part has an STL []
+PASS  parts: cap counts match BOM (5/1/4/12) got {'hat15': 5, 'hat17': 1, 'rocker': 4, 'button': 12}
+
+PASS 93  WARN 0  FAIL 0

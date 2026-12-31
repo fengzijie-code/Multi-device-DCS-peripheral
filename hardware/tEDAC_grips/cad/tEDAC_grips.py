@@ -58,10 +58,16 @@ THUMB_HOLE = 20.0   # PSP thumbstick opening
 # their body sits in the pocket. MEASURE after the parts arrive and update
 # this single number if needed (cap bore depth follows it automatically).
 STEM_PROTRUDE = 3.45
-CAP_GAP = 0.10              # dead travel before the switch is touched
+# Cap rests ON the switch stem: its base floats CAP_PRETRAVEL above the panel so
+# the switch can actually be pushed (if the base sat flush on the panel it would
+# hit the panel face before the switch travels!). Socket ceiling depth below the
+# cap base = STEM_PROTRUDE - CAP_PRETRAVEL.
+CAP_PRETRAVEL = 0.35        # floating gap at rest = press travel (tact switch ~0.25-0.3)
+SOCKET_D = STEM_PROTRUDE - CAP_PRETRAVEL
 BORE_R = 2.1                # cap bore radius (stem ~3.2-3.6 dia)
-SKIRT_R = 2.25              # guide skirt OD 4.5 (fits NAV_HOLE / TACT_HOLE)
+SKIRT_R = 2.15              # guide skirt OD 4.3 (0.25 radial clearance in TACT_HOLE 4.8)
 SKIRT_L = 2.0               # skirt length into the panel hole
+THUMB_SCREW_DY = 13.2       # bezel M3 screws above/below thumbstick centre
 
 # --- silhouette (front view): three rounded rectangles united ---
 HEAD = (86.0, 84.0, 16.0, 0.0, 126.0)    # w, h, corner r, cx, cy  (y 84..168)
@@ -126,6 +132,9 @@ RHG_LAYOUT = dict(
 TRIGGER_PIVOT = (48.5, -8.6)   # (y, z) hinge axis (along X)
 MODULE_T = 3.0                  # trigger module plate thickness
 SPRING_SEAT = (0.0, 32.5)       # spring peg on module plate (x, y)
+BUMP1_GAP = 0.40                # rest gap, 1st detent switch (y=38)
+BUMP2_GAP = 1.60                # rest gap, 2nd detent switch (y=27)
+STOP_Z = -8.2                   # front face of hard-stop block (limits full travel)
 
 
 # ============================================================================
@@ -229,7 +238,7 @@ def build_body(layout):
     if layout["thumb"]:
         cx, cy = layout["thumb"]
         cuts.append(cyl(THUMB_HOLE / 2, cx, cy, -1.0, WALL + 0.2))
-        for dx, dy in ((0.0, 12.5), (0.0, -12.5)):
+        for dx, dy in ((0.0, THUMB_SCREW_DY), (0.0, -THUMB_SCREW_DY)):
             x, y = cx + dx, cy + dy
             cuts.append(cyl(1.7, x, y, -1.0, WALL + 0.2))
             adds.append(cyl(4.0, x, y, WALL, WALL + 8.0)
@@ -271,7 +280,7 @@ def build_trigger_module():
     for sx in (-1.0, 1.0):
         adds.append(box(3.3, 11.0, sx * 8.35, 48.5, -12.0, z0))
     # stop block (limits full travel)
-    adds.append(box(10.0, 6.0, 0.0, 18.0, -7.7, z0))
+    adds.append(box(10.0, 6.0, 0.0, 18.0, STOP_Z, z0))
     # spring peg (holds a small compression spring)
     adds.append(cyl(1.4, SPRING_SEAT[0], SPRING_SEAT[1], -5.6, z0))
     # spring cup on plate? (peg only; trigger has the cup)
@@ -310,10 +319,10 @@ def build_trigger():
 
     adds = []
     # bump 1 -> 1st trigger switch (y=38, gap 0.7 at rest)
-    tip_z = -T.STEM_PROTRUDE if False else -STEM_PROTRUDE
-    adds.append(box(6.0, 3.0, 0.0, 38.0, -8.4, tip_z - 0.70))
-    # bump 2 -> 2nd trigger switch (y=27, gap 1.9 at rest)
-    adds.append(box(6.0, 3.0, 0.0, 27.0, -9.9, tip_z - 1.90))
+    tip_z = -STEM_PROTRUDE
+    adds.append(box(6.0, 3.0, 0.0, 38.0, -8.4, tip_z - BUMP1_GAP))
+    # bump 2 -> 2nd trigger switch (y=27)
+    adds.append(box(6.0, 3.0, 0.0, 27.0, -9.9, tip_z - BUMP2_GAP))
     # spring cup on trigger back (around spring at y=32.5)
     cup = cyl(2.4, SPRING_SEAT[0], SPRING_SEAT[1], -9.8, -7.0)
     cup = cup.cut(cyl(1.3, SPRING_SEAT[0], SPRING_SEAT[1], -10.0, -6.8))
@@ -332,7 +341,7 @@ def build_thumb_bezel(center):
     plate = cyl(17.0, cx, cy, -MODULE_T, 0.0)
     cuts = [cyl(THUMB_HOLE / 2, cx, cy, -10.0, 1.0)]
     adds = []
-    for dy in (12.5, -12.5):
+    for dy in (THUMB_SCREW_DY, -THUMB_SCREW_DY):
         x, y = cx, cy + dy
         cuts.append(cyl(1.7, x, y, -10.0, 1.0))
         cuts.append(cyl(3.1, x, y, -10.0, -MODULE_T + 1.5))
@@ -406,7 +415,7 @@ def _cap_installed(kind):
                 body = body.cut(box(1.6, 1.2, sx * 5.55, yy, -H + 1.2, -1.8))
 
     # bore + guide skirt
-    bore_top = -(STEM_PROTRUDE + CAP_GAP)
+    bore_top = -SOCKET_D
     bore_bot = (SKIRT_L if skirt else H) + 0.1
     body = body.cut(cyl(bore_r, 0, 0, bore_top, bore_bot))
     if skirt:
@@ -466,6 +475,8 @@ def build_test_coupon():
     cuts.append(cyl(TOGGLE_HOLE / 2, 0.0, -10.0, -1.0, 7.0))
     # label pocket
     cuts.append(box(40.0, 6.0, 0.0, -14.0, 5.0, 7.0))
+    # M3 screw boss test tower (pilot dia 2.7 x 9 deep, like the back-cover bosses)
+    adds.append(cyl(3.4, 30.0, -11.0, 6.0, 15.5).cut(cyl(1.35, 30.0, -11.0, 6.5, 16.0)))
     s = union_all(base, adds)
     s = cut_all(s, cuts)
     return s.clean()

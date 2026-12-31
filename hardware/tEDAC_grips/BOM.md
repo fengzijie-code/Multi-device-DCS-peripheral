@@ -46,7 +46,7 @@
 | `cap_rocker_11x19.stl` | 4 | LHG 3（IAT/OFS、STORE/UPDT、FCR 扫描）+ RHG 1（MTT） |
 | `cap_button_d11.stl` | 12 | LHG 5 + RHG 7 |
 | `cap_toggle_knob.stl` | 3 | 3 个 MTS-103 拨杆帽（压在拨杆上） |
-| `test_coupon.stl` | 1 | **先打这个**：验证 5 向开关 / 6×6 长柄 / M6 拨动开关孔位 |
+| `test_coupon.stl` | 1 | **先打这个**：验证 5 向开关 / 6×6 长柄 / M6 拨动开关孔位 + M3 背盖螺丝柱试拧位（φ2.7×9） |
 
 推荐的打印建议：PETG 或 PLA；层高 0.2 mm；壁厚 3 圈（1.2 mm）× 3；填充 25%；主体无需支撑；帽类**顶面贴床**、开口朝上打印（STL 已按此方向导出，无需旋转）。
 
