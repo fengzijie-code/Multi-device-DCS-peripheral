@@ -1,0 +1,62 @@
+﻿手柄,控件,物理元件,MCP地址,端口,芯片引脚(DIP28),HID按钮号,DCS建议绑定命令(AH-64D CPG),备注
+LHG,IAT/OFS 开关 → IAT,5向开关 UP,0x20,GPA0,21,1,LHG 图像自动跟踪/偏置开关 - IAT/中立,
+LHG,IAT/OFS 开关 → OFS,5向开关 DOWN,0x20,GPA1,22,2,LHG 图像自动跟踪/偏置开关 - OFS/中立,
+LHG,TADS FOV → W 宽,5向开关 RIGHT,0x20,GPA2,23,3,LHG TADS FOV 开关 - W (宽),
+LHG,TADS FOV → M 中,5向开关 DOWN,0x20,GPA3,24,4,LHG TADS FOV 开关 - M (中),
+LHG,TADS FOV → N 窄,5向开关 LEFT,0x20,GPA4,25,5,LHG TADS FOV 开关 - N (窄),
+LHG,TADS FOV → Z 放大,5向开关 UP,0x20,GPA5,26,6,LHG TADS FOV 开关 - Z (放大),
+LHG,视频录制按钮,6x6 轻触,0x20,GPA6,27,7,—（DCS 未实装）,留空可装装饰盖
+LHG,TADS 传感器选择 → FLIR,MTS-103 拨 A 脚,0x20,GPA7,28,8,LHG TADS 传感器选择开关 - FLIR,三档：A=FLIR / 中=TV / B=DVO（固件虚拟 8/9/10）
+LHG,WAS → GUN 机炮,5向开关 UP,0x20,GPB0,1,11,LHG 武器动作 (WAS) 开关 - G (机炮),
+LHG,WAS → RKT 火箭弹,5向开关 LEFT,0x20,GPB1,2,12,LHG 武器动作 (WAS) 开关 - R (火箭弹),
+LHG,WAS → MSL 导弹,5向开关 RIGHT,0x20,GPB2,3,13,LHG 武器动作 (WAS) 开关 - M (导弹),
+LHG,WAS → ATA 空对空,5向开关 DOWN,0x20,GPB3,4,14,LHG 武器动作 (WAS) 开关 - A (空对空),
+LHG,STORE/UPDT → STORE,5向开关 UP,0x20,GPB4,5,15,LHG 存储/更新开关 - STORE/中立,
+LHG,STORE/UPDT → UPDT,5向开关 DOWN,0x20,GPB5,6,16,LHG 存储/更新开关 - UPDT/中立,DCS 未实装
+LHG,FCR 模式 → GTM,5向开关 UP,0x20,GPB6,7,17,LHG 火控雷达模式开关 - GMT (地面目标瞄准模式),
+LHG,FCR 模式 → RMAP,5向开关 RIGHT,0x20,GPB7,8,18,LHG 火控雷达模式开关 - RMAP (雷达地图),
+LHG,FCR 模式 → ATM,5向开关 DOWN,0x21,GPA0,21,19,LHG 火控雷达模式开关 - AMT (空中目标瞄准模式),DCS 中文导出写作 AMT
+LHG,FCR 模式 → TPM,5向开关 LEFT,0x21,GPA1,22,20,LHG 火控雷达模式开关 - TPM (地形剖面模式),
+LHG,光标控制器 → 上,5向开关 UP,0x21,GPA2,23,21,LHG 光标 - 上,
+LHG,光标控制器 → 下,5向开关 DOWN,0x21,GPA3,24,22,LHG 光标 - 下,
+LHG,光标控制器 → 左,5向开关 LEFT,0x21,GPA4,25,23,LHG 光标 - 左,
+LHG,光标控制器 → 右,5向开关 RIGHT,0x21,GPA5,26,24,LHG 光标 - 右,
+LHG,光标控制器 → 按下,5向开关 CENTER,0x21,GPA6,27,25,LHG 光标输入扳机,
+LHG,光标显示器选择 (L/R),6x6 轻触,0x21,GPA7,28,26,LHG 光标显示器选择 (L/R) 按钮,
+LHG,武器扳机 → 第一段,长柄轻触 6x6x9.5,0x21,GPB0,1,27,LHG 武器扳机开关 - 第一段,触发模块内 SW1 (y=38)
+LHG,武器扳机 → 第二段,长柄轻触 6x6x9.5,0x21,GPB1,2,28,LHG 武器扳机开关 - 第二段,触发模块内 SW2 (y=27)
+LHG,FCR 扫描 → S 单次,5向开关 UP,0x21,GPB2,3,29,LHG 火控雷达扫描开关 - S (单次)/中立,
+LHG,FCR 扫描 → C 连续,5向开关 DOWN,0x21,GPB3,4,30,LHG 火控雷达扫描开关 - C (连续)/中立,
+LHG,CUED 搜索按钮,6x6 轻触,0x21,GPB4,5,31,LHG 反应搜索按钮,
+LHG,LMC 按钮,6x6 轻触,0x21,GPB5,6,32,LHG 线性运动补偿 (LMC) 按钮,
+LHG,CAGE 按钮,6x6 轻触,0x21,GPB6,7,33,—（DCS no function）,留空可装装饰盖
+LHG,TADS 传感器选择 → DVO,MTS-103 拨 B 脚,0x21,GPB7,8,10,LHG TADS 传感器选择开关 - DVO,与 0x20 GPA7 组成三档；中间=TV(9)
+RHG,FCR 扫描角度 → W,5向开关 RIGHT,0x22,GPA0,21,34,RHG 火控雷达扫描角度开关 - W (宽),
+RHG,FCR 扫描角度 → M,5向开关 DOWN,0x22,GPA1,22,35,RHG 火控雷达扫描角度开关 - M (中等),
+RHG,FCR 扫描角度 → N,5向开关 LEFT,0x22,GPA2,23,36,RHG 火控雷达扫描角度开关 - N (窄),
+RHG,FCR 扫描角度 → Z,5向开关 UP,0x22,GPA3,24,37,RHG 火控雷达扫描角度开关 - Z (放大),
+RHG,C-Scope 按钮,6x6 轻触,0x22,GPA4,25,38,RHG C显按钮,
+RHG,FLIR 极性按钮,6x6 轻触,0x22,GPA5,26,39,RHG FLIR 极性按钮,
+RHG,LT 开关 → A 自动,MTS-103 拨 A 脚,0x22,GPA6,27,40,RHG 激光跟踪器模式 (LT) 开关 - A (自动),三档：A=A / 中=O(41) / B=M(42)
+RHG,LT 开关 → M 手动,MTS-103 拨 B 脚,0x22,GPA7,28,42,RHG 激光跟踪器模式 (LT) 开关 - M (手动),
+RHG,瞄准具选择 → HMD,5向开关 UP,0x22,GPB0,1,43,RHG 瞄准具选择开关 - HMD,
+RHG,瞄准具选择 → FCR,5向开关 LEFT,0x22,GPB1,2,44,RHG 瞄准具选择开关 - FCR,
+RHG,瞄准具选择 → TADS,5向开关 RIGHT,0x22,GPB2,3,45,RHG 瞄准具选择开关 - TADS,
+RHG,瞄准具选择 → LINK,5向开关 DOWN,0x22,GPB3,4,46,RHG 瞄准具选择开关 - LINK,
+RHG,IAT 极性 → W 白,MTS-103 拨 A 脚,0x22,GPB4,5,47,RHG 图像自动跟踪 (IAT) 极性开关 - W (白),三档：A=W / 中=A(48) / B=B
+RHG,IAT 极性 → B 黑,MTS-103 拨 B 脚,0x22,GPB5,6,49,RHG 图像自动跟踪 (IAT) 极性开关 - B (黑),
+RHG,瞄准具隶属 (SLAVE) 按钮,6x6 轻触,0x22,GPB6,7,50,RHG 瞄准具隶属按钮,
+RHG,MAN TRK 摇杆按压,PSP 摇杆自带按压,0x22,GPB7,8,51,—（DCS 无独立命令）,可空置
+RHG,FCR 放大 (DISPLAY ZOOM) 按钮,6x6 轻触,0x23,GPA0,21,52,RHG 火控雷达放大按钮,
+RHG,LRFD 扳机 → 第一段,长柄轻触 6x6x9.5,0x23,GPA1,22,53,RHG LRFD 扳机 - 第一段,触发模块内 SW1 (y=38)
+RHG,LRFD 扳机 → 第二段,长柄轻触 6x6x9.5,0x23,GPA2,23,54,RHG LRFD 扳机 - 第二段,触发模块内 SW2 (y=27)
+RHG,MTT 调升 → 向前,5向开关 UP,0x23,GPA3,24,55,RHG 多目标跟踪调升开关 - 向前/中立,
+RHG,MTT 调升 → 向后,5向开关 DOWN,0x23,GPA4,25,56,RHG 多目标跟踪调升开关 - 向后/中立,
+RHG,光标输入按钮,6x6 轻触,0x23,GPA5,26,57,RHG 光标输入按钮,
+RHG,HDD/HOD 按钮,6x6 轻触,0x23,GPA6,27,58,RHG HDD/HOD 选择按钮,DCS currently not used
+RHG,导弹步进按钮,6x6 轻触,0x23,GPA7,28,59,—（DCS 未实装 RHG 侧；总距杆上有同名命令）,可空置或自行映射到总距的导弹步进
+RHG,MAN TRK 拇指杆 X轴,PSP 摇杆 X 电位器,ADS1115 0x48,AIN0,模块脚 AIN0,X轴(0..4095 居中2048),RHG 手动跟踪控制器 - X轴,"ADS1115 VDD=3V3, GND; I2C SDA/SCL 共用"
+RHG,MAN TRK 拇指杆 Y轴,PSP 摇杆 Y 电位器,ADS1115 0x48,AIN1,模块脚 AIN1,Y轴(0..4095 居中2048),RHG 手动跟踪控制器 - Y轴,"ADS1115 VDD=3V3, GND; I2C SDA/SCL 共用"
+LHG,TADS 传感器选择 → TV（中间档）,MTS-103 两侧都不通,—(固件虚拟),0x20.GPA7 + 0x21.GPB7,—,9,LHG TADS 传感器选择开关 - TV,两脚都断 = 中间档
+RHG,LT 开关 → O 关闭（中间档）,MTS-103 两侧都不通,—(固件虚拟),0x22.GPA6 + 0x22.GPA7,—,41,RHG 激光跟踪器模式 (LT) 开关 - O (关闭),两脚都断 = 中间档
+RHG,IAT 极性 → A 自动（中间档）,MTS-103 两侧都不通,—(固件虚拟),0x22.GPB4 + 0x22.GPB5,—,48,RHG 图像自动跟踪 (IAT) 极性开关 - A (自动),两脚都断 = 中间档

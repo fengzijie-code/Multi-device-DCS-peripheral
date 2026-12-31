@@ -1,0 +1,538 @@
+"""
+TEDAC LHG / RHG functional grips - parametric CadQuery generator.
+
+AH-64D CPG TEDAC left/right handgrips, 3D-printable functional replica
+(controls per DCS AH-64D Flight Manual p131-135, figs 46/47).
+
+Coordinate system (mm):
+  X = right(+) / left(-)   (looking at the front face)
+  Y = up
+  Z = depth: front face at z = 0, body extends to z = +DEPTH (back side),
+      caps / trigger module sit at z < 0 (outside / user side).
+
+Print orientation notes:
+  * body, cover, trigger module, bezel: flat face on the build plate (flip as needed)
+  * caps: socket opening down is fine (short bridge), or flip with socket up
+All layout / hardware dimensions live in the CONFIG section below. Change a number,
+re-run `python cad/tEDAC_grips.py` and everything regenerates.
+"""
+import os
+import math
+import json
+
+import cadquery as cq
+from cadquery import exporters
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+STL_DIR = os.path.join(ROOT, "stl")
+STEP_DIR = os.path.join(ROOT, "step")
+PREVIEW_DIR = os.path.join(ROOT, "preview")
+for d in (STL_DIR, STEP_DIR, PREVIEW_DIR):
+    os.makedirs(d, exist_ok=True)
+
+# ============================================================================
+# CONFIG - verify against the parts you actually buy
+# ============================================================================
+WALL = 2.6          # shell wall thickness
+DEPTH = 30.0        # body depth (front face z=0 .. back opening z=DEPTH)
+COVER_T = 2.8       # back cover thickness
+
+# --- 5-way tactile navigation switch (K2-6639DP / SOQ-152 class, 6x6x5) ---
+NAV_BODY = 6.5      # pocket inner size
+NAV_BOSS = 10.6     # boss outer size
+NAV_HOLE = 6.4      # hole through front wall (stem + tilt clearance)
+# --- 6x6x5 tactile push button ---
+TACT_BODY = 6.5
+TACT_BOSS = 10.6
+TACT_HOLE = 4.8
+# shared pocket depth: switch body height (~3.6) + clearance
+SW_POCKET = 4.2
+BOSS_H = 4.9
+
+TOGGLE_HOLE = 6.4   # MTS-103 M6 bushing clearance
+THUMB_HOLE = 20.0   # PSP thumbstick opening
+
+# --- long-stem switches: how far the actuator pokes out of the front face ---
+# 6x6x9.5 tact and 6x6x10-ish 5-way nav switches protrude about 3.4 mm when
+# their body sits in the pocket. MEASURE after the parts arrive and update
+# this single number if needed (cap bore depth follows it automatically).
+STEM_PROTRUDE = 3.45
+CAP_GAP = 0.10              # dead travel before the switch is touched
+BORE_R = 2.1                # cap bore radius (stem ~3.2-3.6 dia)
+SKIRT_R = 2.25              # guide skirt OD 4.5 (fits NAV_HOLE / TACT_HOLE)
+SKIRT_L = 2.0               # skirt length into the panel hole
+
+# --- silhouette (front view): three rounded rectangles united ---
+HEAD = (86.0, 84.0, 16.0, 0.0, 126.0)    # w, h, corner r, cx, cy  (y 84..168)
+NECK = (58.0, 44.0, 12.0, 0.0, 78.0)     # (y 56..100)
+HANDLE = (36.0, 74.0, 12.0, 0.0, 39.0)   # (y 2..76)
+
+COVER_SCREWS = [(-24.0, 163.2), (24.0, 163.2),
+                (-38.2, 112.0), (38.2, 112.0),
+                (-13.2, 24.0), (13.2, 24.0)]
+
+# --- control layouts -------------------------------------------------------
+# nav  : 5-way tactile switch   (name, x, y, cap_kind)
+# tact : 6x6x5 tactile button   (name, x, y)
+# long : 6x6x9.5 long-stem tact for 2-stage trigger (name, x, y)
+# toggle: 3-position MTS-103    (name, x, y)
+LHG_LAYOUT = dict(
+    hand="L",
+    nav=[
+        ("IAT_OFS", -29.0, 152.0, "rocker"),
+        ("FOV", 0.0, 153.0, "hat"),
+        ("FCR_MODE", -29.0, 129.0, "hat"),
+        ("CURSOR", 0.0, 127.0, "hat17"),
+        ("WAS", 29.0, 129.0, "hat"),
+        ("STORE_UPDT", 29.0, 104.0, "rocker"),
+        ("FCR_SCAN", -14.0, 86.0, "rocker"),
+    ],
+    tact=[
+        ("VIDEO_REC", -29.0, 106.0),
+        ("CUR_DISP_SEL", 0.0, 106.0),
+        ("LMC", 14.0, 86.0),
+        ("CUED", -14.0, 68.0),
+        ("CAGE", 14.0, 68.0),
+    ],
+    long=[("WEAPON_TRIG1", 0.0, 38.0), ("WEAPON_TRIG2", 0.0, 27.0)],
+    toggle=[("SENSOR_SELECT", 29.0, 152.0)],
+    thumb=None,
+    trigger=dict(screws=[(-6.5, 21.0), (6.5, 21.0)]),
+)
+
+RHG_LAYOUT = dict(
+    hand="R",
+    nav=[
+        ("SCAN_SIZE", -28.0, 153.0, "hat"),
+        ("SIGHT_SELECT", -28.0, 129.0, "hat"),
+        ("MTT_PROMOTE", -14.0, 86.0, "rocker"),
+    ],
+    tact=[
+        ("C_SCOPE", 0.0, 153.0),
+        ("FLIR_POLARITY", 28.0, 129.0),
+        ("SIGHT_SLAVE", 0.0, 102.0),
+        ("DISPLAY_ZOOM", 28.0, 102.0),
+        ("CURSOR_ENTER", 14.0, 86.0),
+        ("HDD_HOD", -15.0, 68.0),
+        ("MISSILE_ADV", 15.0, 68.0),
+    ],
+    long=[("LRFD_TRIG1", 0.0, 38.0), ("LRFD_TRIG2", 0.0, 27.0)],
+    toggle=[("LT_SWITCH", 28.0, 152.0), ("IAT_POLARITY", -28.0, 105.0)],
+    thumb=(0.0, 126.0),
+    trigger=dict(screws=[(-6.5, 21.0), (6.5, 21.0)]),
+)
+
+TRIGGER_PIVOT = (48.5, -8.6)   # (y, z) hinge axis (along X)
+MODULE_T = 3.0                  # trigger module plate thickness
+SPRING_SEAT = (0.0, 32.5)       # spring peg on module plate (x, y)
+
+
+# ============================================================================
+# basic primitives
+# ============================================================================
+def rrect(w, h, r, cx, cy, z0, z1):
+    """Rounded rectangle prism from z0 to z1 (vertical edges filleted)."""
+    if z1 < z0:
+        z0, z1 = z1, z0
+    s = (cq.Workplane("XY").workplane(offset=z0).center(cx, cy)
+         .rect(w, h).extrude(z1 - z0))
+    rr = min(r, w / 2 - 0.05, h / 2 - 0.05)
+    if rr > 0.05:
+        s = s.edges("|Z").fillet(rr)
+    return s
+
+
+def box(w, h, cx, cy, z0, z1):
+    if z1 < z0:
+        z0, z1 = z1, z0
+    return (cq.Workplane("XY").workplane(offset=z0).center(cx, cy)
+            .rect(w, h).extrude(z1 - z0))
+
+
+def cyl(r, x, y, z0, z1, n=32):
+    if z1 < z0:
+        z0, z1 = z1, z0
+    return (cq.Workplane("XY").workplane(offset=z0).center(x, y)
+            .circle(r).extrude(z1 - z0))
+
+
+def cyl_x(r, y, z, x0, x1):
+    """Cylinder whose axis is along X (for hinge bores / pins)."""
+    if x1 < x0:
+        x0, x1 = x1, x0
+    return (cq.Workplane("YZ").center(y, z).circle(r)
+            .extrude(x1 - x0).translate((x0, 0, 0)))
+
+
+def union_all(base, parts):
+    for p in parts:
+        base = base.union(p)
+    return base
+
+
+def cut_all(base, parts):
+    for p in parts:
+        base = base.cut(p)
+    return base
+
+
+def silhouette(inset=0.0, z0=0.0, z1=DEPTH):
+    shapes = []
+    for (w, h, r, cx, cy) in (HEAD, NECK, HANDLE):
+        ww, hh = w - 2 * inset, h - 2 * inset
+        if ww <= 0 or hh <= 0:
+            continue
+        shapes.append(rrect(ww, hh, max(r - inset, 0.8), cx, cy, z0, z1))
+    s = shapes[0]
+    for sh in shapes[1:]:
+        s = s.union(sh)
+    return s
+
+
+# ============================================================================
+# body shell
+# ============================================================================
+def switch_boss(x, y, kind):
+    """Sleeve behind the front wall holding a 5-way nav or 6x6 tact switch."""
+    if kind == "nav":
+        body, boss, hole = NAV_BODY, NAV_BOSS, NAV_HOLE
+    else:
+        body, boss, hole = TACT_BODY, TACT_BOSS, TACT_HOLE
+    sleeve = box(boss, boss, x, y, WALL, WALL + BOSS_H)
+    pocket = box(body, body, x, y, WALL - 0.05, WALL + SW_POCKET + 1.0)
+    return sleeve.cut(pocket), cyl(hole / 2, x, y, -1.0, WALL + 0.2)
+
+
+def build_body(layout):
+    body = silhouette(0.0, 0.0, DEPTH).cut(silhouette(WALL, WALL, DEPTH + 1.0))
+
+    adds, cuts = [], []
+    for name, x, y, kind in layout["nav"]:
+        b, h = switch_boss(x, y, "nav")
+        adds.append(b)
+        cuts.append(h)
+    for name, x, y in list(layout["tact"]) + list(layout["long"]):
+        b, h = switch_boss(x, y, "tact")
+        adds.append(b)
+        cuts.append(h)
+    for name, x, y in layout["toggle"]:
+        cuts.append(cyl(TOGGLE_HOLE / 2, x, y, -1.0, WALL + 0.2))
+
+    # trigger module mounting bosses (screw from outside through module plate)
+    for (x, y) in layout["trigger"]["screws"]:
+        cuts.append(cyl(1.7, x, y, -1.0, WALL + 0.2))
+        adds.append(cyl(4.0, x, y, WALL, WALL + 8.0)
+                    .cut(cyl(1.35, x, y, WALL, WALL + 8.3)))
+
+    # thumbstick bezel
+    if layout["thumb"]:
+        cx, cy = layout["thumb"]
+        cuts.append(cyl(THUMB_HOLE / 2, cx, cy, -1.0, WALL + 0.2))
+        for dx, dy in ((0.0, 12.5), (0.0, -12.5)):
+            x, y = cx + dx, cy + dy
+            cuts.append(cyl(1.7, x, y, -1.0, WALL + 0.2))
+            adds.append(cyl(4.0, x, y, WALL, WALL + 8.0)
+                        .cut(cyl(1.35, x, y, WALL, WALL + 8.3)))
+
+    # back cover screw bosses (hang from back rim, pilot hole 9 mm deep)
+    for (x, y) in COVER_SCREWS:
+        adds.append(cyl(3.4, x, y, DEPTH - 9.0, DEPTH))
+        cuts.append(cyl(1.35, x, y, DEPTH - 9.0, DEPTH + 1.0))
+
+    body = union_all(body, adds)
+    body = cut_all(body, cuts)
+    return body.clean()
+
+
+def build_cover(hand):
+    cov = silhouette(0.0, DEPTH, DEPTH + COVER_T)
+    cuts = []
+    for (x, y) in COVER_SCREWS:
+        cuts.append(cyl(1.7, x, y, DEPTH - 0.5, DEPTH + COVER_T + 1))
+        cuts.append(cyl(3.1, x, y, DEPTH + COVER_T - 1.7, DEPTH + COVER_T + 1))
+    # cable exit notch at bottom
+    if hand == "L":
+        cuts.append(box(12.0, 10.0, 0.0, 4.0, DEPTH - 0.5, DEPTH + COVER_T + 1))
+    else:
+        cuts.append(box(8.0, 8.0, 0.0, 3.0, DEPTH - 0.5, DEPTH + COVER_T + 1))
+    return cut_all(cov, cuts).clean()
+
+
+# ============================================================================
+# trigger module (bolted onto front face) + trigger lever
+# ============================================================================
+def build_trigger_module():
+    z0, z1 = -MODULE_T, 0.0
+    plate = rrect(20.0, 42.0, 5.0, 0.0, 37.0, z0, z1)
+
+    adds, cuts = [], []
+    # hinge ears
+    for sx in (-1.0, 1.0):
+        adds.append(box(3.3, 11.0, sx * 8.35, 48.5, -12.0, z0))
+    # stop block (limits full travel)
+    adds.append(box(10.0, 6.0, 0.0, 18.0, -7.7, z0))
+    # spring peg (holds a small compression spring)
+    adds.append(cyl(1.4, SPRING_SEAT[0], SPRING_SEAT[1], -5.6, z0))
+    # spring cup on plate? (peg only; trigger has the cup)
+
+    # screw clearance + counterbores for M3 x 14
+    for (x, y) in ((-6.5, 21.0), (6.5, 21.0)):
+        cuts.append(cyl(1.7, x, y, -10.0, 1.0))
+        cuts.append(cyl(3.1, x, y, -10.0, z0 + 1.5))
+    # clearance holes for the two long-stem trigger switches
+    for y in (38.0, 27.0):
+        cuts.append(cyl(2.75, 0.0, y, -10.0, 1.0))
+
+    mod = union_all(plate, adds)
+    mod = cut_all(mod, cuts)
+    # hinge bore through both ears
+    mod = mod.cut(cyl_x(1.65, TRIGGER_PIVOT[0], TRIGGER_PIVOT[1], -12.0, 12.0))
+    return mod.clean()
+
+
+def build_trigger():
+    px, pz = 0.0, 0.0
+    py, pzf = TRIGGER_PIVOT   # py=48.5, pzf=-8.6
+
+    # barrel around pivot
+    barrel = cyl_x(4.2, py, pzf, -5.0, 5.0).cut(cyl_x(1.65, py, pzf, -6.0, 6.0))
+
+    # blade profile in (Y, Z) plane
+    pts = [
+        (44.8, -6.2), (45.2, -9.8), (44.2, -11.0), (38.0, -11.8),
+        (30.0, -12.6), (20.0, -13.0), (18.0, -12.9), (18.0, -11.2),
+        (27.0, -9.8), (36.0, -8.7), (43.0, -6.9),
+    ]
+    blade = (cq.Workplane("YZ").moveTo(pts[0][0], pts[0][1])
+             .polyline([(p[0], p[1]) for p in pts[1:]]).close()
+             .extrude(11.0).translate((-5.5, 0, 0)))
+
+    adds = []
+    # bump 1 -> 1st trigger switch (y=38, gap 0.7 at rest)
+    tip_z = -T.STEM_PROTRUDE if False else -STEM_PROTRUDE
+    adds.append(box(6.0, 3.0, 0.0, 38.0, -8.4, tip_z - 0.70))
+    # bump 2 -> 2nd trigger switch (y=27, gap 1.9 at rest)
+    adds.append(box(6.0, 3.0, 0.0, 27.0, -9.9, tip_z - 1.90))
+    # spring cup on trigger back (around spring at y=32.5)
+    cup = cyl(2.4, SPRING_SEAT[0], SPRING_SEAT[1], -9.8, -7.0)
+    cup = cup.cut(cyl(1.3, SPRING_SEAT[0], SPRING_SEAT[1], -10.0, -6.8))
+    adds.append(cup)
+
+    trig = union_all(barrel, [blade] + adds)
+    trig = cut_all(trig, [cyl_x(1.65, py, pzf, -6.5, 6.5)])
+    return trig.clean(), barrel
+
+
+# ============================================================================
+# thumbstick bezel / clamp (RHG)
+# ============================================================================
+def build_thumb_bezel(center):
+    cx, cy = center
+    plate = cyl(17.0, cx, cy, -MODULE_T, 0.0)
+    cuts = [cyl(THUMB_HOLE / 2, cx, cy, -10.0, 1.0)]
+    adds = []
+    for dy in (12.5, -12.5):
+        x, y = cx, cy + dy
+        cuts.append(cyl(1.7, x, y, -10.0, 1.0))
+        cuts.append(cyl(3.1, x, y, -10.0, -MODULE_T + 1.5))
+    # NB: thumbstick module is hot-glued to the bezel / body opening (no clamp posts,
+    # they would collide with the solid front wall). A generic clamp ring is still
+    # exported in case you prefer to sandwich the module behind the bezel.
+    b = plate
+    b = cut_all(b, cuts)
+    b = b.faces(">Z").edges().chamfer(0.8) if False else b
+    return b.clean()
+
+
+def build_thumb_clamp(center):
+    cx, cy = center
+    ring = cyl(14.5, cx, cy, 0.0, 2.5).cut(cyl(7.5, cx, cy, -1.0, 3.5))
+    cuts = []
+    for dx in (12.5, -12.5):
+        cuts.append(cyl(1.1, cx + dx, cy, -1.0, 3.5))
+    ring = cut_all(ring, cuts)
+    return ring.clean()
+
+
+# ============================================================================
+# caps (pushed onto switch stems)
+# ============================================================================
+CAP_PROFILES = {
+    # kind: (outer diameter or (w,h), height, top style)
+    "button": dict(d=11.4, h=5.8, top="dish"),
+    "hat15": dict(d=15.5, h=6.6, top="dish"),
+    "hat17": dict(d=17.0, h=6.6, top="dish"),
+    "rocker": dict(w=11.0, h=19.0, r=4.5, height=6.4, top="flat"),
+    "toggle": dict(d=8.4, h=7.0, top="flat", bore=1.55, skirt=False),
+}
+
+
+def _cap_installed(kind):
+    """Cap in installed orientation: base plane at z=0, body toward -z, skirt toward +z."""
+    p = CAP_PROFILES[kind]
+    bore_r = p.get("bore", BORE_R)
+    skirt = p.get("skirt", True)
+    H = p["height"] if "height" in p else p["h"]
+    if "d" in p:
+        body = cyl(p["d"] / 2, 0, 0, -H, 0.0)
+    else:
+        body = rrect(p["w"], p["h"], p["r"], 0, 0, -H, 0.0)
+
+    if kind in ("hat15", "hat17"):
+        # thumb dish (sphere cut ~2.3 mm deep)
+        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + 2.3))
+        body = body.cut(cq.Workplane(obj=sphere))
+        for i in range(8):
+            ang = i * 45.0 + 22.5
+            g = cyl(0.8, p["d"] / 2 + 0.2, 0, -H + 0.5, -3.2)
+            body = body.cut(g.rotate((0, 0, 0), (0, 0, 1), ang))
+        try:
+            body = body.faces(">Z").edges().chamfer(0.6)   # base rim
+        except Exception:
+            pass
+    elif kind == "button":
+        try:
+            body = body.faces(">Z").edges().chamfer(0.7)
+        except Exception:
+            pass
+    elif kind == "rocker":
+        try:
+            body = body.faces(">Z").edges().chamfer(0.8)
+        except Exception:
+            pass
+        for yy in (-5.5, 0.0, 5.5):
+            for sx in (-1, 1):
+                body = body.cut(box(1.6, 1.2, sx * 5.55, yy, -H + 1.2, -1.8))
+
+    # bore + guide skirt
+    bore_top = -(STEM_PROTRUDE + CAP_GAP)
+    bore_bot = (SKIRT_L if skirt else H) + 0.1
+    body = body.cut(cyl(bore_r, 0, 0, bore_top, bore_bot))
+    if skirt:
+        ring = cyl(SKIRT_R, 0, 0, 0.0, SKIRT_L).cut(cyl(bore_r, 0, 0, -0.1, SKIRT_L + 0.1))
+        body = body.union(ring)
+    return body.clean()
+
+
+def cap_print_ready(shape_installed, kind):
+    """Shift so the top face (installed z=-H) sits at z=0: print top-face-down, no supports."""
+    p = CAP_PROFILES[kind]
+    H = p["height"] if "height" in p else p["h"]
+    return shape_installed.translate((0, 0, H))
+
+
+def build_cap_button(print_ready=False):
+    s = _cap_installed("button")
+    return cap_print_ready(s, "button") if print_ready else s
+
+
+def build_cap_hat(d=15.5, print_ready=False):
+    kind = "hat17" if abs(d - 17.0) < 0.1 else "hat15"
+    s = _cap_installed(kind)
+    return cap_print_ready(s, kind) if print_ready else s
+
+
+def build_cap_rocker(print_ready=False):
+    s = _cap_installed("rocker")
+    return cap_print_ready(s, "rocker") if print_ready else s
+
+
+def build_cap_toggle(print_ready=False):
+    s = _cap_installed("toggle")
+    return cap_print_ready(s, "toggle") if print_ready else s
+
+
+def build_installed_cap(kind):
+    return _cap_installed(kind)
+
+
+# ============================================================================
+# test coupon (validate switch fits before printing full grips)
+# ============================================================================
+def build_test_coupon():
+    base = rrect(72.0, 40.0, 5.0, 0.0, 0.0, 0.0, 6.0)
+    adds, cuts = [], []
+    # 5-way nav pocket + hole
+    b, h = switch_boss(-22.0, 6.0, "nav")
+    adds.append(b); cuts.append(h)
+    # tact pocket + hole
+    b, h = switch_boss(0.0, 6.0, "tact")
+    adds.append(b); cuts.append(h)
+    # long-stem tact pocket + hole
+    b, h = switch_boss(22.0, 6.0, "tact")
+    adds.append(b); cuts.append(h)
+    # toggle hole
+    cuts.append(cyl(TOGGLE_HOLE / 2, 0.0, -10.0, -1.0, 7.0))
+    # label pocket
+    cuts.append(box(40.0, 6.0, 0.0, -14.0, 5.0, 7.0))
+    s = union_all(base, adds)
+    s = cut_all(s, cuts)
+    return s.clean()
+
+
+# ============================================================================
+# export
+# ============================================================================
+def export_stl(shape, name, tol=0.15, ang=0.25):
+    path = os.path.join(STL_DIR, name + ".stl")
+    exporters.export(shape, path, tolerance=tol, angularTolerance=ang)
+    return path
+
+
+def export_step(shape, name):
+    path = os.path.join(STEP_DIR, name + ".step")
+    exporters.export(shape, path)
+    return path
+
+
+def main():
+    manifest = {"parts": [], "notes": "all dims in mm"}
+
+    def add(shape, name, stl=True, step=False):
+        if stl:
+            export_stl(shape, name)
+        if step:
+            export_step(shape, name)
+        try:
+            bb = shape.val().BoundingBox()
+            size = [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)]
+        except Exception:
+            size = None
+        manifest["parts"].append({"name": name, "bbox_mm": size})
+        print("exported", name, size)
+
+    # bodies + covers
+    for layout, hand in ((LHG_LAYOUT, "L"), (RHG_LAYOUT, "R")):
+        body = build_body(layout)
+        add(body, f"TEDAC_{'LHG' if hand == 'L' else 'RHG'}_body", step=True)
+        cover = build_cover(hand)
+        add(cover, f"TEDAC_{'LHG' if hand == 'L' else 'RHG'}_cover", step=True)
+
+    # trigger module + trigger (identical for both grips)
+    mod = build_trigger_module()
+    add(mod, "trigger_module", step=True)
+    trig, _ = build_trigger()
+    add(trig, "trigger_lever", step=True)
+
+    # thumbstick bezel / clamp
+    thumb_c = RHG_LAYOUT["thumb"]
+    add(build_thumb_bezel(thumb_c), "RHG_thumb_bezel", step=True)
+
+    # caps
+    add(build_cap_button(True), "cap_button_d11", step=True)
+    add(build_cap_hat(15.5, True), "cap_hat_d15")
+    add(build_cap_hat(17.0, True), "cap_hat_d17", step=True)
+    add(build_cap_rocker(True), "cap_rocker_11x19", step=True)
+    add(build_cap_toggle(True), "cap_toggle_knob")
+
+    # test coupon
+    add(build_test_coupon(), "test_coupon", step=True)
+
+    with open(os.path.join(ROOT, "parts_manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    print("done")
+
+
+if __name__ == "__main__":
+    main()

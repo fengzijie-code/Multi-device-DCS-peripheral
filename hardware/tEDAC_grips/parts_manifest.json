@@ -1,0 +1,109 @@
+{
+  "parts": [
+    {
+      "name": "TEDAC_LHG_body",
+      "bbox_mm": [
+        86.1,
+        166.1,
+        30.1
+      ]
+    },
+    {
+      "name": "TEDAC_LHG_cover",
+      "bbox_mm": [
+        86.1,
+        166.1,
+        2.9
+      ]
+    },
+    {
+      "name": "TEDAC_RHG_body",
+      "bbox_mm": [
+        86.1,
+        166.1,
+        30.1
+      ]
+    },
+    {
+      "name": "TEDAC_RHG_cover",
+      "bbox_mm": [
+        86.1,
+        166.1,
+        2.9
+      ]
+    },
+    {
+      "name": "trigger_module",
+      "bbox_mm": [
+        20.0,
+        43.0,
+        12.0
+      ]
+    },
+    {
+      "name": "trigger_lever",
+      "bbox_mm": [
+        11.0,
+        34.7,
+        8.9
+      ]
+    },
+    {
+      "name": "RHG_thumb_bezel",
+      "bbox_mm": [
+        34.0,
+        34.0,
+        3.1
+      ]
+    },
+    {
+      "name": "cap_button_d11",
+      "bbox_mm": [
+        11.4,
+        11.4,
+        7.8
+      ]
+    },
+    {
+      "name": "cap_hat_d15",
+      "bbox_mm": [
+        15.9,
+        15.9,
+        7.9
+      ]
+    },
+    {
+      "name": "cap_hat_d17",
+      "bbox_mm": [
+        17.4,
+        17.4,
+        8.2
+      ]
+    },
+    {
+      "name": "cap_rocker_11x19",
+      "bbox_mm": [
+        11.1,
+        19.1,
+        8.4
+      ]
+    },
+    {
+      "name": "cap_toggle_knob",
+      "bbox_mm": [
+        8.4,
+        8.4,
+        7.0
+      ]
+    },
+    {
+      "name": "test_coupon",
+      "bbox_mm": [
+        72.0,
+        40.0,
+        7.5
+      ]
+    }
+  ],
+  "notes": "all dims in mm"
+}
