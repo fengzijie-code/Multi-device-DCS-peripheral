@@ -99,3 +99,23 @@ jsonl 管线：重启 DCS 进任务 → 跑 `tools\record.bat` → 飞 30-90 秒
 3. **看 Discard**：dcs.log 搜 `Discarding`——0.00s = 数据流没进录制器（回到第 2 步）；正常时长却被丢 = 检查选项里 Auto discard 最低时长。
 4. **找对位置**：ACMI 在 `Documents\Tacview\`（文件名是飞行**开始**时间，双后缀 `.zip.acmi`，资源管理器搜索容易漏，直接进目录看）；jsonl 在 `tools\tests\fixtures\recording\`（不是根 `tests\`）。
 5. **与试用状态无关**：试用重置只动 `HKCU\Software\Microsoft\MSDP`，不影响任何录制链路。
+
+---
+
+## 六、2026-12-31 复发记录（第二种乱码，可直接照抄处置）
+
+**现象**：Tacview 不记录；`Documents\Tacview\` 出现 **0 字节** `.acmi`；dcs.log 里没有 `TACVIEW.EXPORT.LUA` 行、没有 `Recording flight data`/`Discarding` 行；但有这条：
+
+```
+ALERT EDCORE: Can't execute Lua file ...\Saved Games\DCS\Scripts\Export.lua
+  - [string "...Export.lua"]:15: unexpected symbol near 'local'
+```
+
+**原因**：Export.lua 又被外部工具保存坏了（12/25 晚）。这次是 **UTF-8 被当 GBK 解码再存 UTF-8** 的乱码（`闂傚倷绀侀幖` 型，尺寸 51KB→111KB(01:22)→201KB(22:35)），比上次的 Latin-1 级联更凶——**它吃掉了换行符**，注释把后面的代码吞了（`local CFG = {` 表没闭合→语法错）。GBK 型乱码**不能**用反转法完美还原（PUA 字符卡住）。
+
+**恢复**：用上次留的 `Export.lua.broken-15MB-20261220` 再做 10 轮 Latin-1 反转 → 得到 12/20 已验证过的 51,398 字节金版 → 末尾补回 Tacview dofile 行 → 写回（本次 = 51,863 字节）。对比过：12/25 的"编辑"没有留下任何新函数或新代码（44 函数两边一致），无需抢救。
+
+**防再犯**：
+- 目录里现在有 `Export.lua.bak-golden-20261220`（51,398 字节干净金版）——出事直接拿它 + 重挂 dofile 行恢复。
+- `ls -la Export.lua` 一看尺寸：正常 ~51.8KB。**超过 60KB = 又被编码搞坏了**。
+- 任何改 Export.lua 的工具必须 UTF-8 保存；改完必查 dcs.log 有没有 `Can't execute Lua file`。
