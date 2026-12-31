@@ -491,6 +491,30 @@ nav a.on .pr{color:var(--g)}
  .dtcbtns .btn{flex:1 1 auto}
 }
 
+
+/* ---- TADS / PNVS 吊舱控制台 ---- */
+.podgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:12px;margin:12px 0}
+.podpanel{margin:0}
+.podpanel h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.podrow{display:flex;gap:8px;align-items:flex-start;margin:8px 0;flex-wrap:wrap}
+.podlbl{flex:0 0 60px;font:700 11px var(--mono);color:var(--dim);letter-spacing:.06em;padding-top:6px;text-transform:uppercase}
+.podrow .sw{margin:0;gap:4px}
+.podrow .sw button{font:11px var(--mono);padding:5px 8px;min-width:0;border-radius:7px}
+#podAutoWrap button{font:11.5px var(--sans);padding:5px 10px}
+.podstatus{background:rgba(8,14,22,.65);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.75;margin-top:10px}
+.podstatus b{color:var(--fg)}
+.podstatus .ok{color:var(--g)}
+.podstatus .warn{color:var(--a)}
+.podstatus .bad{color:var(--r)}
+.podstatus .chips{margin:4px 0 0}
+.podinfo{margin-top:8px;background:var(--g-bg);border-left:2px solid var(--g-line);border-radius:0 7px 7px 0;padding:8px 11px;font-size:12.5px;color:#d7e4f2;line-height:1.7;min-height:44px}
+.podinfo b{color:var(--g);font:600 11.5px var(--mono)}
+@media(max-width:1020px){.podgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ .podlbl{flex:1 1 100%;padding-top:0}
+ .podrow .sw button{flex:1 1 auto}
+}
+
 </style></head>
 <body id="top">
 <header class="top"><div class="topin">
@@ -504,6 +528,7 @@ nav a.on .pr{color:var(--g)}
 <div id="pop" role="tooltip"></div>
 <div class="layout"><aside id="sidebar"><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#63f2ae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.2h20"/><path d="M12 5.2v3.6"/><path d="M7.4 9.6h7.4c2 0 3.6 1.2 4.2 3l.4 1.4h-12c-1.9 0-3.1-1.9-2.4-3.5.3-.6.8-1 1.4-1z"/><path d="M19 12.4h2.6l-.5 1.5H19"/><path d="M8 15.6v2.2M15 15.6v2.2M5.8 17.8h11.4"/></svg></span><span><b>AH-64D 学习台</b><small>APACHE · FULL MANUAL PAGES</small></span></div><div class="nav-group"><div class="nav-title">总览</div><nav><a href="#s-sandbox"><small>00</small>00 交互沙盘 · 开关/MPD</a>
 <a href="#s-dtc" title="DTC 数据传输卡 · 装载台（P164/P169/P229）"><small>DTC</small><span class="nlbl">DTC 数据传输卡 · 装载台</span><small class="pr">P164</small></a>
+<a href="#s-pod" title="TADS / PNVS 吊舱 · 开机与使用（P146–P148 / P249–P254）"><small>POD</small><span class="nlbl">TADS / PNVS 吊舱 · 开机与使用</span><small class="pr">P146</small></a>
 <div class="nav-title" style="margin-top:6px">手册章节 · P1–342</div>
 <a href="#c-front" title="封面·健康警告·目录（P1–13）"><small>01</small><span class="nlbl">封面·健康警告·目录</span><small class="pr">P1–13</small></a>
 <a href="#c-install" title="安装和启动（P14–19）"><small>02</small><span class="nlbl">安装和启动</span><small class="pr">P14–19</small></a>
@@ -540,6 +565,7 @@ nav a.on .pr{color:var(--g)}
 <button class="btn" id="heroProc" type="button">跳到 P227 冷起动</button>
 <button class="btn" id="heroSearch" type="button">搜索全册</button>
 <button class="btn" id="heroDtc" type="button">DTC 数据卡</button>
+<button class="btn" id="heroPod" type="button">吊舱开机</button>
 </div>
 </div>
 <div class="heroscr"><svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -652,6 +678,84 @@ nav a.on .pr{color:var(--g)}
 <li><b>本手册版本现状</b>：DTU 子页面「目前此子页面并无功能」，主载入 / 数据选择 / DTU 模式全部标注（未实现）（P164）——所以装载台用于理解流程与数据类别，不代表游戏内已可操作。</li>
 </ol>
 <div class="nt a" style="margin-top:8px">说明：本手册（Quick Start Manual CN）只描述机内 DMS → DTU 子页面与 DTC 的关系，未包含 DCS 任务编辑器里的 DTC 创建/编辑界面；上面所有条款均来自手册原文页码，未额外发挥。</div>
+</div>
+</section>
+
+
+<section class="sec" id="s-pod"><h2>TADS / PNVS 吊舱 · 开机与使用</h2>
+<p class="lead">吊舱指 <b>AN/ASQ-170 M-TADS</b>（目标截获与指定瞄准具，含 FLIR / DTV / LRFD / LST）与 <b>AN/AAQ-11 M-PNVS</b>（飞行员夜视系统）。开机与操作分布在 P59–68、P146–148、P249–254；下面按「电源 → TDU → 瞄准具 → 传感器/视场 → 图像 → 跟踪 → 激光 → 收起」串成一台可操作的吊舱控制台，所有说明标注手册页码。</p>
+
+<div class="podgrid">
+<div class="panel podpanel">
+<h4>吊舱控制台 <span class="tg n">TEDAC / WPN UTIL / 总距杆</span></h4>
+<div class="podrow"><span class="podlbl">通电</span><span class="sw" id="podAutoWrap">
+<button type="button" id="podAuto" title="直升机通电约 1 分钟后 TADS / FLIR / PNVS 自动通电">模拟通电 1 分钟（自动通电）</button>
+<button type="button" id="podReset">复位</button></span></div>
+<div class="podrow"><span class="podlbl">电源</span><span class="sw" id="podPwr">
+<button type="button" data-pw="pnvs">PNVS 电源</button>
+<button type="button" data-pw="tads">TADS 电源</button>
+<button type="button" data-pw="flir">TADS FLIR</button>
+<button type="button" data-pw="laser">TADS 激光</button>
+</span></div>
+<div class="podrow"><span class="podlbl">TDU</span><span class="sw" id="podTdu">
+<button type="button" data-tdu="DAY">DAY</button><button type="button" data-tdu="NT">NT</button><button type="button" data-tdu="OFF">OFF</button>
+</span><span class="sw" id="podSrc">
+<button type="button" data-src="TAD">视频 TAD</button><button type="button" data-src="PNV">PNV</button><button type="button" data-src="FCR">FCR</button><button type="button" data-src="G/S">G/S</button>
+</span></div>
+<div class="podrow"><span class="podlbl">瞄准具</span><span class="sw" id="podSight">
+<button type="button" data-sight="TADS">CPG 瞄准具 TADS</button><button type="button" data-sight="HMD">HMD</button><button type="button" data-sight="FCR">FCR</button>
+</span><span class="sw" id="podNvs">
+<button type="button" data-nvs="PNVS">飞行员 NVS 源 PNVS</button><button type="button" data-nvs="TADS">TADS</button>
+</span></div>
+<div class="podrow"><span class="podlbl">传感器</span><span class="sw" id="podSensor">
+<button type="button" data-sensor="FLIR">FLIR 红外</button><button type="button" data-sensor="DTV">DTV 白光</button>
+</span><span class="sw" id="podFov">
+<button type="button" data-fov="W">W 宽</button><button type="button" data-fov="M">M 中</button><button type="button" data-fov="N">N 窄</button><button type="button" data-fov="Z">Z 放大</button>
+</span></div>
+<div class="podrow"><span class="podlbl">图像</span><span class="sw" id="podPol">
+<button type="button" data-pol="WHOT">WHOT 白热</button><button type="button" data-pol="BHOT">BHOT 黑热</button>
+</span><span class="sw" id="podMisc">
+<button type="button" data-misc="slave">SLAVE 随动</button><button type="button" data-misc="lmc">LMC</button>
+</span></div>
+<div class="podrow"><span class="podlbl">激光</span><span class="sw" id="podArm">
+<button type="button" data-arm="SAFE">主军械 SAFE</button><button type="button" data-arm="ARM">ARM</button>
+</span><span class="sw" id="podLrf">
+<button type="button" id="podL1">LRFD 一级（测距）</button><button type="button" id="podL2">LRFD 二级（照射）</button>
+</span></div>
+<div class="podstatus" id="podStatus"></div>
+<div class="podinfo" id="podInfo"></div>
+</div>
+
+<div class="panel podpanel">
+<h4>手册口径 · TADS / PNVS 关键条款</h4>
+<ul class="ls dtclist">
+<li><b>P250 · TADS 组成</b>：AN/ASQ-170 M-TADS 分「夜间部分」FLIR 与「昼间部分」DTV、LRFD、LST；俯仰 +30°～-60°、水平 ±120°、回转 60°/秒。</li>
+<li><b>P250 · 五个用途</b>：FLIR/DTV 目标探测；为地狱火导弹标定静止/移动目标；为 30 mm 机炮标定与使用；COOP 模式下为 2.75 英寸火箭弹标定；为机组储存或调取目标。</li>
+<li><b>P250 · 变焦</b>：DTV 3 级（宽 / 窄 / 放大）；FLIR 4 级（宽 / 中 / 窄 / 放大）。</li>
+<li><b>P250 · 显示</b>：TADS 视频显示在 TEDAC 的 TDU（5×5 英寸，4:3）并同时进炮手 HDU。</li>
+<li><b>P249 · PNVS</b>：AN/AAQ-11 M-PNVS 用于昼/夜/恶劣天气辅助导航；俯仰 +20°～-45°、水平 ±90°、回转 120°/秒；FLIR 电平/增益用 VIDEO 面板 FLIR 小/大旋钮，整体用 IHADSS 的 BRT/CON；总距杆 BORESIGHT/POLARITY 切 WHOT/BHOT。</li>
+<li><b>P63 · TDU 旋钮与视频按钮</b>：DAY/NT/OFF 开关 TDU 并选背光；OFF 只是关背光，图像仍传到 TEDAC；视频按钮 TAD / FCR / PNV / G/S 选择图像源。</li>
+<li><b>P147 / P148 · 自动通电</b>：正常情况下 PNVS 在直升机通电 1 分钟后自动通电；TADS 与 TADS FLIR 也在通电 1 分钟后自动通电；TADS 激光电源为手动开关。位置在 MPD <b>WPN → UTIL</b>（飞行员侧 PNVS，炮手侧 TADS / TADS FLIR / TADS 激光 / TADS 收起）。</li>
+<li><b>P254 · LRFD 前提</b>：直升机必须处于主军械打开（ARM）状态才能操作 LRFD；一级扳机发 3 次激光测距脉冲，二级扳机连续照射并接通目标状态估算器（TSE）。</li>
+<li><b>P251 · 控制</b>：TADS 用 RHG 拇指压力控制器手动控制；RHG 的 SLAVE 可把 TADS 隶属到 MPD 所选截获源。</li>
+<li><b>P148 · 收起</b>：WPN → UTIL → TADS 收起（向后转 180°）；P169 关机子页面的 TADS 电源 / PNVS 电源当前版本标注（未实现）。</li>
+</ul>
+</div>
+</div>
+
+<div class="panel podpanel" style="margin-top:12px">
+<h4>按手册把吊舱开起来、用起来（8 步）</h4>
+<ol class="st2">
+<li><b>等自动通电 / 查 WPN → UTIL</b>：直升机通电约 1 分钟后，PNVS 自动通电（P147），TADS 与 TADS FLIR 自动通电（P148）；需要手动开关或检查状态，就在 MPD 按 <b>WPN FAB → UTIL</b>：飞行员侧看 <b>PNVS 电源</b>，炮手侧看 <b>TADS 电源 / TADS FLIR 电源 / TADS 激光电源</b>（开关 TADS 激光是手动）。</li>
+<li><b>打开 TDU、选图像源</b>：TDU 旋钮拨到 <b>DAY</b> 或 <b>NT</b>（OFF 只关背光，P63）；按 TDU 视频按钮 <b>TAD</b> 看 TADS 图像（<b>PNV</b> 看 PNVS、<b>FCR</b> 看雷达、<b>G/S</b> 灰度校整）。</li>
+<li><b>选瞄准具</b>：炮手把总距杆 / TEDAC 右手柄的 <b>瞄准具选择</b> 拨到 <b>TADS</b>（右，P67/P72）；飞行员用总距杆 <b>夜视仪选择</b> 在 TADS 与 PNVS 间切换（P60），飞行员总距杆的 TADS 档无功能（P59）。</li>
+<li><b>选传感器与视场</b>：TEDAC 左手柄 <b>TADS 传感器选择</b> 选 <b>FLIR</b>（红外）或 <b>DTV</b>（白光），DVO 无功能（P65）；<b>TADS 视角选择</b> 拨 <b>W / M / N / Z</b>——FLIR 四级全可用，DTV 只有宽/窄/放大，M 档无作用（P65/P250）。</li>
+<li><b>调图像</b>：TDU 的 <b>LEV</b>（电平）、<b>GAIN</b>（增益）、<b>BRT</b>（亮度）、<b>CON</b>（对比度）、<b>R/F</b>（对焦）、<b>G/S</b>（灰度）；极性用 TEDAC 右手柄 <b>红外极性</b> 或总距杆 <b>PLRT</b> 切 WHOT 白热 / BHOT 黑热（P63/P67/P60）。</li>
+<li><b>指向与跟踪</b>：用 TEDAC 右手柄 <b>拇指压力控制器</b>手动移动 TADS 视线（P251）；按 <b>SLAVE</b> 把 TADS 隶属到 MPD 当前截获源（ACQ：PHS/GHS/TADS/FXD/W## 等，P251/P254）；按 <b>LMC</b> 开启线性运动补偿辅助跟踪移动目标（P254）。</li>
+<li><b>测距 / 照射</b>：先把 <b>主军械 ARM</b>（P254 明确要求）；扣 TEDAC 右手柄 <b>LRFD 一级扳机</b>发 3 次测距脉冲，<b>二级扳机</b>连续照射并接通 TSE（目标和直升机都不动时用一级，否则二级持续照射，P254）。</li>
+<li><b>用完收起</b>：WPN → UTIL → <b>TADS 收起</b>（向后转 180°，P148）；关机子页面的 TADS / PNVS 电源当前版本未实现（P169）。</li>
+</ol>
+<div class="nt a" style="margin-top:8px">边界说明：手册的 M-TADS 是「目标截获与指定瞄准具」，M-PNVS 是「飞行员夜视系统」，两者装在机头同一个转塔上；机头 <b>没有</b> 独立的照射吊舱或瞄准吊舱开关，所有开关都在 WPN → UTIL、TEDAC/TDU、总距杆与周期变距杆上。此处未引入手册之外的 DCS 编辑器项目。</div>
 </div>
 </section>
 
@@ -1305,6 +1409,7 @@ $$('.st2 li').forEach(function(li,idx){
  if(hp) hp.addEventListener('click',function(){var t=$('#pg-227'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
  if(hq) hq.addEventListener('click',function(){var q=$('#q'); if(q){q.scrollIntoView({behavior:'smooth',block:'center'}); q.focus()}});
  var hd=$('#heroDtc'); if(hd) hd.addEventListener('click',function(){var t=$('#s-dtc'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
+ var hp2=$('#heroPod'); if(hp2) hp2.addEventListener('click',function(){var t=$('#s-pod'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'})});
  /* 阅读进度环 */
  var KEY='ah64d_pages_read_v1', read={}, total=342;
  try{read=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){read={}}
@@ -1389,6 +1494,107 @@ $$('.st2 li').forEach(function(li,idx){
    if(t) t.scrollIntoView({behavior:'smooth',block:'center'});
    if(window.MPDshow) window.MPDshow('DMSOTHER');
  });
+ render();
+})();
+
+/* ---- TADS / PNVS 吊舱控制台 ---- */
+(function(){
+ var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+ var st={pnvs:false,tads:false,flir:false,laser:false,tdu:'DAY',src:'TAD',sight:'HMD',nvs:'PNVS',sensor:'FLIR',fov:'W',pol:'WHOT',arm:'SAFE',slave:false,lmc:false};
+ var status=$('#podStatus'), info=$('#podInfo');
+ if(!status) return;
+ var INFO={
+  pnvs:['P147 · 飞行员 WPN → UTIL：PNVS 电源','给 PNVS 通电/断电。正常情况下 PNVS 在直升机通电 1 分钟后自动通电。'],
+  tads:['P148 · 炮手 WPN → UTIL：TADS 电源','为 TADS 通电/断电。正常情况下 TADS 在直升机通电 1 分钟后自动通电。'],
+  flir:['P148 · TADS FLIR 电源','为 TADS FLIR 通电/断电。正常情况下 FLIR 在直升机通电 1 分钟后自动通电。'],
+  laser:['P148 · TADS 激光电源','为 TADS LRFD 通电/断电；LRFD 需要主军械 ARM 才能操作（P254）。'],
+  tduDay:['P63 · TDU 旋钮 DAY','日间 DAY：显示器高亮度白色背光。'],
+  tduNt:['P63 · TDU 旋钮 NT','夜间 NT：显示器低亮度，绿色背光以适配夜视仪环境。'],
+  tduOff:['P63 · TDU 旋钮 OFF','OFF：关闭背光，图像仍然传输至 TEDAC 显示器但不可见。'],
+  srcTad:['P63 · TDU 视频按钮 TAD','选择目标截获和指定瞄准具（TADS）作为 TDU 图像源。'],
+  srcPnv:['P63 · TDU 视频按钮 PNV','选择飞行员夜视系统（PNVS）作为 TDU 图像源。'],
+  srcFcr:['P63 · TDU 视频按钮 FCR','显示火控雷达信息。'],
+  srcGs:['P63 · TDU 视频按钮 G/S','显示灰度图像，用作亮度/对比度校正的灰度控件。'],
+  sightTads:['P67/P72 · 瞄准具选择 TADS（右）','炮手将 TADS 作为当前激活瞄准具，使用 TADS 视线（LOS）引导目标。'],
+  sightHmd:['P67 · 瞄准具选择 HMD（前）','将头盔瞄准具选择为激活瞄准具，使用头盔视线（LOS）作为武器瞄准点。'],
+  sightFcr:['P67 · 瞄准具选择 FCR（左）','将火控雷达选择为激活瞄准具，以 FCR 当前目标（NTS）为武器瞄准点。'],
+  nvsPnvs:['P60 · 飞行员总距杆 夜视仪选择 PNVS','选择 PNVS 作为飞行员的夜视图像源；另一个夜视源会自动分配给炮手。'],
+  nvsTads:['P60 · 飞行员总距杆 夜视仪选择 TADS','选择 TADS 作为飞行员的夜视图像源；另一个夜视源会自动分配给炮手。'],
+  sensorFlir:['P65 · TADS 传感器选择 FLIR','前视红外传感器（FLIR）；TADS 在被任何机组成员当作夜视仪使用时该开关无作用。'],
+  sensorDtv:['P65 · TADS 传感器选择 DTV','日间电视传感器（DTV）；DTV 只有宽/窄/放大三级变焦，中视角无作用。'],
+  fovW:['P65 · TADS 视角选择 W（宽）','宽视角、无放大：用于导航和发现目标。'],
+  fovM:['P65 · TADS 视角选择 M（中）','中视角、光学变焦：用于发现和获取目标；使用日间电视传感器（DTV）时无作用。'],
+  fovN:['P65 · TADS 视角选择 N（窄）','窄视角、光学变焦：用于目标识别和导引。'],
+  fovZ:['P65 · TADS 视角选择 Z（放大）','放大视角、电子变焦：用于目标导引。'],
+  polW:['P67/P60 · 红外极性 WHOT','切换红外图像为白热（WHOT）。'],
+  polB:['P67/P60 · 红外极性 BHOT','切换红外图像为黑热（BHOT）。'],
+  slave:['P251 · RHG SLAVE 隶属','将 TADS 隶属到从 MPD 上选择的截获源。'],
+  lmc:['P254 · 线性运动补偿器 LMC','补偿直升机或目标位移，减少炮手瞄准工作量；同时激活目标状态预估器（TSE）。'],
+  armSafe:['P254 · 主军械 SAFE','LRFD 必须处于主军械打开（ARM）状态才能操作；SAFE 下不可测距/照射。'],
+  armArm:['P254 · 主军械 ARM','主军械打开后 LRFD 可操作；注意交战后恢复 SAFE。']
+ };
+ function note(key){ if(info){ info.innerHTML='<b>'+INFO[key][0]+'</b><br>'+INFO[key][1]; } }
+ function chips(list){return '<span class="chips">'+list.map(function(x){return '<span class="lchip">'+x+'</span>'}).join('')+'</span>'}
+ function render(){
+   $$('#podPwr button').forEach(function(b){b.classList.toggle('on', !!st[b.getAttribute('data-pw')])});
+   $$('#podTdu button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-tdu')===st.tdu)});
+   $$('#podSrc button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-src')===st.src)});
+   $$('#podSight button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-sight')===st.sight)});
+   $$('#podNvs button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-nvs')===st.nvs)});
+   $$('#podSensor button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-sensor')===st.sensor)});
+   $$('#podFov button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-fov')===st.fov); b.style.opacity=(st.sensor==='DTV'&&b.getAttribute('data-fov')==='M')?'.45':'1'});
+   $$('#podPol button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-pol')===st.pol)});
+   $$('#podMisc button').forEach(function(b){b.classList.toggle('on', !!st[b.getAttribute('data-misc')])});
+   $$('#podArm button').forEach(function(b){b.classList.toggle('on', b.getAttribute('data-arm')===st.arm)});
+   var h='<b>电源</b>：PNVS <span class="'+(st.pnvs?'ok':'bad')+'">'+(st.pnvs?'ON':'OFF')+'</span> · TADS <span class="'+(st.tads?'ok':'bad')+'">'+(st.tads?'ON':'OFF')+'</span> · TADS FLIR <span class="'+(st.flir?'ok':'bad')+'">'+(st.flir?'ON':'OFF')+'</span> · TADS 激光 <span class="'+(st.laser?'ok':'bad')+'">'+(st.laser?'ON':'OFF')+'</span>';
+   h+='<br><b>当前配置</b>：'+chips(['TDU '+st.tdu,'源 '+st.src,'CPG 瞄准具 '+st.sight,'PLT NVS '+st.nvs,st.sensor,st.fov+'FOV',st.pol,st.arm,'SLAVE '+(st.slave?'ON':'OFF'),'LMC '+(st.lmc?'ON':'OFF')]);
+   var warn=[];
+   if(st.tdu==='OFF') warn.push('TDU 背光 OFF：图像仍传至 TEDAC 但不可见（P63）。');
+   if(st.src==='TAD' && (!st.tads || !(st.sensor==='FLIR'?st.flir:true))) warn.push('TAD 源需要 TADS 电源与对应传感器电源（P148）；未通电时无图像。');
+   if(st.src==='PNV' && !st.pnvs) warn.push('PNV 源需要 PNVS 电源；正常通电 1 分钟后自动通电（P147）。');
+   if(st.sensor==='DTV' && st.sight==='TADS') warn.push('DTV 下 TADS 视角 M（中）无作用（P65）。');
+   if(st.sight==='TADS' && !st.tads) warn.push('TADS 未通电，CPG 瞄准具 TADS 无图像（P148）。');
+   if(st.arm==='SAFE') warn.push('主军械 SAFE：LRFD 不可操作（P254）。');
+   if(warn.length) h+='<br><span class="warn">'+warn.map(function(x){return '· '+x}).join('<br>· ')+'</span>';
+   status.innerHTML=h;
+ }
+ function bind(sel, attr, fn){
+   var box=$(sel); if(!box) return;
+   box.addEventListener('click',function(ev){
+     var b=ev.target.closest('button['+attr+']'); if(!b) return;
+     fn(b.getAttribute(attr)); render();
+   });
+ }
+ var pw=$( '#podPwr');
+ if(pw) pw.addEventListener('click',function(ev){
+   var b=ev.target.closest('button[data-pw]'); if(!b) return;
+   var k=b.getAttribute('data-pw'); st[k]=!st[k]; note(k); render();
+ });
+ bind('#podTdu','data-tdu',function(v){st.tdu=v; note(v==='DAY'?'tduDay':(v==='NT'?'tduNt':'tduOff'))});
+ bind('#podSrc','data-src',function(v){st.src=v; note(v==='TAD'?'srcTad':(v==='PNV'?'srcPnv':(v==='FCR'?'srcFcr':'srcGs')))});
+ bind('#podSight','data-sight',function(v){st.sight=v; note(v==='TADS'?'sightTads':(v==='HMD'?'sightHmd':'sightFcr'))});
+ bind('#podNvs','data-nvs',function(v){st.nvs=v; note(v==='PNVS'?'nvsPnvs':'nvsTads')});
+ bind('#podSensor','data-sensor',function(v){st.sensor=v; note(v==='FLIR'?'sensorFlir':'sensorDtv')});
+ bind('#podFov','data-fov',function(v){st.fov=v; note(v==='W'?'fovW':(v==='M'?'fovM':(v==='N'?'fovN':'fovZ')))});
+ bind('#podPol','data-pol',function(v){st.pol=v; note(v==='WHOT'?'polW':'polB')});
+ bind('#podMisc','data-misc',function(v){st[v]=!st[v]; note(v)});
+ bind('#podArm','data-arm',function(v){st.arm=v; note(v==='SAFE'?'armSafe':'armArm')});
+ var au=$('#podAuto');
+ if(au) au.addEventListener('click',function(){st.pnvs=true;st.tads=true;st.flir=true;st.tdu='DAY';st.src='TAD';st.sight='TADS';st.sensor='FLIR';st.fov='W';st.arm='ARM'; if(info)info.innerHTML='<b>P147 / P148 · 通电约 1 分钟</b><br>正常情况下 PNVS 在直升机通电 1 分钟后自动通电；TADS 与 TADS FLIR 也在通电 1 分钟后自动通电（TADS 激光电源为手动）。以上已按手册默认自动通电结果置位，TDU 置 DAY、视频源置 TAD、炮手瞄准具置 TADS、传感器 FLIR / 宽视场，主军械置 ARM 以演示 LRFD 前提。'; render();});
+ var rs=$('#podReset');
+ if(rs) rs.addEventListener('click',function(){st={pnvs:false,tads:false,flir:false,laser:false,tdu:'DAY',src:'TAD',sight:'HMD',nvs:'PNVS',sensor:'FLIR',fov:'W',pol:'WHOT',arm:'SAFE',slave:false,lmc:false}; if(info)info.innerHTML=''; render();});
+ var l1=$('#podL1'), l2=$('#podL2');
+ function lrf(level){
+   var msg, cls;
+   if(st.arm!=='ARM'){ msg='<span class="bad">主军械 SAFE</span>：手册 P254 要求必须处于主军械打开状态才能操作 LRFD。'; }
+   else if(!st.tads || !st.laser || st.tdu==='OFF' || st.sight!=='TADS'){ msg='<span class="warn">条件不满足</span>：LRFD 需要 TADS 电源、TADS 激光电源、TDU 可见（DAY/NT）且 CPG 瞄准具为 TADS（P148/P63/P67）。'; }
+   else if(level===1){ msg='<span class="ok">LRFD 一级扳机</span>：发送 3 次激光测距脉冲，得到激光距离（500–9999 m，P254/P253）。'; }
+   else { msg='<span class="ok">LRFD 二级扳机</span>：连续发射激光进行目标照射，并同时接通目标状态估算器（TSE）（P254）。'; }
+   if(info) info.innerHTML='<b>P254 · LRFD 扳机</b><br>'+msg+'<br>'+(st.laser?'':'TADS 激光电源当前 OFF（P148）。');
+   render();
+ }
+ if(l1) l1.addEventListener('click',function(){lrf(1)});
+ if(l2) l2.addEventListener('click',function(){lrf(2)});
  render();
 })();
 </script></body></html>
