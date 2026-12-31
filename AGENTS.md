@@ -20,7 +20,7 @@
 
 | 东西 | 路径 | 注意 |
 |---|---|---|
-| 已安装的 DCS 导出脚本 | `C:\Users\lenovo\Saved Games\DCS\Scripts\Export.lua` | **不是**仓库里的 `dcs/Export.lua`（仓库那份是 P0 模板）；本机版 ~51KB 是用户长期定制版。**超几百 KB = 被编码级联炸了**（见 RECORDING.md 逆转方法）。末尾**必须**有 `dofile(lfs.writedir()..[[Scripts\TacviewGameExport.lua]])`，删了 Tacview 录像就 0 帧被自动丢弃 |
+| 已安装的 DCS 导出脚本 | `C:\Users\lenovo\Saved Games\DCS\Scripts\Export.lua` | **不是**仓库里的 `dcs/Export.lua`（仓库那份是 P0 模板）；本机版 **~51.8KB** 是用户长期定制版。**超 60KB 就是又被编码搞坏了**（12/20 Latin-1 型炸到 15MB、12/25 GBK 型吃换行炸到 201KB；dcs.log 症状 `Can't execute Lua file ... unexpected symbol`；用同目录 `Export.lua.bak-golden-20261220` 金版恢复+补一下 dofile 行，详见 RECORDING.md）。末尾**必须**有 `dofile(lfs.writedir()..[[Scripts\TacviewGameExport.lua]])`，删了 Tacview 录像就 0 帧被自动丢弃 |
 | Tacview 安装 | `C:\Program Files (x86)\Tacview\Tacview64.exe` v1.9.6.200 | 试用锚点 `HKCU\Software\Microsoft\MSDP`（REG_QWORD 编码值）——重置用 `fix_tacview_demo.bat` |
 | Tacview 录像 | `C:\Users\lenovo\Documents\Tacview\Tacview-YYYYMMDD-HHMMSS-DCS-任务名.zip.acmi` | 文件名是飞行**开始**时间；<10 秒会被 Tacview 自动丢弃（`dcs.log` 有 `Discarding` 字样=数据流断） |
 | 项目遥测录制 | `tools\record.bat` | 输出 **`tools/tests/fixtures/recording/dcs-*.jsonl`**（v1.1.0 起 tests 挪进 tools/，根目录 `tests/` 已不存在） |
