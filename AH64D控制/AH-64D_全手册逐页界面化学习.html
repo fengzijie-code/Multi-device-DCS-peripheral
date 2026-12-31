@@ -893,6 +893,44 @@ html{scroll-behavior:auto}
 <div class="nt a" style="margin-top:8px">来源：中文速查手册 P63/P64/P67/P72/P148/P250/P251（本页逐页卡）；NVS 模式联锁、HDU/MPD 视频底图与 FLIR OFF 来自 2026-08 英文全手册 p129–130、p135/p141、p154、p223–225、p409、p412、p415、p544（非中文速查原文）。DCS 键位（2/1、I、Num5、RShift+Num*·/）取自本机 DCS 控制导出 Keyboard.html，不是手册内容。「握杆按钮点不了」的结论（可点击清单里只有 TEDAC/TDU、MPD、KU、控制台等，无周期/总距握杆按钮）来自本机 DCS 2.9.34 AH-64D 模组文件 clickabledata.lua。</div>
 </div>
 
+<div class="panel podpanel" id="cpg-aim" style="margin-top:12px">
+<h4>移动吊舱 · 锁定/停住 · 缩放 <span class="tg n">MAN TRK · SLAVE · IAT · FOV</span></h4>
+<p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 8px">炮手位的吊舱（TADS 瞄准具）用 TEDAC 左右手柄就能操作，鼠标点就行。前提：<b style="color:var(--g)">瞄准具选 TADS + 炮手 NVS 模式 OFF</b>（见上方「炮手位怎么看吊舱画面」）。先记住三件事：<b style="color:var(--fg)">转方向</b>用右手柄拇指力控制器（MAN TRK）；<b style="color:var(--fg)">停住 / 自动咬目标 / 存点</b>靠 SLAVE、IAT、STORE；<b style="color:var(--fg)">缩放</b>用左手柄 FOV 开关 W/M/N/Z。</p>
+<div class="podgrid" style="margin:8px 0 10px">
+<div class="panel podpanel">
+<h4>移动方向 <span class="tg n">RHG MAN TRK · 英文 p134 / p417</span></h4>
+<ul class="ls">
+<li><b>手动转</b>：TEDAC <b>右手柄</b>的 <b>拇指力控制器（Sight Manual Tracker / MAN TRK，图 47 的 8 号）</b>。DCS 里用鼠标<b>按住</b>它的上/下/左/右半边，吊舱就往哪边转，松手停；短点是小步进。它只动瞄准具，不碰飞行杆。</li>
+<li><b>越窄越慢</b>：视场越窄（N/Z），转得越慢，越好精瞄（英文 p411/p417）。</li>
+<li><b>头盔粗瞄</b>：把截获源 ACQ 选 <b>GHS</b>（炮手头盔），按一下 RHG 的 <b>SLAVE</b>，吊舱转到你 IHADSS 十字线的方向；再按一次 SLAVE 取消从属，然后转 MAN TRK 精调（英文 p359）。</li>
+<li><b>转不动</b>：准星闪烁 = 到了转塔极限（FOR 约方位 ±120°、俯仰 +30°/−60°，英文 p413/p415）。转机头，或用 GHS 先换方向。</li>
+<li><b>绑键</b>：DCS 控制 → AH-64D CPG → <code>TEDAC; 右手柄</code> →「RHG 手动跟踪 (MAN TRK) 开关 - 上/下/左/右」（含 4 个斜向），或轴「RHG 手动跟踪控制器 - X轴 / Y轴」。本机导出这两项都空着没绑。DCS 特殊选项 <b>MAN TRK “Ramp-Up” Speed</b> 调滑块（向右 = 更快到满偏），用帽键 / 按键代替摇杆轴时很有用（英文 p23）。</li>
+</ul>
+</div>
+<div class="panel podpanel">
+<h4>缩放（视场） <span class="tg n">LHG TADS FOV 开关 · 英文 p131 / p426</span></h4>
+<ul class="ls">
+<li>TEDAC <b>左手柄</b>的四向 <b>TADS FOV 开关</b>（视角选择）：<b>W 宽 → M 中 → N 窄 → Z 放大</b>；鼠标直接点四个方向。</li>
+<li><b>FLIR</b> 四档都可用；<b>DTV</b> 只有 W / N / Z（拨 M 等同 W）；<b>Z</b> 是 2:1 电子放大，只放大画面，不提高细节（英文 p426）。</li>
+<li>画面里的 <b>视场括号</b> = 切到下一档窄视场后能看到的范围；到了 Z 档没有更窄视场，括号消失（英文 p413）。</li>
+<li><b>DCS 绑定</b>：<code>TEDAC; 左手柄</code> →「LHG TADS FOV 开关 - W/M/N/Z」。本机导出：Z 已有键盘 <code>=</code>；vJoy 已绑 <b>W=JOY_BTN29</b>、<b>N=JOY_BTN30</b>，<b>M 和 Z 还没绑</b>。别和驾驶舱视角缩放 <code>RShift+Num*</code> / <code>RShift+Num/</code> 搞混。</li>
+</ul>
+</div>
+</div>
+
+<div class="panel podpanel" style="margin-top:8px">
+<h4>「锁定」有四种，别搞混 <span class="tg n">SLAVE · IAT · STORE · LMC · 英文 p359 / p417–419</span></h4>
+<div class="tw"><table><thead><tr><th>你要的效果</th><th>鼠标点哪里</th><th>关键规则</th></tr></thead><tbody>
+<tr><td>吊舱<b>停在当前指向不动</b>，不跟头盔 / 截获源跑</td><td>RHG 的 <b>SLAVE</b>（瞄准具隶属 / 随动）按钮，按一下</td><td>只有「已从属（slaved）」时吊舱才会被截获源拉着转。最常见的是 ACQ 选了 <b>GHS</b>（炮手头盔），吊舱就跟着你的头一路转（英文 p359）。<b>按一下 SLAVE 取消从属</b>，它就停在当前指向；换瞄准具、换截获源都会自动取消从属；想再被拉到截获源，需要再按一下 SLAVE。<br>（若 HAD 的 Sight Status 显示 <code>FIXED</code>：是 ACQ=FXD 固定正前 0°/−4.9° 且 SLAVE 开着，按 SLAVE 解除，英文 p415/p427。）</td></tr>
+<tr><td><b>自动咬住一个目标</b>（跟着它动）</td><td>LHG 的 <b>IAT/OFS 开关</b>拨向 <b>IAT</b>（前）：鼠标点开关靠前的一边（座舱提示：左键=OFS / 右键=IAT）</td><td>准星压住目标后拨 IAT：出现四角<b>主跟踪门</b> + 跟踪号，TADS 自动随目标转（英文 p418）。再压 MAN TRK 就退出自动、转回手动；按 <b>OFS</b>：准星在门外短按 = 回主跟踪点并恢复自动；门内短按 = 把瞄准点更新到当前准星；门内短按 OFS = 删主跟踪；长按 &gt;0.5 秒 = 删全部跟踪（英文 p419）。目标被遮挡会惯性跟踪 10 秒，超时丢（<code>TRK # DROP</code>）。</td></tr>
+<tr><td><b>记住一个地面位置</b>，以后一键转回</td><td>准星对好 → LHG 的 <b>STORE/更新开关</b>拨向 <b>STORE</b>（座舱提示：左键=UPDT / 右键=STORE）</td><td>按 TADS 视线 + 当前距离存成 <b>TG 点</b>（HAD 提示 <code>T##</code>，英文 p132/p413）。位置要准：先点一下 <b>LRFD 一级扳机</b>测距再存，否则用当时距离（CPG 默认 3.0 km）。转回：MPD（WPN/TSD/FCR 页）按 <b>VAB R6</b> 打开 ACQ 菜单 → 选 <b>T##</b> → 按一下 <b>SLAVE</b>，吊舱转回该点（英文 p358/p359）。</td></tr>
+<tr><td><b>手追移动目标</b>时更稳</td><td>LHG 的 <b>LMC</b> 按钮，按一下开/关</td><td>线性运动补偿：松开 MAN TRK 后保持角速度，按当前距离补偿本机 / 目标平移（英文 p417）；准星外缘出现 LMC 标记。距离源用动态的（LRFD 二级扳机持续激光 / 导航距离 / 自动距离），否则距离跳变会让转速一跳一跳（p428）。LMC 不会自己咬目标——锁目标用 IAT。</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="nt a" style="margin-top:8px">来源：移动 / 锁定 / 缩放规则来自 2026-08 英文全手册 p131–132、p134–135、p359、p411、p413、p415、p417–419、p426–428；DCS 的鼠标点击提示取自本机模组 clickabledata.lua（IAT/OFS 开关 <code>OFS(LMB)/IAT(RMB)</code>、STORE/Update 开关 <code>UPDT(LMB)/STORE(RMB)</code>、RHG 的 SLAVE 按钮与 MAN TRK 四向均可点）与控制导出 Keyboard.html / vJoy（MAN TRK 未绑；FOV 的 Z 键 <code>=</code>，vJoy 的 W/N = JOY_BTN29/30，M/Z 未绑）。中文速查 P251/P254 只写到「拇指压力控制器手动控制 + SLAVE 隶属 + LMC 辅助跟踪」，未写从属自动取消、IAT 门内 / 门外规则与 STORE→T## 流程。</div>
+</div>
+
 <div class="panel podpanel" style="margin-top:12px">
 <h4>按手册把吊舱开起来、用起来（8 步）</h4>
 <ol class="st2">
@@ -901,7 +939,7 @@ html{scroll-behavior:auto}
 <li><b>选瞄准具</b>：炮手把总距杆 / TEDAC 右手柄的 <b>瞄准具选择</b> 拨到 <b>TADS</b>（右，P67/P72；炮手 NVS 模式 NORM/FIXED 时 TADS 档被禁止，英文 p135/p141）；飞行员用总距杆 <b>夜视仪选择</b> 在 TADS 与 PNVS 间切换（P60），飞行员总距杆的 TADS 档无功能（P59）。</li>
 <li><b>选传感器与视场</b>：TEDAC 左手柄 <b>TADS 传感器选择</b> 选 <b>FLIR</b>（红外）或 <b>DTV</b>（白光），DVO 无功能（P65）；<b>TADS 视角选择</b> 拨 <b>W / M / N / Z</b>——FLIR 四级全可用，DTV 只有宽/窄/放大，M 档无作用（P65/P250）。</li>
 <li><b>调图像</b>：TDU 的 <b>LEV</b>（电平）、<b>GAIN</b>（增益）、<b>BRT</b>（亮度）、<b>CON</b>（对比度）、<b>R/F</b>（对焦）、<b>G/S</b>（灰度）；极性用 TEDAC 右手柄 <b>红外极性</b> 或总距杆 <b>PLRT</b> 切 WHOT 白热 / BHOT 黑热（P63/P67/P60）。</li>
-<li><b>指向与跟踪</b>：用 TEDAC 右手柄 <b>拇指压力控制器</b>手动移动 TADS 视线（P251）；按 <b>SLAVE</b> 把 TADS 隶属到 MPD 当前截获源（ACQ：PHS/GHS/TADS/FXD/W## 等，P251/P254）；按 <b>LMC</b> 开启线性运动补偿辅助跟踪移动目标（P254）。</li>
+<li><b>指向与跟踪</b>：用 TEDAC 右手柄 <b>拇指压力控制器</b>手动移动 TADS 视线（P251）；按 <b>SLAVE</b> 把 TADS 隶属到 MPD 当前截获源（ACQ：PHS/GHS/TADS/FXD/W## 等，P251/P254）；按 <b>LMC</b> 开启线性运动补偿辅助跟踪移动目标（P254）。怎么转、怎么停住 / 锁定、怎么缩放见上方「移动吊舱 · 锁定/停住 · 缩放」。</li>
 <li><b>测距 / 照射</b>：先把 <b>主军械 ARM</b>（P254 明确要求）；扣 TEDAC 右手柄 <b>LRFD 一级扳机</b>发 3 次测距脉冲，<b>二级扳机</b>连续照射并接通 TSE（目标和直升机都不动时用一级，否则二级持续照射，P254）。</li>
 <li><b>用完收起</b>：WPN → UTIL → <b>TADS 收起</b>（向后转 180°，P148）；关机子页面的 TADS / PNVS 电源当前版本未实现（P169）。</li>
 </ol>
