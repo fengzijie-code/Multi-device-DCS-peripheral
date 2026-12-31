@@ -888,8 +888,9 @@ html{scroll-behavior:auto}
 <tr><td>按 TAD 后是头盔符号，不是吊舱视频</td><td>当前瞄准具是 HMD（此时 TAD 按钮显示 HMD 武器符号，英文 p129）</td><td>瞄准具选择拨 <b>TADS（右）</b></td></tr>
 <tr><td>有画面但没准星 / 太暗 / 太亮</td><td>SYM 符号亮度、BRT 图像亮度、CON 对比度被调乱（P64 / 英文 p130）</td><td>调回；按 <code>*</code> 恢复默认</td></tr>
 <tr><td>画面卡住不更新</td><td>误按 TDU 底部 FREEZE（只冻结 TDU 画面，英文 p130）</td><td>再按一次 FREEZE 解除</td></tr>
+<tr><td>总距杆、周期变距杆（驾驶杆）上的按钮鼠标点不了，只有 TEDAC 左右手柄能点</td><td>不是鼠标模式问题：DCS 的 AH-64D 里这两根握杆<b>没有鼠标点击热区</b>（模组可点击清单只有 TEDAC/TDU、MPD、KU、控制台等，CPG 与 PLT 两席位都没有握杆按钮）</td><td>优先用 TEDAC 手柄上的等效键（右手柄：瞄准具选择、极性；左手柄：WAS、视场、传感器）；其余到 <b>DCS 设置 → 控制 → 航空器选「AH-64D 副驾驶/炮手」</b> 绑键，分类：「周期变距杆; 握杆控制」「总距杆; 任务杆; 握杆控制」「总距杆; 飞行杆; 握杆控制」</td></tr>
 </tbody></table></div>
-<div class="nt a" style="margin-top:8px">来源：中文速查手册 P63/P64/P67/P72/P148/P250/P251（本页逐页卡）；NVS 模式联锁、HDU/MPD 视频底图与 FLIR OFF 来自 2026-08 英文全手册 p129–130、p135/p141、p154、p223–225、p409、p412、p415、p544（非中文速查原文）。DCS 键位（2/1、I、Num5、RShift+Num*·/）取自本机 DCS 控制导出 Keyboard.html，不是手册内容。</div>
+<div class="nt a" style="margin-top:8px">来源：中文速查手册 P63/P64/P67/P72/P148/P250/P251（本页逐页卡）；NVS 模式联锁、HDU/MPD 视频底图与 FLIR OFF 来自 2026-08 英文全手册 p129–130、p135/p141、p154、p223–225、p409、p412、p415、p544（非中文速查原文）。DCS 键位（2/1、I、Num5、RShift+Num*·/）取自本机 DCS 控制导出 Keyboard.html，不是手册内容。「握杆按钮点不了」的结论（可点击清单里只有 TEDAC/TDU、MPD、KU、控制台等，无周期/总距握杆按钮）来自本机 DCS 2.9.34 AH-64D 模组文件 clickabledata.lua。</div>
 </div>
 
 <div class="panel podpanel" style="margin-top:12px">
