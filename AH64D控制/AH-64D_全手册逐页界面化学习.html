@@ -874,13 +874,13 @@ html{scroll-behavior:auto}
 </div>
 <ol class="st2">
 <li><b>切炮手位</b>：DCS 默认按 <code>2</code>（<code>1</code> 回驾驶员位）；<code>Num5</code> 视角回中，<code>RShift+Num*</code> / <code>RShift+Num/</code> 驾驶舱放大/缩小。</li>
-<li><b>炮手 NVS 模式开关拨 OFF</b>：炮手左侧控制台「尾轮/夜视系统模式面板」（本机 DCS 导出里默认没有键位，用鼠标点座舱或自己绑「夜视系统模式开关 - OFF」）。这是「看不到吊舱画面」第一原因：NORM/FIXED 下 TDU 只复示头显、TAD 按钮失效；TADS 正做瞄准具时拨到 NORM/FIXED，瞄准具还会自动跳回 HMD、TADS 视频强制 FLIR 宽视场并跟着头盔转（英文 p154）。</li>
+<li><b>炮手 NVS 模式开关拨 OFF</b>：位置在<b>炮手左侧控制台</b>的「<b>尾轮锁/夜视仪模式面板</b>」上——和 <b>TAIL WHEEL</b> 按钮同一块小面板，一个三档拨动开关 <b>OFF / NORM / FIXED</b>（中文速查 P45 图 26 把它叫「夜视仪模式：关闭/正常/固定」，炮手同款面板见 P69–70 图 48；英文 p115/p125）。别和<b>总距杆</b>上的 <b>NVS SELECT</b>（PNVS/TADS，选哪个传感器当夜视仪）搞混。本机 DCS 导出里这个开关两席位都没有默认键位、vJoy 也没绑，要么用鼠标在座舱里点，要么在 DCS 控制里绑「夜视系统模式开关 - OFF」（分类：左侧控制台; 夜视系统模式面板）。这是「看不到吊舱画面」第一原因：NORM/FIXED 下 TDU 只复示头显、TAD 按钮失效；TADS 正做瞄准具时拨到 NORM/FIXED，瞄准具还会自动跳回 HMD、TADS 视频强制 FLIR 宽视场并跟着头盔转（英文 p154）。</li>
 <li><b>确认 TADS 通电</b>：TADS 随 APU 通电自动初始化（英文 p409；中文速查 P148 写通电约 1 分钟后自动通电）。WPN → <b>T6 UTIL</b> → 左侧 <b>L4 TADS 电源</b>、<b>L5 TADS FLIR 电源</b> 亮；打激光再开 <b>L6</b>；TADS 收起在 <b>R4 TADS STOW</b>（英文 p409）。FLIR 被关时 HAD 的 Sight Status 会显示 <code>FLIR OFF</code>（英文 p544/p415）。</li>
 <li><b>TDU 旋钮 DAY 或 NT，按顶部 TAD</b>：TDU 才会显示 TADS 视频；按 TAD 时若瞄准具是 HMD，显示的是 HMD 武器符号而不是吊舱视频（英文 p129）。</li>
 <li><b>瞄准具选择拨 TADS（右）</b>：TEDAC 右手柄或总距杆（P67/P72；英文 p135/p141）。注意：<b>任一机组成员把 TADS 当 NVS 传感器用时，炮手的 TADS 档被禁止</b>（英文 p135/p141）——先把 NVS 模式关掉或把 NVS 源换回 PNVS。然后左手柄选 <b>FLIR / DTV</b>、拨 <b>W/M/N/Z</b> 视场，画面就出来了。</li>
 </ol>
 <div class="tw"><table><thead><tr><th>现象</th><th>多半是</th><th>怎么改</th></tr></thead><tbody>
-<tr><td>TDU 只有飞行符号/夜视画面，顶部 TAD 按了没反应</td><td>炮手 NVS 模式在 NORM 或 FIXED：TDU 复示 HDU，顶部按钮被禁止（英文 p129）</td><td>炮手左侧控制台 NVS MODE 拨 <b>OFF</b></td></tr>
+<tr><td>TDU 只有飞行符号/夜视画面，顶部 TAD 按了没反应</td><td>炮手 NVS 模式在 NORM 或 FIXED：TDU 复示 HDU，顶部按钮被禁止（英文 p129）</td><td>炮手左侧控制台「尾轮锁/夜视仪模式面板」的 NVS MODE 拨 <b>OFF</b></td></tr>
 <tr><td>瞄准具拨不到 TADS（跳回 HMD / 没反应）</td><td>TADS 正被当 NVS 用：炮手 NVS 模式 NORM/FIXED，或总距杆 NVS 源选了 TADS（英文 p135/p141/p154）</td><td>先把 NVS 模式拨 <b>OFF</b>；必要时把 NVS 源换回 PNVS</td></tr>
 <tr><td>TDU 全黑，但旋钮/按钮还能按</td><td>TDU 旋钮在 OFF——只关背光（P63）</td><td>拨 <b>DAY</b> 或 <b>NT</b></td></tr>
 <tr><td>有画面但不是吊舱：FCR 页 / PNVS 画面 / 灰阶条</td><td>TDU 视频源不是 TAD（P63 / 英文 p129）</td><td>按 TDU 顶部最左 <b>TAD</b></td></tr>
