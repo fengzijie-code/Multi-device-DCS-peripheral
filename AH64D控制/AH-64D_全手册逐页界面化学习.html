@@ -933,7 +933,7 @@ html{scroll-behavior:auto}
 <p style="color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 8px">先记住：<b>指针模式（<code>LAlt+C</code>）下鼠标只移光标、不转头盔</b>；要头盔粗瞄得关掉指针用鼠标转视角（吊舱 slaved 在 GHS 时会跟着视角走）。排查顺序：</p>
 <div class="tw"><table><thead><tr><th>现象</th><th>多半是</th><th>怎么改</th></tr></thead><tbody>
 <tr><td>转头 / 视角动，吊舱跟着动；按住 MAN TRK 没反应</td><td><b>SLAVE 还开着</b>，截获源是 GHS（炮手头盔）——从属优先，手动跟踪要「随动模式未开启」才生效（英文 p359）</td><td>按一下 RHG 的 <b>SLAVE</b> 取消从属，再按住 MAN TRK 上/下/左/右</td></tr>
-<tr><td>HAD 的 Sight Status 显示 <code>FIXED</code>，吊舱死死朝正前</td><td>ACQ=FXD（固定正前 0°/−4.9°）且 SLAVE 开着（英文 p415/p427）</td><td>按一下 <b>SLAVE</b> 解除</td></tr>
+<tr><td>吊舱死死朝正前（机头前方），HAD 的 Sight Status 显示 <code>FIXED</code></td><td>截获源 ACQ=FXD（固定正前 0°/−4.9°）且 SLAVE 从属开着，吊舱被钉在正前（英文 p415/p427）</td><td>按一下 RHG 的 <b>SLAVE</b> 取消从属；或任一 MPD 按 <b>VAB R6</b> 开 ACQ 菜单把截获源从 FXD 换成别的（换截获源会自动取消 SLAVE，英文 p359）。之后按住 MAN TRK 就能转；ACQ 仍是 FXD 时别再按 SLAVE，否则又会被钉回正前</td></tr>
 <tr><td>吊舱既不跟头也不听 MAN TRK；HAD 的 Sight Select Status 不是 TADS（<code>C-HMD</code> / <code>C-FCR</code>），TDU 只有头盔符号</td><td>瞄准具不是 TADS（可能误碰 HMD/FCR 档）；TADS 档拨不进去还要查 NVS 联锁（英文 p135/p141）</td><td>RHG <b>瞄准具选择拨回 TADS（右）</b>；TADS 档被禁止 → 看下一条</td></tr>
 <tr><td>TDU 变成头显复示 / 顶部 TAD 没反应 / 瞄准具自动跳 HMD / 视场被锁 Wide</td><td>炮手 NVS 模式在 NORM/FIXED；或飞行员把 TADS 当 NVS（飞行员 NVS 模式 NORM/FIXED 且 NVS 源推到 TADS，英文 p129/p154）</td><td>两席位 NVS 模式都拨 <b>OFF</b>；NVS 源换回 PNVS（单人可先按 <code>1</code> 去后座改完再按 <code>2</code> 回来）</td></tr>
 <tr><td>只动一点点 / 朝某方向转不动；准星闪、Sight Status 显示 <code>LIMITS</code></td><td>视场太窄本来就转得慢；或到了转塔极限（方位约 ±120°、俯仰 +30°/−60°，英文 p152/p154/p415）；DCS 特殊选项 MAN TRK “Ramp-Up” Speed 太靠左（用帽键 / 点击时起步很慢，英文 p23）</td><td>先切 W 宽视场；反向转或转机头；把 Ramp-Up 滑块往右拉</td></tr>
