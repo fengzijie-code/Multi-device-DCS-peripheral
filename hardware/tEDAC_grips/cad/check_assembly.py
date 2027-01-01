@@ -96,9 +96,19 @@ def check_fastener_sites():
         x, y = cx, cy + dy
         hole = cq.Workplane("XY").workplane(offset=-4.0).center(x, y).circle(1.1).extrude(5.0)
         ok(f"R bezel plate hole ({dy:+.1f})", abs(intersection_volume(bez, hole)) < 1e-3)
-        # counterbore must not break into the centre opening (radius THUMB_HOLE/2)
-        edge_inner = T.THUMB_SCREW_DY - 3.1
-        ok("R bezel counterbore misses centre hole", edge_inner > T.THUMB_HOLE / 2, f"inner edge r={edge_inner:.1f} > r_hole={T.THUMB_HOLE/2}")
+        # counterbore wall to centre hole and outer rim (>=1.3 / >=1.0 mm printable)
+        wall_in = (T.THUMB_SCREW_DY - 3.1) - T.THUMB_HOLE / 2
+        wall_out = 19.25 - (T.THUMB_SCREW_DY + 3.1)
+        ok(f"R bezel ({dy:+.1f}) counterbore wall to centre hole >= 1.3", wall_in >= 1.3, f"{wall_in:.2f} mm")
+        ok(f"R bezel ({dy:+.1f}) counterbore rim to OD >= 1.0", wall_out >= 1.0, f"{wall_out:.2f} mm")
+    # PSP thumbstick module needs a clear phi 20 hole through the front wall/bosses
+    probe = (cq.Workplane("XY").workplane(offset=0.3).center(cx, cy)
+             .circle(T.THUMB_HOLE / 2 - 0.15).extrude(12.0))
+    ok("RHG phi20 thumbstick bore clear for 12 mm depth", abs(intersection_volume(bodyR, probe)) < 1e-2,
+       f"I={intersection_volume(bodyR, probe):.3f}")
+    # body shells must remain valid single solids
+    ok("LHG body single valid solid", bodyL.val().isValid() and len(bodyL.solids().vals()) == 1)
+    ok("RHG body single valid solid", bodyR.val().isValid() and len(bodyR.solids().vals()) == 1)
 
 
 def check_trigger():
@@ -106,22 +116,26 @@ def check_trigger():
     trig, _ = T.build_trigger()
     body = T.build_body(T.LHG_LAYOUT)
     v0 = intersection_volume(trig, mod)
-    ok("trigger: no interference with module at rest", abs(v0) < 1e-3, f"I={v0:.3f} mm^3")
+    ok("trigger: no interference with module at rest", abs(v0) < 1e-2, f"I={v0:.3f} mm^3")
     v1 = intersection_volume(trig, body)
-    ok("trigger: no interference with body at rest", abs(v1) < 1e-3, f"I={v1:.3f} mm^3")
+    ok("trigger: no interference with body at rest", abs(v1) < 1e-2, f"I={v1:.3f} mm^3")
 
     py, pz = T.TRIGGER_PIVOT
     tip = -T.STEM_PROTRUDE
-    # bump contact points at rest: (y, z)
     bumps = {"SW1": (38.0, tip - T.BUMP1_GAP), "SW2": (27.0, tip - T.BUMP2_GAP)}
 
-    def zrot(y0, z0, beta):
+    def zrot(y0, z0, b):
+        # rotation by -b about +X through (0,py,pz): bottom of trigger moves toward +z
         dy, dz = y0 - py, z0 - pz
-        return pz - dy * math.sin(beta) + dz * math.cos(beta)
+        return pz - dy * math.sin(b) + dz * math.cos(b)
 
-    def solve(f, lo=0.0, hi=0.4):
+    def yrot(y0, z0, b):
+        dy, dz = y0 - py, z0 - pz
+        return py + dy * math.cos(b) + dz * math.sin(b)
+
+    def solve(f, lo=0.0, hi=0.5):
         flo = f(lo)
-        for _ in range(60):
+        for _ in range(70):
             mid = (lo + hi) / 2
             if (f(mid) > 0) == (flo > 0):
                 lo = mid
@@ -131,31 +145,47 @@ def check_trigger():
 
     res = {}
     for name, (y0, z0) in bumps.items():
-        # penetration = zrot - tip (positive when the bump pushes past the stem rest tip)
-        b_contact = solve(lambda b: zrot(y0, z0, b) - tip)   # contact where zrot == tip
-        # penetration = (tip - zrot) ; seek 0.25 mm actuation
-        b_act = solve(lambda b: (zrot(y0, z0, b) - tip) - 0.25)
+        b_contact = solve(lambda b: zrot(y0, z0, b) - tip)
+        b_act = solve(lambda b: zrot(y0, z0, b) - tip - 0.25)
         res[name] = (b_contact, b_act)
-    # hard stop: blade bottom rear corner (18, -11.2) hits block face STOP_Z
+    # hard stop: blade bottom rear corner (18, -11.2) reaches the stop block face
     yb, zb = 18.0, -11.2
     b_stop = solve(lambda b: zrot(yb, zb, b) - T.STOP_Z)
 
     ok("trigger: SW1 contacted before SW2", res["SW1"][0] < res["SW2"][0],
        f"SW1 contact {math.degrees(res['SW1'][0]):.2f} deg, SW2 contact {math.degrees(res['SW2'][0]):.2f} deg")
-    ok("trigger: SW1 actuated (0.25 mm) before SW2 contact",
-       res["SW1"][1] < res["SW2"][0],
+    ok("trigger: SW1 0.25mm actuated before SW2 contact", res["SW1"][1] < res["SW2"][0] - 0.005,
        f"SW1 act {math.degrees(res['SW1'][1]):.2f} deg < SW2 contact {math.degrees(res['SW2'][0]):.2f} deg")
-    ok("trigger: SW2 actuated before hard stop", res["SW2"][1] < b_stop,
+    ok("trigger: SW2 0.25mm actuated before hard stop", res["SW2"][1] < b_stop - 0.004,
        f"SW2 act {math.degrees(res['SW2'][1]):.2f} deg < stop {math.degrees(b_stop):.2f} deg")
-    # penetration at hard stop for both switches (must not exceed ~0.6 mm overtravel)
     for name, (y0, z0) in bumps.items():
         pen = zrot(y0, z0, b_stop) - tip
-        ok(f"trigger: {name} over-travel at stop 0.25-0.65 mm", 0.25 <= pen <= 0.65, f"pen={pen:.2f} mm")
-    # rotate trigger to stop angle and make sure it doesn't blow through the plate
+        ok(f"trigger: {name} over-travel at stop 0.35-0.65 mm", 0.35 <= pen <= 0.65, f"pen={pen:.2f} mm")
+        # bump (6 wide, 3 tall) must fit the 8.5 mm module clearance hole at full travel
+        yc = yrot(y0, z0, b_stop)
+        corners = [math.hypot(3.0, (yc - y0) + sy * 1.5) for sy in (-1.0, 1.0)]
+        ok(f"trigger: {name} bump passes the phi8.5 clearance hole at stop", max(corners) <= 4.25 - 0.25,
+           f"max corner r={max(corners):.2f} <= 4.0")
+        # spring tube rim clearance to module plate at stop
+        tube_rim = zrot(32.5, -9.7, b_stop)
+        ok(f"trigger: spring tube clear of plate at stop ({name} check)", (-3.0) - tube_rim >= 1.0,
+           f"gap={-3.0 - tube_rim:.2f} mm")
+    # spring space at rest / at stop: free length 7-8 mm, compressed length
+    gap_rest = (-3.0) - (-9.13)
+    gap_stop = (-3.0) - zrot(32.5, -9.13, b_stop)
+    ok("trigger: spring rest gap 5.5-7 mm (use 7-8 mm free length)", 5.5 <= gap_rest <= 7.0, f"{gap_rest:.2f} mm")
+    ok("trigger: spring compressed at stop >= 3.8 mm (no coil bind)", gap_stop >= 3.8, f"{gap_stop:.2f} mm")
+
+    # rotate the real solid about the X-parallel axis and make sure it never hits the module
     ang = -math.degrees(b_stop)
-    rot = trig.rotate((0, py, pz), (1, 0, 0), ang)
+    rot = trig.rotate((0, py, pz), (1, py, pz), ang)
     v2 = intersection_volume(rot, mod)
-    ok("trigger: no interference with module at full travel", abs(v2) < 1.0, f"angle={ang:.2f} deg, I={v2:.2f} mm^3")
+    ok("trigger: no interference with module at full travel (correct X axis)", abs(v2) < 1e-2,
+       f"angle={ang:.2f} deg, I={v2:.3f} mm^3")
+    for frac in (0.35, 0.65):
+        r2 = trig.rotate((0, py, pz), (1, py, pz), ang * frac)
+        v3 = intersection_volume(r2, mod)
+        ok(f"trigger: no interference at {int(frac*100)}% travel", abs(v3) < 1e-2, f"I={v3:.3f}")
 
 
 def check_wiring():

@@ -7,7 +7,7 @@
 - 可用输入（SDL/系统枚举）：
   - **11 个按键**（去掉极少被 DCS 认的 Guide 键，实际 10 个）：A / B / X / Y、LB / RB、View(Back) / Menu(Start)、左摇杆按下 L3、右摇杆按下 R3
   - **1 个苦力帽（POV）**：十字键 D-pad（上/下/左/右）
-  - **6 个轴**：左摇杆 X/Y、右摇杆 X/Y、**LT / RT 两个扳机轴**
+  - **6 个轴**（SDL/pygame 看到的）：左摇杆 X/Y、右摇杆 X/Y、**LT / RT 两个扳机轴**（注意 DCS 走 DirectInput 时常把 LT/RT 合成一个轴；反正不用它们，不依赖这一点）
   - 你说 LT/RT 不好按 → **不用**；Guide 键 DCS 一般不认 → 不用；右摇杆两个轴暂时没用上（留空或以后另作别用）。
 - 想自己看每个键：`python xbox_probe.py`（需要 `pip install pygame-ce`），按下哪个就显示哪个的按钮号/轴值/帽方向。
 
@@ -41,5 +41,5 @@
 
 ## 没覆盖的 LHG 功能（用鼠标点 TEDAC / 键盘）
 
-- TADS 传感器选择 FLIR/TV/DVO（三档）、STORE/UPDT、FCR 模式/扫描/CUED、视频录制、CAGE、武器扳机第二段。
+- TADS 传感器选择 FLIR/TV/DVO（三档）、STORE/UPDT、FCR 模式/扫描/CUED、武器扳机第二段。（**视频录制、CAGE 在 DCS AH-64D 里没有可绑命令**，不在本文覆盖范围。）
 - 这些在 TADS 日常使用频率低；如果以后要，可以加一层「组合键」（需要 PC 小工具转接），或者把不常用的键（如 R3 的光标显示器、Menu 的 LMC）换掉。要改哪个直接说。

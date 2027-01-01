@@ -105,10 +105,20 @@ def main():
     for t in (7.0, 8.9, 11.0, 12.0):
         foam_need = (D.Z0 - (D.PHONE_FRONT_Z + t))
         ok(f"phone t={t}: foam compressed thickness 1.5-9.5", 1.5 <= foam_need <= 9.5, f"need {foam_need:.1f} mm (pad 10)")
-    # foam area clear of jaw feet sweeps (x +-60, y 198..238)
+    # foam strip must stay between the jaw-foot sweeps (feet extend outward only)
     fy0, fy1 = D.FOAM_Y - D.FOAM_H / 2, D.FOAM_Y + D.FOAM_H / 2
-    ok("foam strip clear of bottom jaw foot sweep", fy0 > D.CENTER_Y - 30 - 12 + 8 + 1.0, f"foam ymin {fy0} > foot top ~{D.CENTER_Y - 30 - 12 + 8}")
-    ok("foam strip clear of top jaw foot sweep", fy1 < D.CENTER_Y + 30 + 12 - 8 - 1.0, f"foam ymax {fy1} < foot bottom ~{D.CENTER_Y + 30 + 12 - 8}")
+    ok("foam strip clear of bottom jaw foot sweep", fy0 >= D.CENTER_Y - D.JAW_MIN + 2.0,
+       f"foam ymin {fy0} >= {D.CENTER_Y - D.JAW_MIN + 2.0}")
+    ok("foam strip clear of top jaw foot sweep", fy1 <= D.CENTER_Y + D.JAW_MIN - 2.0,
+       f"foam ymax {fy1} <= {D.CENTER_Y + D.JAW_MIN - 2.0}")
+    ok("jaw foot has no material under the phone back (FOOT_IN == 0)", PS.FOOT_IN == 0.0)
+    ok("dock fits 220x220 bed", bb.ylen <= 220.0, f"ylen={bb.ylen:.1f}")
+    for xi in (D.JAW_MIN, PS.JAW_NOM, D.JAW_MAX):
+        t2, b2 = jaw_top(xi), jaw_bot(xi)
+        ok(f"xi={xi}: jaws vs RHG body clear", abs(ivol(t2, body)) < 1e-2 and abs(ivol(b2, body)) < 1e-2,
+           f"I={ivol(t2, body):.2f}/{ivol(b2, body):.2f}")
+        ok(f"xi={xi}: jaws vs RHG cover clear", abs(ivol(t2, cov)) < 1e-2 and abs(ivol(b2, cov)) < 1e-2,
+           f"I={ivol(t2, cov):.2f}/{ivol(b2, cov):.2f}")
     print("=" * 66)
     for x in PASS: print("PASS ", x)
     for x in FAIL: print("FAIL ", x)

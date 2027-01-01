@@ -53,7 +53,7 @@ RHG,LRFD 扳机 → 第二段,长柄轻触 6x6x9.5,0x23,GPA2,23,54,RHG LRFD 扳�
 RHG,MTT 调升 → 向前,5向开关 UP,0x23,GPA3,24,55,RHG 多目标跟踪调升开关 - 向前/中立,
 RHG,MTT 调升 → 向后,5向开关 DOWN,0x23,GPA4,25,56,RHG 多目标跟踪调升开关 - 向后/中立,
 RHG,光标输入按钮,6x6 轻触,0x23,GPA5,26,57,RHG 光标输入按钮,
-RHG,HDD/HOD 按钮,6x6 轻触,0x23,GPA6,27,58,RHG HDD/HOD 选择按钮,DCS currently not used
+RHG,HDD/HOD 按钮,6x6 轻触,0x23,GPA6,27,58,RHG HDD/HOD 选择按钮,DCS 有可绑命令，但模组 clickabledata 标注 currently not used
 RHG,导弹步进按钮,6x6 轻触,0x23,GPA7,28,59,—（DCS 未实装 RHG 侧；总距杆上有同名命令）,可空置或自行映射到总距的导弹步进
 RHG,MAN TRK 拇指杆 X轴,PSP 摇杆 X 电位器,ADS1115 0x48,AIN0,模块脚 AIN0,X轴(0..4095 居中2048),RHG 手动跟踪控制器 - X轴,"ADS1115 VDD=3V3, GND; I2C SDA/SCL 共用"
 RHG,MAN TRK 拇指杆 Y轴,PSP 摇杆 Y 电位器,ADS1115 0x48,AIN1,模块脚 AIN1,Y轴(0..4095 居中2048),RHG 手动跟踪控制器 - Y轴,"ADS1115 VDD=3V3, GND; I2C SDA/SCL 共用"

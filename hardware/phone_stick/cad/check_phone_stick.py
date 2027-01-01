@@ -33,6 +33,8 @@ def main():
     ok("cap: base covers button hole", P.CAP_D > P.TACT_HOLE, f"cap dia {P.CAP_D} > hole {P.TACT_HOLE}")
     ok("cap: bore fits 3.2-3.6 mm stems", 3.2 <= 2 * P.BORE_R <= 4.0, f"bore dia {2*P.BORE_R:.1f}")
     ok("cap: top wall >= 2.0", P.CAP_H - P.SOCKET_D >= 2.0, f"{P.CAP_H - P.SOCKET_D:.2f}")
+    ok("cap: floor over bore after dish >= 1.5", P.CAP_H - P.SOCKET_D - P.DISH_D >= 1.5,
+       f"{P.CAP_H - P.SOCKET_D - P.DISH_D:.2f}")
     ok("cap: floor above bore (dish deepest point) >= 1.5", P.CAP_H - P.SOCKET_D - P.DISH_D >= 1.5,
        f"{P.CAP_H - P.SOCKET_D - P.DISH_D:.2f}")
 
@@ -44,6 +46,7 @@ def main():
     ok("splice plate lies behind plate (z<=0)", spl.val().BoundingBox().zmax <= 1e-6)
     ok("splice plate covers >= 18 mm each side of seam",
        spl.val().BoundingBox().ymin <= P.SPLIT_Y - 18 and spl.val().BoundingBox().ymax >= P.SPLIT_Y + 18)
+    ok("jaw foot has no material under the phone back (FOOT_IN == 0)", P.FOOT_IN == 0.0, f"FOOT_IN={P.FOOT_IN}")
     for (x, y) in P.SPLICE_SCREWS:
         part = low if y < P.SPLIT_Y else up
         probe = P.cyl(1.0, x, y, -0.5, 4.0)

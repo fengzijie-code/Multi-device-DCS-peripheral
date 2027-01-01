@@ -5,33 +5,20 @@ Hardware
   * Raspberry Pi Pico (RP2040) running CircuitPython 9/10  (inside LHG)
   * 4 x MCP23017 I2C GPIO expanders  0x20 = LHG-A, 0x21 = LHG-B,
                                      0x22 = RHG-A, 0x23 = RHG-B
-  * 1 x ADS1115 I2C ADC (0x48)  AIN0 = MAN TRK X, AIN1 = MAN TRK Y
+  * 1 x ADS1115 I2C ADC (0x48)  AIN0 = MAN TRK X, AIN1 = MAN TRK Y  (AIN3 grounded or floating ok,
+    MUX uses AINx vs GND single-ended)
   * I2C: SDA = GP4, SCL = GP5, 100 kHz, external 4.7k pull-ups to 3V3
   * all switch contacts: common to GND, signal to MCP pin (internal pull-ups on)
+
+**boot.py must be on CIRCUITPY too** (it declares the custom HID device before USB
+enumerates; usb_hid.enable() cannot be called from code.py).
 
 USB report (no report ID):
   byte 0..7  : 64 buttons, little-endian bitfield (bit 0 = button 1)
   byte 8..9  : X axis 0..4095 (MAN TRK X), little-endian
   byte 10..11: Y axis 0..4095 (MAN TRK Y), little-endian
 
-No external libraries needed - MCP23017 / ADS1115 are driven directly.
-Copy this file to the CIRCUITPY drive as code.py, then bind the buttons and the
-X/Y axes in DCS (AH-64D CPG profile).
-
-Button map (also in ../wiring_map.csv):
-  1 IAT            2 OFS            3 FOV_W        4 FOV_M        5 FOV_N
-  6 FOV_Z          7 VIDEO_REC      8 SENSOR_FLIR  9 SENSOR_TV    10 SENSOR_DVO
-  11 WAS_GUN       12 WAS_RKT       13 WAS_MSL     14 WAS_ATA     15 STORE
-  16 UPDT          17 FCR_GTM       18 FCR_RMAP     19 FCR_ATM     20 FCR_TPM
-  21 CUR_UP        22 CUR_DOWN      23 CUR_LEFT    24 CUR_RIGHT   25 CUR_ENTER
-  26 CUR_DISP_SEL  27 WPN_TRIG1     28 WPN_TRIG2    29 FCR_SCAN_S  30 FCR_SCAN_C
-  31 CUED          32 LMC           33 CAGE        34 SCAN_W      35 SCAN_M
-  36 SCAN_N        37 SCAN_Z        38 C_SCOPE     39 FLIR_POL    40 LT_A
-  41 LT_O          42 LT_M          43 SIGHT_HMD   44 SIGHT_FCR   45 SIGHT_TADS
-  46 SIGHT_LINK    47 IAT_POL_W     48 IAT_POL_A   49 IAT_POL_B   50 SIGHT_SLAVE
-  51 MAN_TRK_PUSH  52 DISPLAY_ZOOM  53 LRFD_TRIG1  54 LRFD_TRIG2  55 MTT_PLUS
-  56 MTT_MINUS     57 CUR_ENTER_RHG 58 HDD_HOD     59 MISSILE_ADV
-  (60..64 unused)
+Loop rate is about 30-35 Hz (two ADS1115 single-shot conversions of ~10 ms dominate).
 """
 import time
 
@@ -39,46 +26,12 @@ import board
 import busio
 import usb_hid
 
-# ---------------------------------------------------------------------------
-# HID: 64 buttons + 2 x 16-bit axes (X, Y)
-# ---------------------------------------------------------------------------
-REPORT_DESCRIPTOR = bytes((
-    0x05, 0x01,        # Usage Page (Generic Desktop)
-    0x09, 0x04,        # Usage (Joystick)
-    0xA1, 0x01,        # Collection (Application)
-    0x05, 0x09,        #   Usage Page (Button)
-    0x19, 0x01,        #   Usage Minimum (Button 1)
-    0x29, 0x40,        #   Usage Maximum (Button 64)
-    0x15, 0x00,        #   Logical Minimum (0)
-    0x25, 0x01,        #   Logical Maximum (1)
-    0x75, 0x01,        #   Report Size (1)
-    0x95, 0x40,        #   Report Count (64)
-    0x81, 0x02,        #   Input (Data, Var, Abs)
-    0x05, 0x01,        #   Usage Page (Generic Desktop)
-    0x09, 0x30,        #   Usage (X)
-    0x09, 0x31,        #   Usage (Y)
-    0x15, 0x00,        #   Logical Minimum (0)
-    0x26, 0xFF, 0x0F,  #   Logical Maximum (4095)
-    0x75, 0x10,        #   Report Size (16)
-    0x95, 0x02,        #   Report Count (2)
-    0x81, 0x02,        #   Input (Data, Var, Abs)
-    0xC0,              # End Collection
-))
-
-TEDAC_HID = usb_hid.Device(
-    report_descriptor=REPORT_DESCRIPTOR,
-    usage_page=0x01,
-    usage=0x04,
-    report_ids=(0,),
-    in_report_lengths=(12,),
-    out_report_lengths=(0,),
-)
-
-usb_hid.enable((TEDAC_HID,))
-time.sleep(1.0)
-while not usb_hid.devices:
-    time.sleep(0.1)
-hid = usb_hid.devices[0]
+# the custom HID device (64 buttons + X/Y axes) is enabled in boot.py
+try:
+    time.sleep(0.3)
+    hid = usb_hid.devices[0]
+except Exception:
+    hid = None
 
 # ---------------------------------------------------------------------------
 # I2C helpers
@@ -91,11 +44,15 @@ class MCP23017:
 
     def __init__(self, addr):
         self.addr = addr
-        self._w(0x0A, 0x00)          # IOCON: BANK=0, sequential mode
-        self._w(0x00, 0xFF)          # IODIRA: inputs
-        self._w(0x01, 0xFF)          # IODIRB: inputs
-        self._w(0x0C, 0xFF)          # GPPUA: pull-ups
-        self._w(0x0D, 0xFF)          # GPPUB: pull-ups
+        self.ok = True
+        try:
+            self._w(0x0A, 0x00)          # IOCON: BANK=0, sequential mode
+            self._w(0x00, 0xFF)          # IODIRA: inputs
+            self._w(0x01, 0xFF)          # IODIRB: inputs
+            self._w(0x0C, 0xFF)          # GPPUA: pull-ups
+            self._w(0x0D, 0xFF)          # GPPUB: pull-ups
+        except Exception:
+            self.ok = False
 
     def _w(self, reg, val):
         while not i2c.try_lock():
@@ -124,22 +81,23 @@ class ADS1115:
         self.addr = addr
 
     def read(self, ch):
-        # MUX: AIN0-GND = 001, AIN1-GND = 010  (datasheet: 000 would be AIN0-AIN1 differential)
-        cfg = 0x8383 | (0x1000 if ch == 0 else 0x2000)   # OS=1, PGA=4096, SS, 128SPS
+        # MUX[2:0] = 100 -> AIN0 vs GND (0x4000), 101 -> AIN1 vs GND (0x5000)
+        # (001/010 would be AIN0/AIN1 vs AIN3 - wrong for a single-ended pot!)
+        mux = 0x4000 if ch == 0 else 0x5000
+        cfg = 0x8383 | mux        # OS=1, PGA=4096, single-shot, 128 SPS, comparator off
         while not i2c.try_lock():
             pass
         try:
             i2c.writeto(self.addr, bytes((0x01, cfg >> 8, cfg & 0xFF)))
         finally:
             i2c.unlock()
-        time.sleep(0.012)
+        time.sleep(0.010)
         while not i2c.try_lock():
             pass
         try:
             buf = bytearray(2)
             i2c.readfrom_mem_into(self.addr, 0x00, buf)
-            raw = (buf[0] << 8) | buf[1]
-            return raw
+            return (buf[0] << 8) | buf[1]
         finally:
             i2c.unlock()
 
@@ -190,32 +148,49 @@ def read_axis_raw(ch):
         raw = ads.read(ch)
         return raw if raw >= 0 else 0
     except Exception:
-        return 13200
+        return None
 
 
-# auto-zero centre (average a few samples at boot)
+# auto-zero centre (average a few samples at boot); if ADS is missing keep defaults
+AX_CX, AX_CY = 13200, 13200
 if AUTO_ZERO_ON_BOOT:
-    sx = sy = 0
-    for _ in range(16):
-        sx += read_axis_raw(0)
-        sy += read_axis_raw(1)
-        time.sleep(0.012)
-    AX_CX, AX_CY = sx // 16, sy // 16
-else:
-    AX_CX, AX_CY = 13200, 13200
+    sx = sy = n = 0
+    for _ in range(12):
+        vx, vy = read_axis_raw(0), read_axis_raw(1)
+        if vx is not None and vy is not None:
+            sx += vx; sy += vy; n += 1
+        time.sleep(0.02)
+    if n:
+        AX_CX, AX_CY = sx // n, sy // n
 
 # ---------------------------------------------------------------------------
 # main loop
 # ---------------------------------------------------------------------------
-stable = [0, 0, 0, 0]       # last stable raw words (active low)
-cand = [0, 0, 0, 0]
+stable = [0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF]   # all released (active low); never report all-pressed at boot
+cand = [0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF]
 cnt = [0, 0, 0, 0]
 DEBOUNCE_N = 3
+AX_LAST = [AX_CX, AX_CY]
+
+
+def read_transient(ch):
+    global AX_LAST
+    try:
+        raw = ads.read(ch)
+        AX_LAST[ch] = raw if raw >= 0 else 0
+    except Exception:
+        pass
+    return AX_LAST[ch]
+
 
 while True:
+    # read each MCP independently: one bad chip must not stop the rest of the frame
     try:
         for i in range(4):
-            raw = mcp[i].read()
+            try:
+                raw = mcp[i].read()
+            except Exception:
+                continue
             if raw != cand[i]:
                 cand[i] = raw
                 cnt[i] = 0
@@ -224,7 +199,6 @@ while True:
                 if cnt[i] >= DEBOUNCE_N:
                     stable[i] = raw
     except Exception:
-        # I2C hiccup: keep last state, try again next frame
         time.sleep(0.02)
         continue
 
@@ -254,8 +228,8 @@ while True:
         buttons |= 1 << (48 - 1)                # IAT polarity = A (auto)
 
     # thumbstick axes
-    rx = read_axis_raw(0)
-    ry = read_axis_raw(1)
+    rx = read_transient(0)
+    ry = read_transient(1)
     ax = 2048 + ((rx - AX_CX) * 2048 // AXIS_SPAN)
     ay = 2048 + ((ry - AX_CY) * 2048 // AXIS_SPAN)
     if INVERT_X:
@@ -273,9 +247,15 @@ while True:
     report[10] = ay & 0xFF
     report[11] = (ay >> 8) & 0xFF
 
-    try:
-        hid.send_report(report)
-    except Exception:
-        pass
+    if hid is None:
+        try:
+            hid = usb_hid.devices[0]
+        except Exception:
+            hid = None
+    if hid is not None:
+        try:
+            hid.send_report(report)
+        except Exception:
+            pass
 
-    time.sleep(0.008)      # ~100 Hz polling
+    time.sleep(0.006)

@@ -1,4 +1,4 @@
-"""Generate wiring_map.csv / wiring_map.md from the same signal table as the firmware."""
+"""Generate wiring_map.csv from the same signal table as the firmware."""
 import csv, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,7 +63,7 @@ SIGS = [
     ("RHG", "MTT 调升 → 向前", "5向开关 UP", "0x23", "GPA3", 3, "55", "RHG 多目标跟踪调升开关 - 向前/中立", ""),
     ("RHG", "MTT 调升 → 向后", "5向开关 DOWN", "0x23", "GPA4", 4, "56", "RHG 多目标跟踪调升开关 - 向后/中立", ""),
     ("RHG", "光标输入按钮", "6x6 轻触", "0x23", "GPA5", 5, "57", "RHG 光标输入按钮", ""),
-    ("RHG", "HDD/HOD 按钮", "6x6 轻触", "0x23", "GPA6", 6, "58", "RHG HDD/HOD 选择按钮", "DCS currently not used"),
+    ("RHG", "HDD/HOD 按钮", "6x6 轻触", "0x23", "GPA6", 6, "58", "RHG HDD/HOD 选择按钮", "DCS 有可绑命令，但模组 clickabledata 标注 currently not used"),
     ("RHG", "导弹步进按钮", "6x6 轻触", "0x23", "GPA7", 7, "59", "—（DCS 未实装 RHG 侧；总距杆上有同名命令）", "可空置或自行映射到总距的导弹步进"),
 ]
 

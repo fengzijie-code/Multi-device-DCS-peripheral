@@ -65,7 +65,7 @@ STEM_PROTRUDE = 3.45
 CAP_PRETRAVEL = 0.35        # floating gap at rest = press travel (tact switch ~0.25-0.3)
 SOCKET_D = STEM_PROTRUDE - CAP_PRETRAVEL
 BORE_R = 1.9                # cap bore radius: dia 3.8 fits 3.2-3.6 mm stems
-THUMB_SCREW_DY = 13.2       # bezel M3 screws above/below thumbstick centre
+THUMB_SCREW_DY = 14.8       # bezel M3 screws above/below thumbstick centre (wall >=1.35mm)
 DISH_D = 0.8                # thumb dish depth on hat/button caps
 
 # --- silhouette (front view): three rounded rectangles united ---
@@ -73,9 +73,9 @@ HEAD = (86.0, 84.0, 16.0, 0.0, 126.0)    # w, h, corner r, cx, cy  (y 84..168)
 NECK = (58.0, 44.0, 12.0, 0.0, 78.0)     # (y 56..100)
 HANDLE = (36.0, 74.0, 12.0, 0.0, 39.0)   # (y 2..76)
 
-COVER_SCREWS = [(-24.0, 163.2), (24.0, 163.2),
-                (-38.2, 112.0), (38.2, 112.0),
-                (-13.2, 24.0), (13.2, 24.0)]
+COVER_SCREWS = [(-24.0, 162.2), (24.0, 162.2),
+                (-37.2, 112.0), (37.2, 112.0),
+                (-12.2, 12.0), (12.2, 12.0)]
 
 # --- control layouts -------------------------------------------------------
 # nav  : 5-way tactile switch   (name, x, y, cap_kind)
@@ -103,20 +103,20 @@ LHG_LAYOUT = dict(
     long=[("WEAPON_TRIG1", 0.0, 38.0), ("WEAPON_TRIG2", 0.0, 27.0)],
     toggle=[("SENSOR_SELECT", 29.0, 152.0)],
     thumb=None,
-    trigger=dict(screws=[(-6.5, 21.0), (6.5, 21.0)]),
+    trigger=dict(screws=[(-8.5, 22.0), (8.5, 22.0)]),
 )
 
 RHG_LAYOUT = dict(
     hand="R",
     nav=[
         ("SCAN_SIZE", -28.0, 153.0, "hat"),
-        ("SIGHT_SELECT", -28.0, 129.0, "hat"),
+        ("SIGHT_SELECT", -29.0, 129.0, "hat"),
         ("MTT_PROMOTE", -14.0, 86.0, "rocker"),
     ],
     tact=[
         ("C_SCOPE", 0.0, 153.0),
         ("FLIR_POLARITY", 28.0, 129.0),
-        ("SIGHT_SLAVE", 0.0, 102.0),
+        ("SIGHT_SLAVE", 0.0, 99.0),
         ("DISPLAY_ZOOM", 28.0, 102.0),
         ("CURSOR_ENTER", 14.0, 86.0),
         ("HDD_HOD", -15.0, 68.0),
@@ -125,15 +125,15 @@ RHG_LAYOUT = dict(
     long=[("LRFD_TRIG1", 0.0, 38.0), ("LRFD_TRIG2", 0.0, 27.0)],
     toggle=[("LT_SWITCH", 28.0, 152.0), ("IAT_POLARITY", -28.0, 105.0)],
     thumb=(0.0, 126.0),
-    trigger=dict(screws=[(-6.5, 21.0), (6.5, 21.0)]),
+    trigger=dict(screws=[(-8.5, 22.0), (8.5, 22.0)]),
 )
 
 TRIGGER_PIVOT = (48.5, -8.6)   # (y, z) hinge axis (along X)
 MODULE_T = 3.0                  # trigger module plate thickness
 SPRING_SEAT = (0.0, 32.5)       # spring peg on module plate (x, y)
-BUMP1_GAP = 0.40                # rest gap, 1st detent switch (y=38)
+BUMP1_GAP = 0.375               # rest gap, 1st detent switch (y=38)
 BUMP2_GAP = 1.60                # rest gap, 2nd detent switch (y=27)
-STOP_Z = -8.2                   # front face of hard-stop block (limits full travel)
+STOP_Z = -8.3                   # front face of hard-stop block (limits full travel)
 
 
 # ============================================================================
@@ -243,9 +243,10 @@ def build_body(layout):
             adds.append(cyl(4.0, x, y, WALL, WALL + 8.0)
                         .cut(cyl(1.35, x, y, WALL, WALL + 8.3)))
 
-    # back cover screw bosses (hang from back rim, pilot hole 9 mm deep)
+    # back cover screw pillars: full height from front wall to back rim (printable,
+    # no floating overhang), r=4.4, pilot dia 2.7 x 9 deep from the back
     for (x, y) in COVER_SCREWS:
-        adds.append(cyl(3.4, x, y, DEPTH - 9.0, DEPTH))
+        adds.append(cyl(4.4, x, y, WALL, DEPTH))
         cuts.append(cyl(1.35, x, y, DEPTH - 9.0, DEPTH + 1.0))
 
     body = union_all(body, adds)
@@ -272,25 +273,23 @@ def build_cover(hand):
 # ============================================================================
 def build_trigger_module():
     z0, z1 = -MODULE_T, 0.0
-    plate = rrect(20.0, 42.0, 5.0, 0.0, 37.0, z0, z1)
+    plate = rrect(26.0, 44.0, 5.0, 0.0, 36.0, z0, z1)   # y 14..58, wider for M3 wall
 
     adds, cuts = [], []
     # hinge ears
     for sx in (-1.0, 1.0):
         adds.append(box(3.3, 11.0, sx * 8.35, 48.5, -12.0, z0))
     # stop block (limits full travel)
-    adds.append(box(10.0, 6.0, 0.0, 18.0, STOP_Z, z0))
-    # spring peg (holds a small compression spring)
-    adds.append(cyl(1.4, SPRING_SEAT[0], SPRING_SEAT[1], -5.6, z0))
-    # spring cup on plate? (peg only; trigger has the cup)
+    adds.append(box(10.0, 4.0, 0.0, 16.0, STOP_Z, z0))
 
-    # screw clearance + counterbores for M3 x 14
-    for (x, y) in ((-6.5, 21.0), (6.5, 21.0)):
+    # screw clearance + counterbores for M3 x 12 (at +-8.5, 22)
+    for (x, y) in ((-8.5, 22.0), (8.5, 22.0)):
         cuts.append(cyl(1.7, x, y, -10.0, 1.0))
         cuts.append(cyl(3.1, x, y, -10.0, z0 + 1.5))
-    # clearance holes for the two long-stem trigger switches
+    # clearance holes for the two long-stem trigger switches: dia 8.5 so the
+    # 6 mm wide trigger bumps can enter and press the stems without hitting the plate
     for y in (38.0, 27.0):
-        cuts.append(cyl(2.75, 0.0, y, -10.0, 1.0))
+        cuts.append(cyl(4.25, 0.0, y, -10.0, 1.0))
 
     mod = union_all(plate, adds)
     mod = cut_all(mod, cuts)
@@ -317,15 +316,16 @@ def build_trigger():
              .extrude(11.0).translate((-5.5, 0, 0)))
 
     adds = []
-    # bump 1 -> 1st trigger switch (y=38, gap 0.7 at rest)
+    # bump 1 -> 1st trigger switch (y=38)
     tip_z = -STEM_PROTRUDE
     adds.append(box(6.0, 3.0, 0.0, 38.0, -8.4, tip_z - BUMP1_GAP))
     # bump 2 -> 2nd trigger switch (y=27)
     adds.append(box(6.0, 3.0, 0.0, 27.0, -9.9, tip_z - BUMP2_GAP))
-    # spring cup on trigger back (around spring at y=32.5)
-    cup = cyl(2.4, SPRING_SEAT[0], SPRING_SEAT[1], -9.8, -7.0)
-    cup = cup.cut(cyl(1.3, SPRING_SEAT[0], SPRING_SEAT[1], -10.0, -6.8))
-    adds.append(cup)
+    # spring guide tube on trigger back: short sleeve, keeps a 7-8 mm spring under
+    # the blade without colliding with anything on the plate side
+    tube = cyl(2.9, SPRING_SEAT[0], SPRING_SEAT[1], -9.7, -7.9)
+    tube = tube.cut(cyl(2.05, SPRING_SEAT[0], SPRING_SEAT[1], -9.8, -7.8))
+    adds.append(tube)
 
     trig = union_all(barrel, [blade] + adds)
     trig = cut_all(trig, [cyl_x(1.65, py, pzf, -6.5, 6.5)])
@@ -337,7 +337,7 @@ def build_trigger():
 # ============================================================================
 def build_thumb_bezel(center):
     cx, cy = center
-    plate = cyl(17.0, cx, cy, -MODULE_T, 0.0)
+    plate = cyl(19.25, cx, cy, -MODULE_T, 0.0)
     cuts = [cyl(THUMB_HOLE / 2, cx, cy, -10.0, 1.0)]
     adds = []
     for dy in (THUMB_SCREW_DY, -THUMB_SCREW_DY):
@@ -388,9 +388,10 @@ def _cap_installed(kind):
         body = rrect(p["w"], p["h"], p["r"], 0, 0, -H, 0.0)
 
     if kind in ("hat15", "hat17"):
-        # thumb dish (sphere cut DISH_D deep)
-        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + DISH_D))
-        body = body.cut(cq.Workplane(obj=sphere))
+        # thumb dish: conical frustum cut (avoids the degenerate sphere pole in STL)
+        dash = (cq.Workplane("XY").workplane(offset=-H + DISH_D).circle(1.6)
+                .workplane(offset=-H - 0.4).circle(p["d"] / 2 + 2.0).loft())
+        body = body.cut(dash)
         for i in range(8):
             ang = i * 45.0 + 22.5
             g = cyl(0.8, p["d"] / 2 + 0.2, 0, -H + 0.5, -3.2)
@@ -400,8 +401,9 @@ def _cap_installed(kind):
         except Exception:
             pass
     elif kind == "button":
-        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + DISH_D))
-        body = body.cut(cq.Workplane(obj=sphere))
+        dish = (cq.Workplane("XY").workplane(offset=-H + DISH_D).circle(1.6)
+                .workplane(offset=-H - 0.4).circle(p["d"] / 2 + 2.0).loft())
+        body = body.cut(dish)
         try:
             body = body.faces(">Z").edges().chamfer(0.7)
         except Exception:
@@ -424,10 +426,8 @@ def _cap_installed(kind):
 
 
 def cap_print_ready(shape_installed, kind):
-    """Shift so the top face (installed z=-H) sits at z=0: print top-face-down, no supports."""
-    p = CAP_PROFILES[kind]
-    H = p["height"] if "height" in p else p["h"]
-    return shape_installed.translate((0, 0, H))
+    """Flip 180 deg about X: flat cap base sits on the bed (opening upward, large bed contact)."""
+    return shape_installed.rotate((0, 0, 0), (1, 0, 0), 180.0)
 
 
 def build_cap_button(print_ready=False):
@@ -473,9 +473,9 @@ def build_test_coupon():
     # toggle hole
     cuts.append(cyl(TOGGLE_HOLE / 2, 0.0, -10.0, -1.0, 7.0))
     # label pocket
-    cuts.append(box(40.0, 6.0, 0.0, -14.0, 5.0, 7.0))
-    # M3 screw boss test tower (pilot dia 2.7 x 9 deep, like the back-cover bosses)
-    adds.append(cyl(3.4, 30.0, -11.0, 6.0, 15.5).cut(cyl(1.35, 30.0, -11.0, 6.5, 16.0)))
+    cuts.append(box(40.0, 3.0, 0.0, -17.5, 5.0, 7.0))
+    # M3 screw boss test tower (pilot dia 2.7 x 12 deep; M3x10 bottoms inside the pilot)
+    adds.append(cyl(4.4, 30.0, -11.0, 6.0, 25.0).cut(cyl(1.35, 30.0, -11.0, 13.0, 26.0)))
     s = union_all(base, adds)
     s = cut_all(s, cuts)
     return s.clean()

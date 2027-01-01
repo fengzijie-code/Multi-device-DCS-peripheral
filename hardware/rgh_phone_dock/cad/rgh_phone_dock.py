@@ -28,22 +28,22 @@ COVER_BACK_Z = 32.8            # TEDAC: DEPTH 30 + COVER_T 2.8
 DOCK_T = 5.0                   # dock plate thickness (matches PhoneStick plate 5)
 Z0, Z1 = COVER_BACK_Z, COVER_BACK_Z + DOCK_T
 # upper 4 cover screws of TEDAC RHG (COVER_SCREWS[2:]+top two):
-MOUNT_HOLES = [(-24.0, 163.2), (24.0, 163.2), (-38.2, 112.0), (38.2, 112.0)]
+MOUNT_HOLES = [(-24.0, 162.2), (24.0, 162.2), (-37.2, 112.0), (37.2, 112.0)]
 
 # ---- dock outline ----
 FLANGE_W, FLANGE_Y0, FLANGE_Y1, FLANGE_R = 86.0, 96.0, 172.0, 12.0
-CLAMP_W, CLAMP_Y0, CLAMP_Y1, CLAMP_R = 168.0, 156.0, 276.0, 14.0
+CLAMP_W, CLAMP_Y0, CLAMP_Y1, CLAMP_R = 168.0, 156.0, 286.0, 14.0
 
 # ---- landscape phone clamp (jaws reuse PhoneStick jaw_right geometry) ----
-CENTER_Y = 218.0               # clamp centre
+CENTER_Y = 226.0               # clamp centre (bottom jaw foot clears RHG head up to 88 mm phones)
 JAW_MIN, JAW_MAX = 30.0, 44.0  # phone short side 60..88 mm  (clamped dimension)
 JAW_HALF_LEN = 46.0            # jaw bar length 92 mm, centred on x=0
 NUT_X_TOP, NUT_X_BOT = -24.0, 24.0
 SLOT_W, SLOT_LEN = 4.8, 18.0
 SLOT_TOP = (NUT_X_TOP, CENTER_Y + (JAW_MIN + JAW_MAX) / 2 + 6.0)   # 261
 SLOT_BOT = (NUT_X_BOT, CENTER_Y - (JAW_MIN + JAW_MAX) / 2 - 6.0)   # 175
-FOAM_X, FOAM_Y = 0.0, 218.0
-FOAM_W, FOAM_H = 120.0, 40.0   # 10 mm EVA foam pad on plate front (z 22.8..32.8)
+FOAM_X, FOAM_Y = 0.0, 226.0
+FOAM_W, FOAM_H = 120.0, 48.0   # 10 mm EVA foam pad on plate front (z 22.8..32.8)
 PHONE_FRONT_Z = Z0 - (5.0 + 10.0 + 0.45)   # phone front plane = jaw lip rear face (17.35)
 
 

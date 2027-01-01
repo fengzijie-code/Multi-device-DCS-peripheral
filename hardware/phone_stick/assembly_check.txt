@@ -3,12 +3,14 @@ PASS  cap: press travel 0.30-0.45 0.35 mm
 PASS  cap: base covers button hole cap dia 11.4 > hole 4.8
 PASS  cap: bore fits 3.2-3.6 mm stems bore dia 3.8
 PASS  cap: top wall >= 2.0 2.70
+PASS  cap: floor over bore after dish >= 1.5 1.90
 PASS  cap: floor above bore (dish deepest point) >= 1.5 1.90
 PASS  lower vs upper plate no interference I=0.000
 PASS  pin hole at x=-35 is empty I=0.000
 PASS  pin hole at x=35 is empty I=0.000
 PASS  splice plate lies behind plate (z<=0)
 PASS  splice plate covers >= 18 mm each side of seam
+PASS  jaw foot has no material under the phone back (FOOT_IN == 0) FOOT_IN=0.0
 PASS  splice pilot (-22,54) empty
 PASS  splice pilot (-22,54) has material around V=72
 PASS  splice plate hole (-22,54)
@@ -37,13 +39,13 @@ PASS  back post pilot (13.0,-34.0) clear
 PASS  back post material (13.0,-34.0) V=68
 PASS  jaw xi=30.0: nut x inside slot nut +-36.0 in [33.0,52.0]
 PASS  jaw xi=30.0: foot stays on plate outer 42.0 <= 56
-PASS  jaw xi=30.0: foot clear of foam pad foot inner 22.0 >= foam 20
+PASS  jaw xi=30.0: foot clear of foam pad foot inner 30.0 >= foam 20
 PASS  jaw xi=37.0: nut x inside slot nut +-43.0 in [33.0,52.0]
 PASS  jaw xi=37.0: foot stays on plate outer 49.0 <= 56
-PASS  jaw xi=37.0: foot clear of foam pad foot inner 29.0 >= foam 20
+PASS  jaw xi=37.0: foot clear of foam pad foot inner 37.0 >= foam 20
 PASS  jaw xi=44.0: nut x inside slot nut +-50.0 in [33.0,52.0]
 PASS  jaw xi=44.0: foot stays on plate outer 56.0 <= 56
-PASS  jaw xi=44.0: foot clear of foam pad foot inner 36.0 >= foam 20
+PASS  jaw xi=44.0: foot clear of foam pad foot inner 44.0 >= foam 20
 PASS  clamp width range 60..88 mm
 PASS  plate slots inside plate
 PASS  jaw R vs lower no interference I=0.000
@@ -85,8 +87,8 @@ PASS  upper fits 220x220 bed footprint 112 x 92
 PASS  splice fits 220x220 bed footprint 90 x 38
 PASS  front fits 220x220 bed footprint 38 x 110
 PASS  puck fits 220x220 bed footprint 90 x 90
-PASS  jawR_print fits 220x220 bed footprint 20 x 20
-PASS  jawL_print fits 220x220 bed footprint 20 x 20
+PASS  jawR_print fits 220x220 bed footprint 17 x 20
+PASS  jawL_print fits 220x220 bed footprint 17 x 20
 PASS  cap_print fits 220x220 bed footprint 11 x 11
 
-PASS 89  FAIL 0
+PASS 91  FAIL 0

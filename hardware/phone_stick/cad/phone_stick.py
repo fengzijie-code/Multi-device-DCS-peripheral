@@ -57,7 +57,7 @@ JAW_Y0, JAW_Y1 = 6.0, 98.0
 LIP_Y0, LIP_Y1 = 8.0, 96.0
 FOOT_Y0, FOOT_Y1 = 20.0, 36.0
 FOOT_Z0, FOOT_Z1 = PLATE_T, 9.5
-FOOT_IN, FOOT_OUT = 8.0, 12.0
+FOOT_IN, FOOT_OUT = 0.0, 12.0   # foot outward only: nothing under the phone back
 NUT_OFF_X = 6.0
 NUT_Y = 28.0
 SLOT_Y, SLOT_H = 28.0, 4.8
@@ -256,9 +256,13 @@ def build_jaw(side=1, nominal=JAW_NOM):
                (FOOT_Y0 + FOOT_Y1) / 2, FOOT_Z0, FOOT_Z1)
     j = union_all(wall, [lip, foot])
     hex_d = NUT_AF / math.sqrt(3.0) * 2.0 + 0.25
-    hexp = (cq.Workplane("XY").workplane(offset=FOOT_Z0 - 0.05).center(x0 + side * NUT_OFF_X, NUT_Y)
+    # hex pocket opens AWAY from the plate (phone side, z = FOOT_Z1); the remaining floor
+    # at the plate side is what the M4 screw pulls on -> jaw is clamped onto the plate
+    hexp = (cq.Workplane("XY").workplane(offset=FOOT_Z1 - NUT_DEPTH).center(x0 + side * NUT_OFF_X, NUT_Y)
             .polygon(6, hex_d).extrude(NUT_DEPTH + 0.1))
-    return j.cut(hexp).clean()
+    j = j.cut(hexp)
+    j = j.cut(cyl(2.3, x0 + side * NUT_OFF_X, NUT_Y, FOOT_Z0 - 0.05, FOOT_Z1 - NUT_DEPTH + 0.2))
+    return j.clean()
 
 
 def jaw_print_ready(j):
@@ -271,8 +275,9 @@ def jaw_print_ready(j):
 def cap_installed():
     H = CAP_H
     c = cyl(CAP_D / 2, 0, 0, -H, 0.0)
-    sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + DISH_D))
-    c = c.cut(cq.Workplane(obj=sphere))
+    dish = (cq.Workplane("XY").workplane(offset=-H + DISH_D).circle(1.6)
+            .workplane(offset=-H - 0.4).circle(CAP_D / 2 + 2.0).loft())
+    c = c.cut(dish)
     c = c.cut(cyl(BORE_R, 0, 0, -SOCKET_D, 0.1))
     try:
         c = c.faces(">Z").edges().chamfer(0.6)
@@ -282,7 +287,8 @@ def cap_installed():
 
 
 def cap_print_ready():
-    return cap_installed().translate((0, 0, CAP_H))
+    # base on the bed (large flat ring), body rising; bore bridges 3.8 mm at z~3.1
+    return cap_installed().rotate((0, 0, 0), (1, 0, 0), 180.0)
 
 
 # ============================================================================

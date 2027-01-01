@@ -1,53 +1,53 @@
 RHG Phone Dock v0.1 assembly check
-PASS  dock fits 220x220 bed 168x180
+PASS  dock fits 220x220 bed 168x190
 PASS  dock is valid single solid
 PASS  dock plate z = 32.8..37.8 z 32.80..37.80
-PASS  mount hole (-24.0,163.2) matches a TEDAC cover screw
-PASS  mount hole (-24.0,163.2) is through
-PASS  mount counterbore (-24.0,163.2)
-PASS  mount hole (24.0,163.2) matches a TEDAC cover screw
-PASS  mount hole (24.0,163.2) is through
-PASS  mount counterbore (24.0,163.2)
-PASS  mount hole (-38.2,112.0) matches a TEDAC cover screw
-PASS  mount hole (-38.2,112.0) is through
-PASS  mount counterbore (-38.2,112.0)
-PASS  mount hole (38.2,112.0) matches a TEDAC cover screw
-PASS  mount hole (38.2,112.0) is through
-PASS  mount counterbore (38.2,112.0)
-PASS  RHG cover hole (-24.0,163.2) aligns
-PASS  RHG cover hole (24.0,163.2) aligns
-PASS  RHG cover hole (-38.2,112.0) aligns
-PASS  RHG cover hole (38.2,112.0) aligns
+PASS  mount hole (-24.0,162.2) matches a TEDAC cover screw
+PASS  mount hole (-24.0,162.2) is through
+PASS  mount counterbore (-24.0,162.2)
+PASS  mount hole (24.0,162.2) matches a TEDAC cover screw
+PASS  mount hole (24.0,162.2) is through
+PASS  mount counterbore (24.0,162.2)
+PASS  mount hole (-37.2,112.0) matches a TEDAC cover screw
+PASS  mount hole (-37.2,112.0) is through
+PASS  mount counterbore (-37.2,112.0)
+PASS  mount hole (37.2,112.0) matches a TEDAC cover screw
+PASS  mount hole (37.2,112.0) is through
+PASS  mount counterbore (37.2,112.0)
+PASS  RHG cover hole (-24.0,162.2) aligns
+PASS  RHG cover hole (24.0,162.2) aligns
+PASS  RHG cover hole (-37.2,112.0) aligns
+PASS  RHG cover hole (37.2,112.0) aligns
 PASS  xi=30.0: jaws stay within dock plate x-range 92.0/92.0
 PASS  xi=30.0: top jaw wall just outside inner face V=600
 PASS  xi=30.0: top jaw clear just inside inner face I=0.000
 PASS  xi=30.0: bottom jaw wall just outside inner face V=600
 PASS  xi=30.0: bottom jaw clear just inside inner face I=0.000
 PASS  xi=30.0: top nut x=-24.0 matches slot x=-24.0
-PASS  xi=30.0: top nut y=254.0 inside slot [252.0,270.0]
+PASS  xi=30.0: top nut y=262.0 inside slot [260.0,278.0]
 PASS  xi=30.0: bot nut x=24.0 matches slot x=24.0
-PASS  xi=30.0: bot nut y=182.0 inside slot [166.0,184.0]
-PASS  xi=30.0: phone bottom edge clears RHG head top (168.1) phone bottom y=188.0
+PASS  xi=30.0: bot nut y=190.0 inside slot [174.0,192.0]
+PASS  xi=30.0: phone bottom edge clears RHG head top (168.1) phone bottom y=196.0
 PASS  xi=37.0: jaws stay within dock plate x-range 92.0/92.0
 PASS  xi=37.0: top jaw wall just outside inner face V=600
 PASS  xi=37.0: top jaw clear just inside inner face I=0.000
 PASS  xi=37.0: bottom jaw wall just outside inner face V=600
 PASS  xi=37.0: bottom jaw clear just inside inner face I=0.000
 PASS  xi=37.0: top nut x=-24.0 matches slot x=-24.0
-PASS  xi=37.0: top nut y=261.0 inside slot [252.0,270.0]
+PASS  xi=37.0: top nut y=269.0 inside slot [260.0,278.0]
 PASS  xi=37.0: bot nut x=24.0 matches slot x=24.0
-PASS  xi=37.0: bot nut y=175.0 inside slot [166.0,184.0]
-PASS  xi=37.0: phone bottom edge clears RHG head top (168.1) phone bottom y=181.0
+PASS  xi=37.0: bot nut y=183.0 inside slot [174.0,192.0]
+PASS  xi=37.0: phone bottom edge clears RHG head top (168.1) phone bottom y=189.0
 PASS  xi=44.0: jaws stay within dock plate x-range 92.0/92.0
 PASS  xi=44.0: top jaw wall just outside inner face V=600
 PASS  xi=44.0: top jaw clear just inside inner face I=0.000
 PASS  xi=44.0: bottom jaw wall just outside inner face V=600
 PASS  xi=44.0: bottom jaw clear just inside inner face I=0.000
 PASS  xi=44.0: top nut x=-24.0 matches slot x=-24.0
-PASS  xi=44.0: top nut y=268.0 inside slot [252.0,270.0]
+PASS  xi=44.0: top nut y=276.0 inside slot [260.0,278.0]
 PASS  xi=44.0: bot nut x=24.0 matches slot x=24.0
-PASS  xi=44.0: bot nut y=168.0 inside slot [166.0,184.0]
-PASS  xi=44.0: phone bottom edge clears RHG head top (168.1) phone bottom y=174.0
+PASS  xi=44.0: bot nut y=176.0 inside slot [174.0,192.0]
+PASS  xi=44.0: phone bottom edge clears RHG head top (168.1) phone bottom y=182.0
 PASS  top jaw vs dock no interference I=0.000
 PASS  bottom jaw vs dock no interference I=0.000
 PASS  top jaw vs RHG body no interference I=0.000
@@ -56,13 +56,21 @@ PASS  top jaw vs RHG cover no interference I=0.000
 PASS  bottom jaw vs RHG cover no interference I=0.000
 PASS  dock vs RHG body no interference (behind cover) I=0.000
 PASS  dock vs RHG cover no interference (touching face) I=0.000
-PASS  phone clears RHG head top ymin=182.1
+PASS  phone clears RHG head top ymin=190.1
 PASS  phone inside dock plate width
 PASS  phone t=7.0: foam compressed thickness 1.5-9.5 need 8.4 mm (pad 10)
 PASS  phone t=8.9: foam compressed thickness 1.5-9.5 need 6.5 mm (pad 10)
 PASS  phone t=11.0: foam compressed thickness 1.5-9.5 need 4.4 mm (pad 10)
 PASS  phone t=12.0: foam compressed thickness 1.5-9.5 need 3.4 mm (pad 10)
-PASS  foam strip clear of bottom jaw foot sweep foam ymin 198.0 > foot top ~184.0
-PASS  foam strip clear of top jaw foot sweep foam ymax 238.0 < foot bottom ~252.0
+PASS  foam strip clear of bottom jaw foot sweep foam ymin 202.0 >= 198.0
+PASS  foam strip clear of top jaw foot sweep foam ymax 250.0 <= 254.0
+PASS  jaw foot has no material under the phone back (FOOT_IN == 0)
+PASS  dock fits 220x220 bed ylen=190.0
+PASS  xi=30.0: jaws vs RHG body clear I=0.00/0.00
+PASS  xi=30.0: jaws vs RHG cover clear I=0.00/0.00
+PASS  xi=37.0: jaws vs RHG body clear I=0.00/0.00
+PASS  xi=37.0: jaws vs RHG cover clear I=0.00/0.00
+PASS  xi=44.0: jaws vs RHG body clear I=0.00/0.00
+PASS  xi=44.0: jaws vs RHG cover clear I=0.00/0.00
 
-PASS 65  FAIL 0
+PASS 73  FAIL 0
