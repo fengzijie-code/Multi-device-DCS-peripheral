@@ -41,17 +41,43 @@ def intersection_volume(a, b):
 
 def check_cap_geometry():
     travel = T.STEM_PROTRUDE - T.SOCKET_D
-    ok("cap: press travel 0.30-0.45 mm", 0.30 <= travel <= 0.45, f"travel={travel:.2f} mm (STEM_PROTRUDE={T.STEM_PROTRUDE}, SOCKET_D={T.SOCKET_D})")
+    ok("cap: tact press travel 0.30-0.45 mm", 0.30 <= travel <= 0.45, f"travel={travel:.2f} mm (STEM_PROTRUDE={T.STEM_PROTRUDE}, SOCKET_D={T.SOCKET_D})")
     ok("cap: button cap base covers tact hole", 2 * 5.7 > T.TACT_HOLE, f"11.4 > {T.TACT_HOLE}")
     ok("cap: hat base covers nav hole", 15.5 > T.NAV_HOLE, f"15.5 > {T.NAV_HOLE}")
     ok("cap: bore fits 3.2-3.6 mm stems", 3.2 <= T.BORE_R * 2 <= 4.0, f"bore dia {T.BORE_R*2:.1f}")
     for kind in ("button", "hat15", "hat17", "rocker"):
         prof = T.CAP_PROFILES[kind]
         H = prof.get("height", prof.get("h"))
-        top_t = H - T.SOCKET_D
-        dish = T.DISH_D if kind in ("button", "hat15", "hat17") else 0.0
-        ok(f"cap {kind}: floor over bore (after dish) >= 1.5 mm", top_t - dish >= 1.5,
-           f"H={H}, SOCKET_D={T.SOCKET_D:.2f}, dish={dish}, floor={top_t - dish:.2f}")
+        if prof.get("nose"):
+            # nose is a blind bore; its wall is the material around the stem
+            wall = T.NAV_NOSE_R - T.BORE_R
+            ok(f"cap {kind}: nose wall around bore >= 1.4 mm", wall >= 1.4, f"wall={wall:.2f} mm")
+            ok(f"cap {kind}: bore ceiling >= 0.05 mm above cap base", T.NAV_CEILING_Z >= 0.05,
+               f"ceiling_local={T.NAV_CEILING_Z:.2f}, stem_protrude={T.NAV_STEM_PROTRUDE}")
+        else:
+            top_t = H - T.SOCKET_D
+            dish = T.DISH_D if kind == "button" else 0.0
+            ok(f"cap {kind}: floor over bore (after dish) >= 1.5 mm", top_t - dish >= 1.5,
+               f"H={H}, SOCKET_D={T.SOCKET_D:.2f}, dish={dish}, floor={top_t - dish:.2f}")
+    # TM-2028 5-way geometry & tilt clearance
+    ok("nav: TM-2028 body fits pocket", T.NAV_BODY >= 10.4, f"pocket={T.NAV_BODY} >= 10.4 (body 10.2 max)")
+    ok("nav: boss wall >= 1.2 mm", (T.NAV_BOSS - T.NAV_BODY) / 2 >= 1.2, f"wall={(T.NAV_BOSS-T.NAV_BODY)/2:.2f}")
+    ok("nav: boss back wall >= 1.2 mm", T.NAV_BOSS_H - T.NAV_POCKET >= 1.2,
+       f"back={T.NAV_BOSS_H-T.NAV_POCKET:.2f}")
+    envelope = (T.WALL + 5.0) * math.tan(math.radians(T.NAV_TILT_DEG)) + T.BORE_R
+    ok("nav: front hole clears +/-15 deg stem tilt", T.NAV_HOLE / 2 >= envelope + 0.1,
+       f"hole r={T.NAV_HOLE/2:.2f} >= envelope {envelope:.2f}")
+    ok("nav: nose radial clearance in front hole >= 0.5 mm",
+       T.NAV_HOLE / 2 - T.NAV_NOSE_R >= 0.5, f"gap={T.NAV_HOLE/2-T.NAV_NOSE_R:.2f}")
+    nose_tip_z = -T.NAV_CAP_LIFT + T.NAV_NOSE_L
+    ok("nav: nose enters front wall 0.3-1.2 mm", 0.3 <= nose_tip_z <= 1.2, f"tip z={nose_tip_z:.2f}")
+    rim_drop = 7.75 * math.sin(math.radians(T.NAV_TILT_DEG))
+    ok("nav: hat15 rim clears panel at +/-15 deg >= 0.3 mm",
+       T.NAV_CAP_LIFT - rim_drop >= 0.3, f"lift={T.NAV_CAP_LIFT}, drop={rim_drop:.2f}, margin={T.NAV_CAP_LIFT-rim_drop:.2f}")
+    ok("nav: stem tip matches TM-2028 height", abs(T.NAV_STEM_PROTRUDE - (4.7 - T.WALL)) < 0.05,
+       f"protrude={T.NAV_STEM_PROTRUDE} vs {4.7-T.WALL:.2f}")
+    ok("nav: cap travel equals CAP_PRETRAVEL", abs((T.NAV_CAP_LIFT - T.NAV_STEM_PROTRUDE) - T.NAV_CEILING_Z - T.CAP_PRETRAVEL) < 1e-6,
+       f"pretravel={T.CAP_PRETRAVEL}")
 
 
 def check_fastener_sites():
@@ -106,6 +132,21 @@ def check_fastener_sites():
              .circle(T.THUMB_HOLE / 2 - 0.15).extrude(12.0))
     ok("RHG phi20 thumbstick bore clear for 12 mm depth", abs(intersection_volume(bodyR, probe)) < 1e-2,
        f"I={intersection_volume(bodyR, probe):.3f}")
+    # switch boss sleeves must not collide with the full-height back-cover pillars
+    for hand, layout in (("L", T.LHG_LAYOUT), ("R", T.RHG_LAYOUT)):
+        sites = [(n, x, y, "nav") for n, x, y, _ in layout["nav"]]
+        sites += [(n, x, y, "tact") for n, x, y in layout["tact"]]
+        for (name, x, y, kind) in sites:
+            boss, _ = T.switch_boss(x, y, kind)
+            bh = T.NAV_BOSS_H if kind == "nav" else T.TACT_BOSS_H
+            sleeve = T.box(T.NAV_BOSS if kind == "nav" else T.TACT_BOSS,
+                           T.NAV_BOSS if kind == "nav" else T.TACT_BOSS,
+                           x, y, T.WALL, T.WALL + bh)
+            for (px, py) in T.COVER_SCREWS:
+                pillar = cq.Workplane("XY").workplane(offset=T.WALL).center(px, py).circle(4.4).extrude(bh - T.WALL)
+                v = intersection_volume(sleeve, pillar)
+                ok(f"{hand} {name} boss vs cover pillar ({px},{py}): no collision", abs(v) < 1e-2, f"I={v:.3f}")
+
     # body shells must remain valid single solids
     ok("LHG body single valid solid", bodyL.val().isValid() and len(bodyL.solids().vals()) == 1)
     ok("RHG body single valid solid", bodyR.val().isValid() and len(bodyR.solids().vals()) == 1)
@@ -251,7 +292,7 @@ def main():
     print(f"PASS {len(PASS)}  WARN {len(WARN)}  FAIL {len(FAIL)}")
     # write report
     with open(os.path.join(ROOT, "assembly_check.txt"), "w", encoding="utf-8") as f:
-        f.write("TEDAC grips v0.1 assembly check\n")
+        f.write("TEDAC grips v0.2 assembly check (TM-2028 10x10 5-way)\n")
         for x in PASS: f.write("PASS  " + x + "\n")
         for x in WARN: f.write("WARN  " + x + "\n")
         for x in FAIL: f.write("FAIL  " + x + "\n")

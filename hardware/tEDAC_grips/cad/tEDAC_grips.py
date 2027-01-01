@@ -38,25 +38,30 @@ WALL = 2.6          # shell wall thickness
 DEPTH = 30.0        # body depth (front face z=0 .. back opening z=DEPTH)
 COVER_T = 2.8       # back cover thickness
 
-# --- 5-way tactile navigation switch (K2-6639DP / SOQ-152 class, 6x6x5) ---
-NAV_BODY = 6.5      # pocket inner size
-NAV_BOSS = 10.6     # boss outer size
-NAV_HOLE = 6.4      # hole through front wall (stem + tilt clearance)
-# --- 6x6x5 tactile push button ---
+# --- 5-way navigation switch: XKB TM-2028 (10x10x10, through-hole, 6P) ---
+# Body 10.2 x 10.2 x ~5.3 mm, actuator ~4.7 mm above body -> total 10 mm.
+# The front-wall opening is phi 8.2 so the stem can tilt +/-15 deg without
+# rubbing; the body sits in a square pocket behind the front wall.
+NAV_BODY = 10.6     # square pocket inner size (10.2 + 0.4 clearance)
+NAV_BOSS = 13.4     # square boss outer size (1.4 mm wall around pocket)
+NAV_HOLE = 8.2      # circular hole through front wall (stem + tilt clearance)
+NAV_POCKET = 6.0    # pocket depth behind front wall
+NAV_BOSS_H = 7.4    # sleeve depth (1.4 mm solid back wall retains the switch)
+# --- 6x6x9.5 long-stem tactile push button ---
 TACT_BODY = 6.5
 TACT_BOSS = 10.6
 TACT_HOLE = 4.8
-# shared pocket depth: switch body height (~3.6) + clearance
-SW_POCKET = 4.2
-BOSS_H = 4.9
+TACT_POCKET = 4.2
+TACT_BOSS_H = 5.6   # 1.4 mm solid back wall
+BOSS_H = TACT_BOSS_H
 
 TOGGLE_HOLE = 6.4   # MTS-103 M6 bushing clearance
 THUMB_HOLE = 20.0   # PSP thumbstick opening
 
-# --- long-stem switches: how far the actuator pokes out of the front face ---
-# 6x6x9.5 tact and 6x6x10-ish 5-way nav switches protrude about 3.4 mm when
-# their body sits in the pocket. MEASURE after the parts arrive and update
-# this single number if needed (cap bore depth follows it automatically).
+# --- long-stem tact switches: how far the actuator pokes out of the front face ---
+# 6x6x9.5 tact body sits in the TACT_POCKET behind the front wall -> ~3.45 mm.
+# MEASURE after the parts arrive and update STEM_PROTRUDE if needed (cap bore
+# depth and trigger bump gaps follow it automatically).
 STEM_PROTRUDE = 3.45
 # Cap rests ON the switch stem: its base floats CAP_PRETRAVEL above the panel so
 # the switch can actually be pushed (if the base sat flush on the panel it would
@@ -65,6 +70,19 @@ STEM_PROTRUDE = 3.45
 CAP_PRETRAVEL = 0.35        # floating gap at rest = press travel (tact switch ~0.25-0.3)
 SOCKET_D = STEM_PROTRUDE - CAP_PRETRAVEL
 BORE_R = 1.9                # cap bore radius: dia 3.8 fits 3.2-3.6 mm stems
+
+# --- TM-2028 5-way cap: raised on a nose so the hat can tilt +/-15 deg ---
+# TM-2028 total height 10 mm, body ~5.3 mm -> stem ~4.7 mm above body, which
+# sits at z=WALL -> stem tip at z = WALL - 4.7 = -2.1.
+NAV_STEM_PROTRUDE = 2.1
+NAV_CAP_LIFT = 2.6          # cap base floats 2.6 mm in front of the panel
+NAV_NOSE_L = 3.1            # nose reaches +0.5 mm into the phi8.2 wall hole
+NAV_NOSE_R = 3.4            # phi6.8 nose: 1.5 mm wall around phi3.8 bore
+NAV_TILT_DEG = 15.0
+# blind-bore ceiling local z (relative to cap base): stem tip is NAV_CAP_LIFT -
+# NAV_STEM_PROTRUDE above the base, ceiling sits CAP_PRETRAVEL further out.
+NAV_CEILING_Z = NAV_CAP_LIFT - NAV_STEM_PROTRUDE - CAP_PRETRAVEL
+
 THUMB_SCREW_DY = 14.8       # bezel M3 screws above/below thumbstick centre (wall >=1.35mm)
 DISH_D = 0.8                # thumb dish depth on hat/button caps
 
@@ -85,16 +103,16 @@ COVER_SCREWS = [(-24.0, 162.2), (24.0, 162.2),
 LHG_LAYOUT = dict(
     hand="L",
     nav=[
-        ("IAT_OFS", -29.0, 152.0, "rocker"),
+        ("IAT_OFS", -29.0, 146.5, "rocker"),
         ("FOV", 0.0, 153.0, "hat"),
         ("FCR_MODE", -29.0, 129.0, "hat"),
         ("CURSOR", 0.0, 127.0, "hat17"),
         ("WAS", 29.0, 129.0, "hat"),
-        ("STORE_UPDT", 29.0, 104.0, "rocker"),
+        ("STORE_UPDT", 27.0, 101.0, "rocker"),
         ("FCR_SCAN", -14.0, 86.0, "rocker"),
     ],
     tact=[
-        ("VIDEO_REC", -29.0, 106.0),
+        ("VIDEO_REC", -26.0, 103.0),
         ("CUR_DISP_SEL", 0.0, 106.0),
         ("LMC", 14.0, 86.0),
         ("CUED", -14.0, 68.0),
@@ -109,7 +127,7 @@ LHG_LAYOUT = dict(
 RHG_LAYOUT = dict(
     hand="R",
     nav=[
-        ("SCAN_SIZE", -28.0, 153.0, "hat"),
+        ("SCAN_SIZE", -28.0, 146.5, "hat"),
         ("SIGHT_SELECT", -29.0, 129.0, "hat"),
         ("MTT_PROMOTE", -14.0, 86.0, "rocker"),
     ],
@@ -202,13 +220,16 @@ def silhouette(inset=0.0, z0=0.0, z1=DEPTH):
 # body shell
 # ============================================================================
 def switch_boss(x, y, kind):
-    """Sleeve behind the front wall holding a 5-way nav or 6x6 tact switch."""
+    """Sleeve behind the front wall holding a TM-2028 5-way or 6x6 tact switch."""
     if kind == "nav":
         body, boss, hole = NAV_BODY, NAV_BOSS, NAV_HOLE
+        pocket_d, boss_h = NAV_POCKET, NAV_BOSS_H
     else:
         body, boss, hole = TACT_BODY, TACT_BOSS, TACT_HOLE
-    sleeve = box(boss, boss, x, y, WALL, WALL + BOSS_H)
-    pocket = box(body, body, x, y, WALL - 0.05, WALL + SW_POCKET + 1.0)
+        pocket_d, boss_h = TACT_POCKET, TACT_BOSS_H
+    sleeve = box(boss, boss, x, y, WALL, WALL + boss_h)
+    # pocket stops 1.4 mm short of the sleeve back so the switch cannot fall through
+    pocket = box(body, body, x, y, WALL - 0.05, WALL + pocket_d)
     return sleeve.cut(pocket), cyl(hole / 2, x, y, -1.0, WALL + 0.2)
 
 
@@ -368,12 +389,15 @@ def build_thumb_clamp(center):
 # ============================================================================
 CAP_PROFILES = {
     # kind: (outer diameter or (w,h), height, top style)
-    "button": dict(d=11.4, h=5.8, top="dish"),
-    "hat15": dict(d=15.5, h=6.6, top="dish"),
-    "hat17": dict(d=17.0, h=6.6, top="dish"),
-    "rocker": dict(w=11.0, h=19.0, r=4.5, height=6.4, top="flat"),
-    "toggle": dict(d=8.4, h=7.0, top="flat", bore=1.55, skirt=False),
+    # nav kinds carry a raised nose that enters the phi8.2 wall hole so the hat
+    # sits NAV_CAP_LIFT above the panel and can tilt +/-15 deg without binding.
+    "button": dict(d=11.4, h=5.8, top="dish", nose=False),
+    "hat15": dict(d=15.5, h=6.6, top="dish", nose=True),
+    "hat17": dict(d=17.0, h=6.6, top="dish", nose=True),
+    "rocker": dict(w=11.0, h=19.0, r=4.5, height=6.4, top="flat", nose=True),
+    "toggle": dict(d=8.4, h=7.0, top="flat", bore=1.55, skirt=False, nose=False),
 }
+NAV_CAP_KINDS = {k for k, p in CAP_PROFILES.items() if p.get("nose")}
 
 
 def _cap_installed(kind):
@@ -417,16 +441,26 @@ def _cap_installed(kind):
             for sx in (-1, 1):
                 body = body.cut(box(1.6, 1.2, sx * 5.55, yy, -H + 1.2, -1.8))
 
-    # bore only (no thin skirt ring: a ring between a 3.5 mm stem and a 4.8 mm hole
-    # leaves <0.5 mm wall - useless to print. The cap is centred by the stem itself
-    # and stops cleanly when its base touches the panel after CAP_PRETRAVEL.)
-    bore_top = -SOCKET_D
-    body = body.cut(cyl(bore_r, 0, 0, bore_top, 0.1))
+    if p.get("nose"):
+        # raised nose enters the front-wall hole; blind bore ceiling sits at
+        # NAV_CEILING_Z (local) so the stem has CAP_PRETRAVEL before actuation
+        body = body.union(cyl(NAV_NOSE_R, 0, 0, -0.1, NAV_NOSE_L))
+        body = body.cut(cyl(bore_r, 0, 0, NAV_CEILING_Z, NAV_NOSE_L + 0.2))
+    else:
+        # bore only (no thin skirt ring: a ring between a 3.5 mm stem and a 4.8 mm
+        # hole leaves <0.5 mm wall - useless to print. The cap is centred by the
+        # stem itself and stops cleanly when its base touches the panel after
+        # CAP_PRETRAVEL.)
+        bore_top = -SOCKET_D
+        body = body.cut(cyl(bore_r, 0, 0, bore_top, 0.1))
     return body.clean()
 
 
 def cap_print_ready(shape_installed, kind):
-    """Flip 180 deg about X: flat cap base sits on the bed (opening upward, large bed contact)."""
+    """Orient for FDM: flat disc bottom on the bed, bore opening upward."""
+    if kind in NAV_CAP_KINDS:
+        H = CAP_PROFILES[kind].get("height", CAP_PROFILES[kind].get("h"))
+        return shape_installed.translate((0, 0, H))
     return shape_installed.rotate((0, 0, 0), (1, 0, 0), 180.0)
 
 
@@ -459,7 +493,8 @@ def build_installed_cap(kind):
 # test coupon (validate switch fits before printing full grips)
 # ============================================================================
 def build_test_coupon():
-    base = rrect(72.0, 40.0, 5.0, 0.0, 0.0, 0.0, 6.0)
+    # front wall only (same WALL as the real body); sleeves butt-join at z=WALL
+    base = rrect(72.0, 40.0, 5.0, 0.0, 0.0, 0.0, WALL)
     adds, cuts = [], []
     # 5-way nav pocket + hole
     b, h = switch_boss(-22.0, 6.0, "nav")
@@ -471,11 +506,11 @@ def build_test_coupon():
     b, h = switch_boss(22.0, 6.0, "tact")
     adds.append(b); cuts.append(h)
     # toggle hole
-    cuts.append(cyl(TOGGLE_HOLE / 2, 0.0, -10.0, -1.0, 7.0))
+    cuts.append(cyl(TOGGLE_HOLE / 2, 0.0, -10.0, -1.0, WALL + 0.2))
     # label pocket
-    cuts.append(box(40.0, 3.0, 0.0, -17.5, 5.0, 7.0))
+    cuts.append(box(40.0, 3.0, 0.0, -17.5, WALL - 0.5, WALL + 1.0))
     # M3 screw boss test tower (pilot dia 2.7 x 12 deep; M3x10 bottoms inside the pilot)
-    adds.append(cyl(4.4, 30.0, -11.0, 6.0, 25.0).cut(cyl(1.35, 30.0, -11.0, 13.0, 26.0)))
+    adds.append(cyl(4.4, 30.0, -11.0, WALL, 25.0).cut(cyl(1.35, 30.0, -11.0, 13.0, 26.0)))
     s = union_all(base, adds)
     s = cut_all(s, cuts)
     return s.clean()
