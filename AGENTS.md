@@ -36,7 +36,7 @@
 ## 协作约定（用户明确要求过，违反会被骂）
 
 - **每次修改必须 commit**；push 前确认用户未提交文件（他常留 PDF/HTML 在工作区），必要时 stash 保护。
-- **push 被代理挡 502 时**：`git push` 失败 → 用 **`.workbuddy/push_replay.py`**（读原始字节、逐提交建树/建提交/树 SHA 逐一对齐校验，最后单次 PATCH ref；跑完本地 `git fetch && git rebase origin/main` 收敛）。注意：重放只对「线性、本地 origin/main 之后的新提交」有效；远端 ref 有变动时先 fetch。
+- **push 被代理挡 502 时**：`git push` 失败 → 用 **`.workbuddy/push_replay.py`**（逐提交建树/建提交并校验树 SHA，按 `cat-file commit` 原始 author/committer 时区与原始 message 构造以保留原提交 SHA；单次 PATCH ref 后自动把本地 `origin/main`（必要时连同当前分支）对齐到重放结果，无需再 fetch/rebase）。注意：重放只对「线性、本地 origin/main 之后的新提交」有效；远端 ref 有变动时先 fetch。
 - 两机型（JF-17 / AH-64D）**视觉参数与数据参数都必须分开**（见 `.workbuddy/memory/MEMORY.md` 详条）。
 - 用户风格：凌晨干活、直接、讨厌铺垫。**先证据后动手，别猜**。
 - 发版：commit → push → tag → `gh release create` 挂 APK（APK 进 gitignore）。
