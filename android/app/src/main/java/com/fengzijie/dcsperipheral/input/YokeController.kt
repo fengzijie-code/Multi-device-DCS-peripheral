@@ -32,6 +32,17 @@ data class YokeSettings(
     /** 横握（配合横屏 UI）：左右倾斜绕的是设备 X 轴，对应横滚。 */
     val swapAxes: Boolean = true,
     /**
+     * 背靠低重心鞍座（rgh_phone_dock v0.2）横屏姿态：
+     * 手机屏幕背对用户（屏幕法线 +Z 朝后）、横屏宽边沿杆身 X、电源/音量键端朝上（+Y）。
+     * 此时物理动作与设备轴严格正交：
+     *   后拉/前推杆（绕世界 X）→ rv[1] 反号 = 俯仰（后拉 pitchRaw<0，与横握「拉杆点向下」一致）；
+     *   左右压杆（绕世界 Z）→ rv[2] = 横滚（往右压 rv[2]>0）；
+     *   拧手腕（绕竖直杆轴世界 Y）→ rv[0] = 脚舵，永不串进横滚。
+     */
+    val backSaddle: Boolean = false,
+    /** 只留俯仰杆：横滚通道（含横滚配平与摇杆盘横滚点）硬归零，避免重负载横滚晃动误触。 */
+    val pitchOnly: Boolean = false,
+    /**
      * 陀螺仪总开关：关掉后倾角整条输入链（横滚/俯仰/拧手机脚舵）全部归零，
      * 只有触摸控件（脚舵滑块、油门、按钮）还起作用。杆位盘会显示杆位回中。
      *
@@ -330,12 +341,15 @@ class YokeController(
         settings = s
     }
 
-    fun captureNeutral() {
-        if (tilt.captureNeutral()) {
+    fun captureNeutral(): Boolean {
+        val ok = tilt.captureNeutral()
+        if (ok) {
             notice = null
         } else {
             notice = "传感器还没出数据，等一秒再校零"
         }
+        _state.value = _state.value.copy(notice = notice, hasNeutral = tilt.hasNeutral || !settings.tiltOn)
+        return ok
     }
 
     /** 清空所有按住/脉冲按钮位（上锁 / 断链自动上锁时调用）。
@@ -353,6 +367,7 @@ class YokeController(
         // 不然开关一关，连「解锁」都点不动，等于整个页面废了。
         if (on && settings.tiltOn && !tilt.hasNeutral) {
             notice = "先校零：把手机摆到舒服的位置，点「校零」"
+            _state.value = _state.value.copy(notice = notice)
             return
         }
         armed = on
@@ -500,11 +515,16 @@ class YokeController(
             if (rv != null) {
                 // 握法决定哪根分量对应哪个动作。三根轴必须一起换，
                 // 只换两根（早期版本就是这样）会让脚舵在竖握时对不上。
-                if (s.swapAxes) {                       // 横握：屏幕朝上
+                if (s.backSaddle) {                     // 背鞍横屏：屏幕朝后(+Z)，音量键侧朝上(+Y)
+                    rollRaw = rv[2]; pitchRaw = -rv[1]; yawRaw = rv[0]
+                } else if (s.swapAxes) {                // 横握：屏幕朝上
                     rollRaw = rv[0]; pitchRaw = rv[1]; yawRaw = rv[2]
                 } else {                                // 竖握：屏幕朝自己
                     pitchRaw = rv[0]; rollRaw = rv[2]; yawRaw = rv[1]
                 }
+            }
+            if (s.pitchOnly) {
+                rollRaw = 0f
             }
 
             // --- 姿态异常兜底（不是「掉手机保护」）---
@@ -563,7 +583,7 @@ class YokeController(
             // 超限时 xPos/yPos 已经是 0，加完只剩配平量 —— 这正是想要的：
             // 用户转头看别处把手机举超了，姿态输入该被忽略，但已经配好的
             // 平飞状态不能跟着消失，否则飞机当场失去配平。
-            x = (x + trimX).coerceIn(-1f, 1f)
+            x = if (s.pitchOnly) 0f else (x + trimX).coerceIn(-1f, 1f)
             y = (y + trimY).coerceIn(-1f, 1f)
             lastOutX = x
             lastOutY = y

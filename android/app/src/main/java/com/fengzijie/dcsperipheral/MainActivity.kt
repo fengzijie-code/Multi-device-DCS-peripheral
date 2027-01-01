@@ -1,7 +1,12 @@
 package com.fengzijie.dcsperipheral
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -71,6 +76,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    /** 非空时接管音量键（返回 true 表示消费掉，不弹系统音量条）。参数 = (keyCode, repeatCount)。 */
+    @Volatile
+    var volumeKeyHandler: ((Int, Int) -> Boolean)? = null
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val h = volumeKeyHandler
+        if (h != null && (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP)) {
+            if (h(keyCode, event?.repeatCount ?: 0)) return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        val h = volumeKeyHandler
+        if (h != null && (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP)) {
+            if (h(keyCode, event?.repeatCount ?: 0)) return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -87,6 +112,16 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+private fun vibratePattern(ctx: Context, timings: LongArray) {
+    val v: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+    v?.vibrate(VibrationEffect.createWaveform(timings, -1))
 }
 
 private fun fmt(v: Double, decimals: Int = 0, signed: Boolean = false): String {
@@ -194,13 +229,52 @@ private fun Root() {
 
     // 退到后台立刻停手。系统会限流后台传感器，这时候还挂着解锁状态
     // 却收不到新姿态 = 保持住最后一帧的舵量，是最坏的情况。
-    val activity = ctx as? androidx.activity.ComponentActivity
+    val activity = ctx as? MainActivity
     DisposableEffect(activity, ctl) {
         val obs = LifecycleEventObserver { _, ev ->
             if (ev == Lifecycle.Event.ON_PAUSE) ctl?.stop()
         }
         activity?.lifecycle?.addObserver(obs)
         onDispose { activity?.lifecycle?.removeObserver(obs) }
+    }
+
+    // 背鞍盲操：手机挂在背后屏幕不看。音量下=校零，音量上=解锁/上锁。
+    // 震动编码：校零成功=1 短震；解锁成功=2 短震；上锁=1 长震；失败（未校零/传感器无数据）=3 短震。
+    // 按住连发（repeatCount>0）与抬手（ACTION_UP）也一并消费，避免解锁瞬间系统音量条弹出。
+    DisposableEffect(activity, ctl, mode, yset.backSaddle) {
+        val act = activity
+        val live = mode == "yoke" || mode == "calib" || mode == "combat"
+        if (act != null && ctl != null && live && yset.backSaddle) {
+            act.volumeKeyHandler = { keyCode, repeatCount ->
+                if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+                    if (repeatCount == 0) {
+                        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                            vibratePattern(ctx, if (ctl.captureNeutral()) longArrayOf(0, 45) else longArrayOf(0, 70, 70, 70, 70, 70))
+                        } else {
+                            val before = ctl.state.value.armed
+                            ctl.toggleArmed()
+                            val after = ctl.state.value.armed
+                            vibratePattern(
+                                ctx,
+                                when {
+                                    after -> longArrayOf(0, 45, 80, 45)
+                                    before -> longArrayOf(0, 160)
+                                    else -> longArrayOf(0, 70, 70, 70, 70, 70)
+                                },
+                            )
+                        }
+                    }
+                    true
+                } else {
+                    false
+                }
+            }
+        } else if (act != null) {
+            act.volumeKeyHandler = null
+        }
+        onDispose {
+            if (act != null && act.volumeKeyHandler != null) act.volumeKeyHandler = null
+        }
     }
 
     Column(
@@ -450,6 +524,7 @@ private fun prefKey(aircraft: String, suffix: String) = "yk_${aircraft}_$suffix"
 private val FLOAT_SETTINGS = listOf("deadband", "range", "expo", "rudder_db", "rudder_range")
 private val BOOL_SETTINGS = listOf(
     "invx", "invy", "swap", "tilt_on", "rudder_on", "rudder_inv", "thr_inv", "trim_on",
+    "backsaddle", "pitch_only",
 )
 
 /**
@@ -502,6 +577,8 @@ private fun loadYokeSettings(
     invertX = p.getBoolean(prefKey(aircraft, "invx"), false),
     invertY = p.getBoolean(prefKey(aircraft, "invy"), true),
     swapAxes = p.getBoolean(prefKey(aircraft, "swap"), true),
+    backSaddle = p.getBoolean(prefKey(aircraft, "backsaddle"), false),
+    pitchOnly = p.getBoolean(prefKey(aircraft, "pitch_only"), false),
     tiltOn = p.getBoolean(prefKey(aircraft, "tilt_on"), true),
     rudderOn = p.getBoolean(prefKey(aircraft, "rudder_on"), true),
     rudderDeadbandDeg = p.getFloat(prefKey(aircraft, "rudder_db"), 4f),
@@ -521,6 +598,8 @@ private fun saveYokeSettings(p: android.content.SharedPreferences, s: YokeSettin
         .putBoolean(prefKey(a, "invx"), s.invertX)
         .putBoolean(prefKey(a, "invy"), s.invertY)
         .putBoolean(prefKey(a, "swap"), s.swapAxes)
+        .putBoolean(prefKey(a, "backsaddle"), s.backSaddle)
+        .putBoolean(prefKey(a, "pitch_only"), s.pitchOnly)
         .putBoolean(prefKey(a, "tilt_on"), s.tiltOn)
         .putBoolean(prefKey(a, "rudder_on"), s.rudderOn)
         .putFloat(prefKey(a, "rudder_db"), s.rudderDeadbandDeg)

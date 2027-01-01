@@ -579,21 +579,53 @@ fun CalibScreen(
                     text = if (st.hasNeutral) "重新校零" else "校零",
                     on = !st.hasNeutral,
                     onClick = onCalibrate,
-                    modifier = Modifier.weight(1.2f),
+                    modifier = Modifier.weight(1.1f),
                 )
                 Chip(
-                    text = if (set.swapAxes) "横握" else "竖握",
-                    on = true,
-                    onClick = { onSettings(set.copy(swapAxes = !set.swapAxes)) },
-                    modifier = Modifier.weight(0.8f),
+                    text = if (set.pitchOnly) "仅俯仰 开" else "仅俯仰 关",
+                    on = set.pitchOnly,
+                    onClick = { onSettings(set.copy(pitchOnly = !set.pitchOnly)) },
+                    modifier = Modifier.weight(1f),
                 )
                 Chip(
-                    // 只控制「拧手机」这个来源。滑块在飞行页上始终可用 ——
+                    // 只控制「拧手机/拧手腕」这个来源。滑块在飞行页上始终可用 ——
                     // 关掉拧动的人不应该连脚舵一起失去。
-                    text = if (set.rudderOn) "拧手机 开" else "拧手机 关",
+                    text = if (set.backSaddle) {
+                        if (set.rudderOn) "拧手腕脚舵 开" else "拧手腕脚舵 关"
+                    } else {
+                        if (set.rudderOn) "拧手机 开" else "拧手机 关"
+                    },
                     on = set.rudderOn,
                     onClick = { onSettings(set.copy(rudderOn = !set.rudderOn)) },
+                    modifier = Modifier.weight(1.3f),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Chip(
+                    text = "横握",
+                    on = !set.backSaddle && set.swapAxes,
+                    onClick = { onSettings(set.copy(backSaddle = false, swapAxes = true)) },
                     modifier = Modifier.weight(1f),
+                )
+                Chip(
+                    text = "竖握",
+                    on = !set.backSaddle && !set.swapAxes,
+                    onClick = { onSettings(set.copy(backSaddle = false, swapAxes = false)) },
+                    modifier = Modifier.weight(1f),
+                )
+                Chip(
+                    text = "背鞍横屏",
+                    on = set.backSaddle,
+                    onClick = { onSettings(set.copy(backSaddle = true)) },
+                    modifier = Modifier.weight(1.4f),
+                )
+            }
+            if (set.backSaddle) {
+                Text(
+                    text = "背鞍：音量下=校零 · 音量上=解锁/上锁（1短震=校零好，2短震=解锁好，1长震=上锁，3短震=失败）。后拉=俯仰，左压=横滚（仅俯仰开启时归零），拧手腕=脚舵。此页内音量键不再调媒体音量。",
+                    color = Ink.Dim,
+                    fontSize = 10.sp,
+                    modifier = Modifier.padding(horizontal = 2.dp),
                 )
             }
             // 配平开关单独占一行：这是「飞直升机还是固定翼」的机型级选择，
