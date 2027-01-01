@@ -64,10 +64,9 @@ STEM_PROTRUDE = 3.45
 # cap base = STEM_PROTRUDE - CAP_PRETRAVEL.
 CAP_PRETRAVEL = 0.35        # floating gap at rest = press travel (tact switch ~0.25-0.3)
 SOCKET_D = STEM_PROTRUDE - CAP_PRETRAVEL
-BORE_R = 2.1                # cap bore radius (stem ~3.2-3.6 dia)
-SKIRT_R = 2.15              # guide skirt OD 4.3 (0.25 radial clearance in TACT_HOLE 4.8)
-SKIRT_L = 2.0               # skirt length into the panel hole
+BORE_R = 1.9                # cap bore radius: dia 3.8 fits 3.2-3.6 mm stems
 THUMB_SCREW_DY = 13.2       # bezel M3 screws above/below thumbstick centre
+DISH_D = 0.8                # thumb dish depth on hat/button caps
 
 # --- silhouette (front view): three rounded rectangles united ---
 HEAD = (86.0, 84.0, 16.0, 0.0, 126.0)    # w, h, corner r, cx, cy  (y 84..168)
@@ -389,8 +388,8 @@ def _cap_installed(kind):
         body = rrect(p["w"], p["h"], p["r"], 0, 0, -H, 0.0)
 
     if kind in ("hat15", "hat17"):
-        # thumb dish (sphere cut ~2.3 mm deep)
-        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + 2.3))
+        # thumb dish (sphere cut DISH_D deep)
+        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + DISH_D))
         body = body.cut(cq.Workplane(obj=sphere))
         for i in range(8):
             ang = i * 45.0 + 22.5
@@ -401,6 +400,8 @@ def _cap_installed(kind):
         except Exception:
             pass
     elif kind == "button":
+        sphere = cq.Solid.makeSphere(22.0, cq.Vector(0, 0, -H - 22.0 + DISH_D))
+        body = body.cut(cq.Workplane(obj=sphere))
         try:
             body = body.faces(">Z").edges().chamfer(0.7)
         except Exception:
@@ -414,13 +415,11 @@ def _cap_installed(kind):
             for sx in (-1, 1):
                 body = body.cut(box(1.6, 1.2, sx * 5.55, yy, -H + 1.2, -1.8))
 
-    # bore + guide skirt
+    # bore only (no thin skirt ring: a ring between a 3.5 mm stem and a 4.8 mm hole
+    # leaves <0.5 mm wall - useless to print. The cap is centred by the stem itself
+    # and stops cleanly when its base touches the panel after CAP_PRETRAVEL.)
     bore_top = -SOCKET_D
-    bore_bot = (SKIRT_L if skirt else H) + 0.1
-    body = body.cut(cyl(bore_r, 0, 0, bore_top, bore_bot))
-    if skirt:
-        ring = cyl(SKIRT_R, 0, 0, 0.0, SKIRT_L).cut(cyl(bore_r, 0, 0, -0.1, SKIRT_L + 0.1))
-        body = body.union(ring)
+    body = body.cut(cyl(bore_r, 0, 0, bore_top, 0.1))
     return body.clean()
 
 

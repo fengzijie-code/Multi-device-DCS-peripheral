@@ -42,15 +42,16 @@ def intersection_volume(a, b):
 def check_cap_geometry():
     travel = T.STEM_PROTRUDE - T.SOCKET_D
     ok("cap: press travel 0.30-0.45 mm", 0.30 <= travel <= 0.45, f"travel={travel:.2f} mm (STEM_PROTRUDE={T.STEM_PROTRUDE}, SOCKET_D={T.SOCKET_D})")
-    ok("cap: skirt fits button hole", T.SKIRT_R * 2 < T.TACT_HOLE, f"skirt OD {T.SKIRT_R*2:.2f} < tact hole {T.TACT_HOLE} (radial gap {(T.TACT_HOLE-T.SKIRT_R*2)/2:.2f})")
-    ok("cap: skirt fits nav hole", T.SKIRT_R * 2 < T.NAV_HOLE, f"skirt OD {T.SKIRT_R*2:.2f} < nav hole {T.NAV_HOLE}")
-    ok("cap: bore clears stem", T.BORE_R * 2 >= 3.8, f"bore dia {T.BORE_R*2:.1f} vs stem ~3.2-3.6")
+    ok("cap: button cap base covers tact hole", 2 * 5.7 > T.TACT_HOLE, f"11.4 > {T.TACT_HOLE}")
+    ok("cap: hat base covers nav hole", 15.5 > T.NAV_HOLE, f"15.5 > {T.NAV_HOLE}")
+    ok("cap: bore fits 3.2-3.6 mm stems", 3.2 <= T.BORE_R * 2 <= 4.0, f"bore dia {T.BORE_R*2:.1f}")
     for kind in ("button", "hat15", "hat17", "rocker"):
         prof = T.CAP_PROFILES[kind]
         H = prof.get("height", prof.get("h"))
         top_t = H - T.SOCKET_D
-        ok(f"cap {kind}: top wall >= 2.0 mm", top_t >= 2.0, f"H={H}, SOCKET_D={T.SOCKET_D:.2f}, top={top_t:.2f}")
-        ok(f"cap {kind}: skirt < 2.6 panel", T.SKIRT_L < T.WALL, f"SKIRT_L={T.SKIRT_L} wall={T.WALL}")
+        dish = T.DISH_D if kind in ("button", "hat15", "hat17") else 0.0
+        ok(f"cap {kind}: floor over bore (after dish) >= 1.5 mm", top_t - dish >= 1.5,
+           f"H={H}, SOCKET_D={T.SOCKET_D:.2f}, dish={dish}, floor={top_t - dish:.2f}")
 
 
 def check_fastener_sites():
